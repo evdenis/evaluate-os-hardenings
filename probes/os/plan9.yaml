@@ -1,0 +1,187 @@
+# Probes mined from this system's reference evaluation by `evalos mine`.
+# They name what the reference already cites, so they are never used in a
+# blind run. Hand-written probes belong here too, tagged origin: curated.
+C1a.3:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(syscallfmt)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(sys/src/9/port/fault\.c|sys/src/9/port/syscallfmt\.c)(/|$)
+    role: presence
+    spec: high
+C1c.1:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(page)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(sys/src/9/port/fault\.c|sys/src/9/port/page\.c)(/|$)
+    role: presence
+    spec: high
+C1c.2:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(alloc|pool)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(sys/src/9/port/alloc\.c|sys/src/libc/port/pool\.c)(/|$)
+    role: presence
+    spec: high
+C1e.1:
+  probes:
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(sys/src/9/pc64/mmu\.c)(/|$)
+    role: presence
+    spec: high
+C1e.2:
+  probes:
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(sys/src/9/pc64/mmu\.c)(/|$)
+    role: presence
+    spec: high
+C1e.3:
+  probes:
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(sys/src/9/pc64/mmu\.c)(/|$)
+    role: presence
+    spec: high
+C4.2:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(devcap|login)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(sys/src/9/port/devcap\.c|sys/src/cmd/auth/as\.c|sys/src/cmd/auth/login\.c)(/|$)
+    role: presence
+    spec: high
+C4.6:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(pgrp|sysproc)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(sys/src/9/port/pgrp\.c|sys/src/9/port/sysproc\.c|sys/src/libc/9syscall/sys\.h)(/|$)
+    role: presence
+    spec: high
+C4.7:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(devproc)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(sys/src/9/port/devproc\.c|sys/src/9/port/proc\.c)(/|$)
+    role: presence
+    spec: high
+C5d.1:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(auth|cwfs|hjfs)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(sys/src/cmd/auth|sys/src/cmd/cwfs|sys/src/cmd/hjfs|sys/src/cmd/vmx)(/|$)
+    role: presence
+    spec: high
+C5d.2:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(namespace|newns)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(lib/namespace|sys/src/cmd/auth/factotum/fs\.c|sys/src/cmd/auth/newns\.c)(/|$)
+    role: presence
+    spec: high
+C5e.1:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(devcons|devwd|gefs)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(sys/src/9/pc64/main\.c|sys/src/9/port/devcons\.c|sys/src/9/port/devwd\.c|sys/src/cmd/gefs)(/|$)
+    role: presence
+    spec: high
+C5e.2:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(devproc|mkfile)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(sys/man/3/proc|sys/src/9/pc64/mkfile|sys/src/9/port/devproc\.c|sys/src/9/port/edf\.c)(/|$)
+    role: presence
+    spec: high
+C5e.3:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(pc64)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(devswap|sysfile)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(sys/src/9/pc64/main\.c|sys/src/9/port/devswap\.c|sys/src/9/port/proc\.c|sys/src/9/port/sysfile\.c)(/|$)
+    role: presence
+    spec: high

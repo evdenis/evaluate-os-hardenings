@@ -1,0 +1,524 @@
+{
+ "repos": {
+  "fuchsia": {
+   "fuchsia": {
+    "ref": "18e076df165365da341315cf2bb86b2c1e0eb8a4",
+    "ref_date": "2026-05-01",
+    "upstream_at_review": "870aa6c6655687edcfc0554a45b156c88797a3b0"
+   }
+  },
+  "linux": {
+   "linux": {
+    "ref": "7a5cef0db4795d9d453a12e0f61b5b7634fc4d40",
+    "ref_date": "2026-07-18",
+    "upstream_at_review": "5a52217525cb394117d92722b7f0fec510c882b4"
+   },
+   "linux_history": {
+    "ref": "e7e173af42dbf37b1d946f9ee00219cb3b2bea6a",
+    "ref_date": "2005-04-03",
+    "upstream_at_review": "981a2edd1922c00e747680f30734ea50c86af28d"
+   }
+  },
+  "netbsd": {
+   "netbsd": {
+    "ref": "7d25f256a2826e0a1945771090aceb98f7d2cf72",
+    "ref_date": "2026-07-30",
+    "upstream_at_review": "18c0de4f49782fca380a10429bed2d084ee70fe6"
+   }
+  },
+  "sel4": {
+   "sel4": {
+    "ref": "881de507fe528490dc5e570c7810a149bad5880f",
+    "ref_date": "2026-03-31",
+    "upstream_at_review": "28b8f4c40d4a48a206bedc7875c6695f6106f34b"
+   }
+  },
+  "tock": {
+   "tock": {
+    "ref": "9554639b17501a9f5940cef7a1770a0823e790c3",
+    "ref_date": "2025-01-06",
+    "upstream_at_review": "ac5d597d22fbf3b03ef2169a577bac246ef65ffb"
+   }
+  },
+  "zephyr": {
+   "zephyr": {
+    "ref": "1f6485eca25431b5ff27ce9a754218c9e559bbbb",
+    "ref_date": "2026-06-10",
+    "upstream_at_review": "3df5fa4d3fcf664373ffa64b88975ffe2f3a6b68"
+   }
+  }
+ },
+ "summary": {
+  "per_os": {
+   "fuchsia": {
+    "T_age/all/in-interval": {
+     "exact_pct": 97.8,
+     "n": 45,
+     "within_one_pct": 100.0
+    },
+    "T_age/all/newest-file": {
+     "exact_pct": 88.9,
+     "n": 45,
+     "within_one_pct": 97.8
+    },
+    "T_age/all/oldest-file": {
+     "exact_pct": 86.7,
+     "n": 45,
+     "within_one_pct": 97.8
+    },
+    "T_age/non-hub/in-interval": {
+     "exact_pct": 100.0,
+     "n": 44,
+     "within_one_pct": 100.0
+    },
+    "T_age/non-hub/newest-file": {
+     "exact_pct": 90.9,
+     "n": 44,
+     "within_one_pct": 97.7
+    },
+    "T_age/non-hub/oldest-file": {
+     "exact_pct": 90.9,
+     "n": 44,
+     "within_one_pct": 97.7
+    },
+    "T_age/oracle-commit": {
+     "exact_pct": 95.5,
+     "n": 44,
+     "within_one_pct": 100.0
+    },
+    "T_maintained/all/ref-until-ref": {
+     "exact_pct": 75.6,
+     "n": 45,
+     "within_one_pct": 100.0
+    },
+    "T_maintained/all/ref-until-review": {
+     "exact_pct": 77.8,
+     "n": 45,
+     "within_one_pct": 100.0
+    },
+    "T_maintained/all/upstream-until-review": {
+     "exact_pct": 80.0,
+     "n": 45,
+     "within_one_pct": 100.0
+    },
+    "T_maintained/non-hub/ref-until-ref": {
+     "exact_pct": 75.0,
+     "n": 44,
+     "within_one_pct": 100.0
+    },
+    "T_maintained/non-hub/ref-until-review": {
+     "exact_pct": 70.5,
+     "n": 44,
+     "within_one_pct": 100.0
+    },
+    "T_maintained/non-hub/upstream-until-review": {
+     "exact_pct": 84.1,
+     "n": 44,
+     "within_one_pct": 100.0
+    }
+   },
+   "linux": {
+    "T_age/all/in-interval": {
+     "exact_pct": 87.9,
+     "n": 58,
+     "within_one_pct": 96.6
+    },
+    "T_age/all/newest-file": {
+     "exact_pct": 79.3,
+     "n": 58,
+     "within_one_pct": 100.0
+    },
+    "T_age/all/oldest-file": {
+     "exact_pct": 84.5,
+     "n": 58,
+     "within_one_pct": 96.6
+    },
+    "T_age/non-hub/in-interval": {
+     "exact_pct": 85.7,
+     "n": 56,
+     "within_one_pct": 96.4
+    },
+    "T_age/non-hub/newest-file": {
+     "exact_pct": 78.6,
+     "n": 56,
+     "within_one_pct": 100.0
+    },
+    "T_age/non-hub/oldest-file": {
+     "exact_pct": 82.1,
+     "n": 56,
+     "within_one_pct": 96.4
+    },
+    "T_age/oracle-commit": {
+     "exact_pct": 87.9,
+     "n": 58,
+     "within_one_pct": 98.3
+    },
+    "T_maintained/all/ref-until-ref": {
+     "exact_pct": 84.5,
+     "n": 58,
+     "within_one_pct": 100.0
+    },
+    "T_maintained/all/ref-until-review": {
+     "exact_pct": 84.5,
+     "n": 58,
+     "within_one_pct": 100.0
+    },
+    "T_maintained/all/upstream-until-review": {
+     "exact_pct": 84.5,
+     "n": 58,
+     "within_one_pct": 100.0
+    },
+    "T_maintained/non-hub/ref-until-ref": {
+     "exact_pct": 83.9,
+     "n": 56,
+     "within_one_pct": 98.2
+    },
+    "T_maintained/non-hub/ref-until-review": {
+     "exact_pct": 83.9,
+     "n": 56,
+     "within_one_pct": 98.2
+    },
+    "T_maintained/non-hub/upstream-until-review": {
+     "exact_pct": 83.9,
+     "n": 56,
+     "within_one_pct": 98.2
+    }
+   },
+   "netbsd": {
+    "T_age/all/in-interval": {
+     "exact_pct": 100.0,
+     "n": 37,
+     "within_one_pct": 100.0
+    },
+    "T_age/all/newest-file": {
+     "exact_pct": 94.6,
+     "n": 37,
+     "within_one_pct": 100.0
+    },
+    "T_age/all/oldest-file": {
+     "exact_pct": 97.3,
+     "n": 37,
+     "within_one_pct": 100.0
+    },
+    "T_age/non-hub/in-interval": {
+     "exact_pct": 100.0,
+     "n": 28,
+     "within_one_pct": 100.0
+    },
+    "T_age/non-hub/newest-file": {
+     "exact_pct": 92.9,
+     "n": 28,
+     "within_one_pct": 100.0
+    },
+    "T_age/non-hub/oldest-file": {
+     "exact_pct": 96.4,
+     "n": 28,
+     "within_one_pct": 100.0
+    },
+    "T_age/oracle-commit": {
+     "exact_pct": 100.0,
+     "n": 37,
+     "within_one_pct": 100.0
+    },
+    "T_maintained/all/ref-until-ref": {
+     "exact_pct": 81.1,
+     "n": 37,
+     "within_one_pct": 100.0
+    },
+    "T_maintained/all/ref-until-review": {
+     "exact_pct": 81.1,
+     "n": 37,
+     "within_one_pct": 100.0
+    },
+    "T_maintained/all/upstream-until-review": {
+     "exact_pct": 67.6,
+     "n": 37,
+     "within_one_pct": 100.0
+    },
+    "T_maintained/non-hub/ref-until-ref": {
+     "exact_pct": 78.6,
+     "n": 28,
+     "within_one_pct": 100.0
+    },
+    "T_maintained/non-hub/ref-until-review": {
+     "exact_pct": 78.6,
+     "n": 28,
+     "within_one_pct": 100.0
+    },
+    "T_maintained/non-hub/upstream-until-review": {
+     "exact_pct": 57.1,
+     "n": 28,
+     "within_one_pct": 100.0
+    }
+   },
+   "sel4": {
+    "T_age/all/in-interval": {
+     "exact_pct": 100.0,
+     "n": 15,
+     "within_one_pct": 100.0
+    },
+    "T_age/all/newest-file": {
+     "exact_pct": 100.0,
+     "n": 15,
+     "within_one_pct": 100.0
+    },
+    "T_age/all/oldest-file": {
+     "exact_pct": 100.0,
+     "n": 15,
+     "within_one_pct": 100.0
+    },
+    "T_age/non-hub/in-interval": {
+     "exact_pct": 100.0,
+     "n": 9,
+     "within_one_pct": 100.0
+    },
+    "T_age/non-hub/newest-file": {
+     "exact_pct": 100.0,
+     "n": 9,
+     "within_one_pct": 100.0
+    },
+    "T_age/non-hub/oldest-file": {
+     "exact_pct": 100.0,
+     "n": 9,
+     "within_one_pct": 100.0
+    },
+    "T_age/oracle-commit": {
+     "exact_pct": 100.0,
+     "n": 15,
+     "within_one_pct": 100.0
+    },
+    "T_maintained/all/ref-until-ref": {
+     "exact_pct": 60.0,
+     "n": 15,
+     "within_one_pct": 100.0
+    },
+    "T_maintained/all/ref-until-review": {
+     "exact_pct": 53.3,
+     "n": 15,
+     "within_one_pct": 100.0
+    },
+    "T_maintained/all/upstream-until-review": {
+     "exact_pct": 66.7,
+     "n": 15,
+     "within_one_pct": 100.0
+    },
+    "T_maintained/non-hub/ref-until-ref": {
+     "exact_pct": 44.4,
+     "n": 9,
+     "within_one_pct": 88.9
+    },
+    "T_maintained/non-hub/ref-until-review": {
+     "exact_pct": 44.4,
+     "n": 9,
+     "within_one_pct": 77.8
+    },
+    "T_maintained/non-hub/upstream-until-review": {
+     "exact_pct": 44.4,
+     "n": 9,
+     "within_one_pct": 77.8
+    }
+   },
+   "tock": {
+    "T_age/all/in-interval": {
+     "exact_pct": 100.0,
+     "n": 26,
+     "within_one_pct": 100.0
+    },
+    "T_age/all/newest-file": {
+     "exact_pct": 76.9,
+     "n": 26,
+     "within_one_pct": 100.0
+    },
+    "T_age/all/oldest-file": {
+     "exact_pct": 92.3,
+     "n": 26,
+     "within_one_pct": 100.0
+    },
+    "T_age/non-hub/in-interval": {
+     "exact_pct": 93.8,
+     "n": 16,
+     "within_one_pct": 100.0
+    },
+    "T_age/non-hub/newest-file": {
+     "exact_pct": 62.5,
+     "n": 16,
+     "within_one_pct": 100.0
+    },
+    "T_age/non-hub/oldest-file": {
+     "exact_pct": 87.5,
+     "n": 16,
+     "within_one_pct": 100.0
+    },
+    "T_age/oracle-commit": {
+     "exact_pct": 100.0,
+     "n": 22,
+     "within_one_pct": 100.0
+    },
+    "T_maintained/all/ref-until-ref": {
+     "exact_pct": 73.1,
+     "n": 26,
+     "within_one_pct": 100.0
+    },
+    "T_maintained/all/ref-until-review": {
+     "exact_pct": 0.0,
+     "n": 26,
+     "within_one_pct": 34.6
+    },
+    "T_maintained/all/upstream-until-review": {
+     "exact_pct": 76.9,
+     "n": 26,
+     "within_one_pct": 100.0
+    },
+    "T_maintained/non-hub/ref-until-ref": {
+     "exact_pct": 75.0,
+     "n": 16,
+     "within_one_pct": 100.0
+    },
+    "T_maintained/non-hub/ref-until-review": {
+     "exact_pct": 0.0,
+     "n": 16,
+     "within_one_pct": 31.2
+    },
+    "T_maintained/non-hub/upstream-until-review": {
+     "exact_pct": 50.0,
+     "n": 16,
+     "within_one_pct": 100.0
+    }
+   },
+   "zephyr": {
+    "T_age/all/in-interval": {
+     "exact_pct": 90.6,
+     "n": 32,
+     "within_one_pct": 96.9
+    },
+    "T_age/all/newest-file": {
+     "exact_pct": 53.1,
+     "n": 32,
+     "within_one_pct": 96.9
+    },
+    "T_age/all/oldest-file": {
+     "exact_pct": 87.5,
+     "n": 32,
+     "within_one_pct": 96.9
+    },
+    "T_age/non-hub/in-interval": {
+     "exact_pct": 81.5,
+     "n": 27,
+     "within_one_pct": 96.3
+    },
+    "T_age/non-hub/newest-file": {
+     "exact_pct": 59.3,
+     "n": 27,
+     "within_one_pct": 96.3
+    },
+    "T_age/non-hub/oldest-file": {
+     "exact_pct": 77.8,
+     "n": 27,
+     "within_one_pct": 96.3
+    },
+    "T_age/oracle-commit": {
+     "exact_pct": 85.7,
+     "n": 28,
+     "within_one_pct": 100.0
+    },
+    "T_maintained/all/ref-until-ref": {
+     "exact_pct": 90.6,
+     "n": 32,
+     "within_one_pct": 100.0
+    },
+    "T_maintained/all/ref-until-review": {
+     "exact_pct": 87.5,
+     "n": 32,
+     "within_one_pct": 100.0
+    },
+    "T_maintained/all/upstream-until-review": {
+     "exact_pct": 87.5,
+     "n": 32,
+     "within_one_pct": 100.0
+    },
+    "T_maintained/non-hub/ref-until-ref": {
+     "exact_pct": 81.5,
+     "n": 27,
+     "within_one_pct": 96.3
+    },
+    "T_maintained/non-hub/ref-until-review": {
+     "exact_pct": 70.4,
+     "n": 27,
+     "within_one_pct": 96.3
+    },
+    "T_maintained/non-hub/upstream-until-review": {
+     "exact_pct": 77.8,
+     "n": 27,
+     "within_one_pct": 96.3
+    }
+   }
+  },
+  "pooled": {
+   "T_age/all/in-interval": {
+    "exact_pct": 94.8,
+    "n": 213,
+    "within_one_pct": 98.6
+   },
+   "T_age/all/newest-file": {
+    "exact_pct": 81.2,
+    "n": 213,
+    "within_one_pct": 99.1
+   },
+   "T_age/all/oldest-file": {
+    "exact_pct": 89.7,
+    "n": 213,
+    "within_one_pct": 98.1
+   },
+   "T_age/non-hub/in-interval": {
+    "exact_pct": 92.2,
+    "n": 180,
+    "within_one_pct": 98.3
+   },
+   "T_age/non-hub/newest-file": {
+    "exact_pct": 80.6,
+    "n": 180,
+    "within_one_pct": 98.9
+   },
+   "T_age/non-hub/oldest-file": {
+    "exact_pct": 87.2,
+    "n": 180,
+    "within_one_pct": 97.8
+   },
+   "T_age/oracle-commit": {
+    "exact_pct": 93.6,
+    "n": 204,
+    "within_one_pct": 99.5
+   },
+   "T_maintained/all/ref-until-ref": {
+    "exact_pct": 79.8,
+    "n": 213,
+    "within_one_pct": 100.0
+   },
+   "T_maintained/all/ref-until-review": {
+    "exact_pct": 70.4,
+    "n": 213,
+    "within_one_pct": 92.0
+   },
+   "T_maintained/all/upstream-until-review": {
+    "exact_pct": 78.9,
+    "n": 213,
+    "within_one_pct": 100.0
+   },
+   "T_maintained/non-hub/ref-until-ref": {
+    "exact_pct": 77.8,
+    "n": 180,
+    "within_one_pct": 98.3
+   },
+   "T_maintained/non-hub/ref-until-review": {
+    "exact_pct": 68.3,
+    "n": 180,
+    "within_one_pct": 91.7
+   },
+   "T_maintained/non-hub/upstream-until-review": {
+    "exact_pct": 73.9,
+    "n": 180,
+    "within_one_pct": 97.8
+   }
+  }
+ }
+}

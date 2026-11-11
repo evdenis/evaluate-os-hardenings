@@ -1,0 +1,3005 @@
+# yaml-language-server: $schema=schema/evaluation.schema.json
+# tock: candidate evaluation produced by evalos run tock-blind-1.
+# Evidence digest 12203ff057df1208; source ref 9554639b17501a9f5940cef7a1770a0823e790c3.
+os: tock
+schema_version: 1
+baseline_class: board-representative
+default_config: Tock 2.2 @ 9554639b17501a9f5940cef7a1770a0823e790c3 on nRF52840 (ARM Cortex-M4F + ARMv7-M MPU; nrf52840dk / micro:bit v2 / nano33ble), arm-none-eabi + pinned-nightly Rust; entire kernel and all drivers (capsules) written in Rust, applications run as separate MPU-isolated unprivileged processes over a fixed 8-class syscall ABI; no general-purpose kernel heap (grant region allocated from process RAM). Selected as the representative Cortex-M + MPU peer of the FreeRTOS/Contiki-NG/Zephyr/NuttX evaluations.
+comparator_configs:
+  - 'OpenTitan (lowRISC Ibex RV32IMC + ePMP, boards/opentitan/earlgrey-cw310): EarlGreyEPMP with machine-mode lockdown gives privilege-differentiated execute (C1e.4 SMEP analogue) and execute-only memory (C1e.6) that the selected Cortex-M4 MPU cannot express, plus a silicon root-of-trust secure-boot chain — the upper bound for C1e/C5/C6.'
+
+mechanisms:
+  C1a.1:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: |
+        There is no compiler canary, but the listed equivalents are in the target: the
+        capsule, system and TBF crates are #![forbid(unsafe_code)] (h06-h10), so every
+        stack buffer access in them is bounds-checked by the language, and the shared
+        linker script places the kernel stack at the bottom of SRAM so that
+        overrunning it faults (h02), which the ARMv7-M hard-fault handler recognises
+        and reports as a kernel stack overflow (h01).
+      config_options: []
+      source_files:
+        - arch/cortex-v7m/src/lib.rs:9-485 (req1-2, req1-4)
+        - boards/build_scripts/tock_kernel_layout.ld:46-69 (req1-1, req1-4)
+        - boards/nordic/nrf52840dk/src/lib.rs:70-153 (req1-2, req1-4)
+        - capsules/aes_gcm/src/lib.rs:5-6 (req1-2, req1-3)
+        - capsules/core/src/lib.rs:5-6 (req1-2, req1-3)
+        - capsules/extra/src/lib.rs:5-6 (req1-2, req1-3)
+        - capsules/system/src/lib.rs:5-6 (req1-2, req1-3)
+        - libraries/tock-tbf/src/lib.rs:8-9 (req1-2, req1-3)
+      default_state: |
+        Bounds checks on safe indexing and the stack placement in the generic kernel
+        layout are unconditional, and the nRF52840DK puts its stack buffer in that
+        section (h05); there is no build option or runtime switch that disables
+        either.
+    commits:
+      - hash: 98879fcdd2d26b67aeb917fe2842f8b74f7b91df
+        date: '2016-11-03'
+        description: Consolidate common linker scripts
+      - hash: c6c58c2f12d6cdf305bfc0a8837424b051441d96
+        date: '2017-10-12'
+        description: 'nrf5x: corrode crt1.c -> crt1.rs'
+      - hash: 9ca2d2cab945315c96db399950b0f2f4cbf20b41
+        date: '2018-09-30'
+        description: Process console and component.
+      - hash: 375b0cd4ece64624b6541827e27337c32b41c092
+        date: '2024-01-18'
+        description: 'arch: cortex-m: create cortex-v7m crate'
+      - hash: e24dee3b6be2669befcc823e0168bafef17293ae
+        date: '2024-05-08'
+        description: 'boards/nrf52840dk: split into lib+bin crates for configuration/tutorial boards'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: There is no compiler canary, but the listed equivalents are in the
+      target: the capsule, system and TBF crates are #![forbid(unsafe_code)]
+      (h06-h10), so every stack buffer access in them is bounds-checked by the
+      language, and the shared linker script places the kernel stack at the bottom
+      of SRAM so that overrunning it faults (h02), which the ARMv7-M hard-fault
+      handler recognises and reports as a kernel stack overflow (h01). D=3: Bounds
+      checks on safe indexing and the stack placement in the generic kernel layout
+      are unconditional, and the nRF52840DK puts its stack buffer in that section
+      (h05); there is no build option or runtime switch that disables either. S=2;
+      decisive property: Safe Rust bounds-checks every stack array and slice access
+      before the write, and the kernel stack sits at the bottom of SRAM so depth
+      overflow faults, but unsafe kernel, arch and chip code and assembly are
+      outside the bounds checks and no return-address canary exists. Overflows in
+      safe code are stopped before adjacent stack state is corrupted, but the core
+      kernel, arch and chip crates use unsafe code and inline assembly whose stack
+      accesses are unchecked, and nothing protects the saved return address itself.
+      A=3: Bounds checking comes from the implementation language and the stack
+      placement from the common kernel layout, so the protection is part of how the
+      kernel is built rather than an add-on option. T_age=3, T_maintained=3 (59
+      substantive commits on the cited files between 2025-01-21 and 2026-07-21).
+    last_updated: '2026-07-21'
+  C1a.2:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: |
+        The common linker script places the kernel stack at the bottom of SRAM so that
+        the kernel will trigger a memory fault if it exceeds its stack depth (h02);
+        the nRF52840DK uses that stack section (h06) and the ARMv7-M code reads the
+        stack bounds to report the overflow (h03). For processes, the Cortex-M syscall
+        layer treats a stack pointer below the process's accessible memory as invalid
+        (h01).
+      config_options: []
+      source_files:
+        - boards/build_scripts/tock_kernel_layout.ld:50-65 (req1-1, req1-3)
+        - boards/nordic/nrf52840dk/src/lib.rs:153 (req1-3)
+        - arch/cortex-v7m/src/lib.rs:14-403 (req1-3)
+        - arch/cortex-m/src/syscall.rs:129-343 (req1-2, req1-4)
+      default_state: |
+        The placement is part of the shared kernel layout used by this board with no
+        option to move it, and process memory is always MPU-bounded on this chip;
+        there is no supported switch to turn either off.
+    commits:
+      - hash: 98879fcdd2d26b67aeb917fe2842f8b74f7b91df
+        date: '2016-11-03'
+        description: Consolidate common linker scripts
+      - hash: f53636636f4a36246b9779a4e37d4c7db0177648
+        date: '2018-07-12'
+        description: 'kernel: move arch-specific syscall to cortex-m'
+      - hash: 9ca2d2cab945315c96db399950b0f2f4cbf20b41
+        date: '2018-09-30'
+        description: Process console and component.
+      - hash: a73f38bdf730a901fa598f169a6bd792fb2eaf65
+        date: '2021-04-16'
+        description: 'kernel: re-organize process.rs'
+      - hash: 375b0cd4ece64624b6541827e27337c32b41c092
+        date: '2024-01-18'
+        description: 'arch: cortex-m: create cortex-v7m crate'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: The common linker script places the kernel stack at the bottom of SRAM so
+      that the kernel will trigger a memory fault if it exceeds its stack depth
+      (h02); the nRF52840DK uses that stack section (h06) and the ARMv7-M code reads
+      the stack bounds to report the overflow (h03). For processes, the Cortex-M
+      syscall layer treats a stack pointer below the process's accessible memory as
+      invalid (h01). D=3: The placement is part of the shared kernel layout used by
+      this board with no option to move it, and process memory is always MPU-bounded
+      on this chip; there is no supported switch to turn either off. S=2; decisive
+      property: The kernel stack is bounded by the start of SRAM, so any overrun
+      faults on unmapped address space, and process stacks are bounded by MPU
+      regions, but there are no guard gaps between grant allocations or other kernel
+      data. Kernel stack exhaustion is caught at the first out-of-range access
+      because nothing lies below SRAM, but this only guards stack depth: grant
+      objects in each process's kernel region and other kernel data have no guard
+      gaps, so an overwrite that stays inside RAM is not caught. A=3: The guard is a
+      property of the standard kernel memory layout and the process memory model
+      rather than a configurable add-on. T_age=3, T_maintained=3 (66 substantive
+      commits on the cited files between 2025-01-21 and 2026-07-21).
+    last_updated: '2026-07-21'
+  C1a.3:
+    status: scored
+    P: 1
+    D: 3
+    S: 3
+    A: 3
+    T: 2
+    T_age: 3
+    T_maintained: 2
+    implementation:
+      status: |
+        process_standard.rs (h06) builds ReadWrite/ReadOnly ProcessBuffers (h01, h02)
+        only after in_app_owned_memory / in_app_flash_memory accept the range. The
+        constructors are pub(crate) or need a capability (h04), so syscalls hand
+        capsules process memory only through this typed abstraction (h03). That is the
+        typed user-buffer equivalent the mechanism accepts.
+      config_options: []
+      source_files:
+        - kernel/src/processbuffer.rs (usercopy-path)
+        - kernel/src/processbuffer.rs:346-590 (usercopy-api)
+        - kernel/src/syscall.rs:421-426 (usercopy-api)
+        - kernel/src/lib.rs:48 (usercopy-api)
+        - kernel/src/process_standard.rs:408 (usercopy-api)
+      default_state: |
+        The range check runs on every allow, and the liveness check runs on every
+        enter. No build option or runtime switch skips either, and capsules have no
+        other route to process memory.
+    commits:
+      - hash: 557b04cd2b033552cc06950d8458299973a02125
+        date: '2015-07-27'
+        description: Move AppPtr to it's own module and add AppSlice
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: process_standard.rs (h06) builds ReadWrite/ReadOnly ProcessBuffers (h01,
+      h02) only after in_app_owned_memory / in_app_flash_memory accept the range.
+      The constructors are pub(crate) or need a capability (h04), so syscalls hand
+      capsules process memory only through this typed abstraction (h03). That is the
+      typed user-buffer equivalent the mechanism accepts. D=3: The range check runs
+      on every allow, and the liveness check runs on every enter. No build option or
+      runtime switch skips either, and capsules have no other route to process
+      memory. S=3; decisive property: Capsules receive process memory only as
+      kernel-built ProcessBuffers whose range is wrap-checked against the process's
+      own RAM (below app_break) or flash, are accessed only through length-checked
+      Cell slices inside a liveness-checked closure, and are kept valid by the allow
+      high-water mark and per-restart ProcessId re-keying. S=3. Spatial and temporal
+      checks cover the whole user-copy surface. Ranges are overflow-checked at allow
+      time, and copy_to_slice/copy_from_slice reject length mismatches. enter()
+      re-checks liveness, brk cannot drop below the allow high-water mark, and
+      restart issues a new ProcessId so stale buffers fail. The aliasing TODO that A
+      treated as a gap is not one: the buffer type docs and new_external's safety
+      contract allow overlapping allows by design because the slices are Cell-based,
+      so it opens no over-read or over-write path. A=3: ProcessBuffer is part of the
+      core kernel crate and its syscall/capsule interface (h04), not an optional
+      layer. T_age=3, T_maintained=2 (9 substantive commits on the cited files
+      between 2025-01-21 and 2026-07-21).
+    last_updated: '2026-07-21'
+  C1a.4:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: |
+        There is no FORTIFY_SOURCE, but its goal is met by a language-enforced
+        equivalent: slice copies carry their lengths and are checked before any byte
+        is written, as in the kernel's non-panicking copy_from_slice_or_err (h07), the
+        process-buffer copy_to_slice_or_err (h06, h08) and the copy_from_slice calls
+        used throughout the capsules (h02, h05).
+      config_options: []
+      source_files:
+        - kernel/src/utilities/copy_slice.rs:8-48 (req1-1)
+        - kernel/src/processbuffer.rs:785-986 (req1-1)
+        - kernel/src/utilities/streaming_process_slice.rs:161-238 (req1-1)
+        - capsules/core/src/process_console.rs:294-1068 (req1-1)
+        - capsules/extra/src/net/sixlowpan/sixlowpan_compression.rs:209-484 (req1-1)
+      default_state: |
+        The length checks are part of the slice types and the kernel's copy helpers
+        and cannot be switched off by any build or runtime option.
+    commits:
+      - hash: 24000fae503c2f04b9bda1919fadf846b96d527a
+        date: '2022-02-14'
+        description: 'capsules: symmetric_encryption: aes_gcm: Initial commit'
+      - hash: 86b3621a1102465404bd8ba68bdf07775f5ed731
+        date: '2023-09-26'
+        description: 'capsules: Initial support for the Atecc508a CryptoAuthentication Device'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: There is no FORTIFY_SOURCE, but its goal is met by a language-enforced
+      equivalent: slice copies carry their lengths and are checked before any byte
+      is written, as in the kernel's non-panicking copy_from_slice_or_err (h07), the
+      process-buffer copy_to_slice_or_err (h06, h08) and the copy_from_slice calls
+      used throughout the capsules (h02, h05). D=3: The length checks are part of
+      the slice types and the kernel's copy helpers and cannot be switched off by
+      any build or runtime option. S=2; decisive property: Every slice copy in safe
+      code carries both lengths and is checked before copying (copy_from_slice
+      panics; the kernel's copy_from_slice_or_err and copy_to_slice_or_err return
+      SIZE), for runtime-sized as well as constant buffers, but raw-pointer copies
+      in unsafe code are unchecked. The checks cover runtime-sized as well as
+      compile-time-sized buffers in all safe code, which is wider than
+      FORTIFY_SOURCE, but copies done through raw pointers in unsafe blocks,
+      including inside the checked helpers once the length test passes, rely on the
+      surrounding code being correct. A=3: The checks come from the implementation
+      language and the kernel's own copy utilities, not from an optional hardening
+      layer. T_age=3, T_maintained=3 (15 substantive commits on the cited files
+      between 2025-01-21 and 2026-07-21); T_age set by review: The computed interval
+      follows the hit files, whose recorded introductions are the 2023 split of the
+      capsules into core/ and extra/ and the 2022 AES-GCM crate; those are file
+      moves and new users of the check, while the length-checked copy itself is a
+      language property of the Rust kernel that predates them by years, which the
+      file-based count cannot see.
+    last_updated: '2026-07-21'
+  C1a.5:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: |
+        No sanitizer is used, but the equivalent the mechanism lists is present: the
+        kernel is written in Rust with mandatory bounds and lifetime checks, and the
+        capsule, system and TBF crates forbid unsafe code entirely (h05-h08, h10).
+      config_options: []
+      source_files:
+        - capsules/aes_gcm/src/lib.rs:5-6 (req1-1, req1-2)
+        - capsules/core/src/lib.rs:5-6 (req1-1, req1-2)
+        - capsules/extra/src/lib.rs:5-6 (req1-1, req1-2)
+        - capsules/system/src/lib.rs:5-6 (req1-1, req1-2)
+        - libraries/tock-tbf/src/lib.rs:8-9 (req1-1, req1-2)
+        - kernel/src/grant.rs:433-479 (req1-2)
+        - kernel/src/processbuffer.rs:80-141 (req1-2)
+        - kernel/src/process_standard.rs:1845-1869 (req1-2)
+      default_state: |
+        The language checks in safe code cannot be disabled, and
+        #![forbid(unsafe_code)] cannot be overridden inside those crates.
+    commits:
+      - hash: 557b04cd2b033552cc06950d8458299973a02125
+        date: '2015-07-27'
+        description: Move AppPtr to it's own module and add AppSlice
+      - hash: d04103bb44f3dcd6bd7e84cf2801e7cb0f49b174
+        date: '2016-03-13'
+        description: Sketch of App container
+      - hash: cdfd302c89049a4259296bf5492cf37f99deb176
+        date: '2018-05-18'
+        description: 'boards: add nrf62840dk'
+      - hash: 24000fae503c2f04b9bda1919fadf846b96d527a
+        date: '2022-02-14'
+        description: 'capsules: symmetric_encryption: aes_gcm: Initial commit'
+      - hash: 49b2416ec985b9fd1b85e22fa2d6fdba3d18206c
+        date: '2024-06-18'
+        description: 'components: add sequential loader component'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: No sanitizer is used, but the equivalent the mechanism lists is present:
+      the kernel is written in Rust with mandatory bounds and lifetime checks, and
+      the capsule, system and TBF crates forbid unsafe code entirely (h05-h08, h10).
+      D=3: The language checks in safe code cannot be disabled, and
+      #![forbid(unsafe_code)] cannot be overridden inside those crates. S=2;
+      decisive property: Safe Rust gives enforced spatial and temporal safety to the
+      capsule, system and TBF crates, which forbid unsafe, but the core kernel
+      builds slices from raw process-memory and grant pointers in unsafe blocks and
+      the arch and chip crates use unsafe freely, so the guarantee has unchecked
+      escape paths. Coverage is broad and includes temporal safety for safe code,
+      but the hits show the trusted core creating slices from raw pointers into
+      grant and process memory with slice::from_raw_parts (h01, h02, h09), and the
+      correctness of those unsafe paths is not enforced. A=3: Memory safety through
+      the implementation language is the basis of the kernel's design and of its
+      capsule isolation model. T_age=3, T_maintained=3 (26 substantive commits on
+      the cited files between 2025-01-21 and 2026-07-21).
+    last_updated: '2026-07-21'
+  C1a.6:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: |
+        The Cortex-M4 target has no Memory Tagging Extension, and no MTE probe hit, so
+        spatial memory tagging cannot exist on this hardware.
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: The Cortex-M4 target has no Memory Tagging Extension, and no MTE probe
+      hit, so spatial memory tagging cannot exist on this hardware.
+    last_updated: '2026-07-21'
+  C1a.7:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: |
+        There is no UBSAN, but array index bounds checking is enforced by the language
+        on every safe index or slice operation; the hits show the kernel and its
+        libraries using checked get(...).ok_or(...) access when parsing untrusted
+        process binaries and TBF headers (h04, h05), in the process checker (h03), in
+        TicKV (h01) and in a BLE capsule (h02).
+      config_options: []
+      source_files:
+        - kernel/src/process_loading.rs:612 (req1-1)
+        - libraries/tock-tbf/src/types.rs:885 (req1-1)
+        - kernel/src/process_checker.rs:285 (req1-1)
+        - libraries/tickv/src/tickv.rs:341-361 (req1-1)
+        - capsules/extra/src/ble_advertising_driver.rs:272 (req1-1)
+      default_state: |
+        Rust always emits the index checks and there is no supported option to remove
+        them.
+    commits:
+      - hash: dbb38f629b032138c1a87e41ba05305ecf212425
+        date: '2018-06-27'
+        description: 'kernel: spin tbf header to its own file'
+      - hash: dfeb36295cdedb35d7557b3f3028bc8a6679a0c8
+        date: '2020-10-13'
+        description: 'TickFS: tickfs: Initial commit'
+      - hash: a73f38bdf730a901fa598f169a6bd792fb2eaf65
+        date: '2021-04-16'
+        description: 'kernel: re-organize process.rs'
+      - hash: 92d0ae345530e992a3d11e803e2b24bd57502c2a
+        date: '2022-10-02'
+        description: Moving credentials checkers to their own submodule, process_checker. Change process_checking to process_checker to be co
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: There is no UBSAN, but array index bounds checking is enforced by the
+      language on every safe index or slice operation; the hits show the kernel and
+      its libraries using checked get(...).ok_or(...) access when parsing untrusted
+      process binaries and TBF headers (h04, h05), in the process checker (h03), in
+      TicKV (h01) and in a BLE capsule (h02). D=3: Rust always emits the index
+      checks and there is no supported option to remove them. S=2; decisive
+      property: Indexing and slicing in safe Rust are bounds-checked unconditionally
+      and the kernel uses fallible get() where a panic is not acceptable, but
+      unchecked access remains possible in unsafe code. Every out-of-bounds index in
+      safe code is stopped before the access, a wider check than UBSAN bounds
+      instrumentation, but raw-pointer arithmetic and unchecked accessors in unsafe
+      code are not covered. A=3: The check is part of the implementation language
+      used for the whole kernel. T_age=3, T_maintained=3 (36 substantive commits on
+      the cited files between 2025-01-21 and 2026-07-21).
+    last_updated: '2026-07-21'
+  C1b.1:
+    status: scored
+    P: 1
+    D: 3
+    S: 3
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: |
+        The only memory the kernel frees and reuses at runtime is a process's grant
+        region and allowed buffers, reclaimed wholesale when the process is terminated
+        or restarted. Every access to it re-checks the ProcessId's index and
+        identifier (h02, h12), and grant, custom-grant and buffer entry return
+        NoSuchApp once the process is gone (h04, h05). This is the listed
+        ownership/lifetime equivalent.
+      config_options: []
+      source_files:
+        - kernel/src/process.rs:88-712 (req1-1, req1-2)
+        - kernel/src/grant.rs:1060-1667 (req1-1, req1-2)
+        - kernel/src/processbuffer.rs:184-331 (req1-1)
+        - kernel/src/process_standard.rs:1042-2018 (req1-1, req1-2)
+        - kernel/src/ipc.rs:74-248 (req1-1, req1-2)
+        - capsules/core/src/adc.rs:349-569 (req1-1, req1-2)
+      default_state: |
+        The identifier check sits inside the grant, custom-grant and process-buffer
+        entry paths, and restart always issues a new identifier (h07). Neither has a
+        configuration switch.
+    commits:
+      - hash: 0f1095a5f416c8451a7b33c859c2d22aea455a10
+        date: '2015-06-08'
+        description: Almost at app switching
+      - hash: 557b04cd2b033552cc06950d8458299973a02125
+        date: '2015-07-27'
+        description: Move AppPtr to it's own module and add AppSlice
+      - hash: d04103bb44f3dcd6bd7e84cf2801e7cb0f49b174
+        date: '2016-03-13'
+        description: Sketch of App container
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: The only memory the kernel frees and reuses at runtime is a process's
+      grant region and allowed buffers, reclaimed wholesale when the process is
+      terminated or restarted. Every access to it re-checks the ProcessId's index
+      and identifier (h02, h12), and grant, custom-grant and buffer entry return
+      NoSuchApp once the process is gone (h04, h05). This is the listed
+      ownership/lifetime equivalent. D=3: The identifier check sits inside the
+      grant, custom-grant and process-buffer entry paths, and restart always issues
+      a new identifier (h07). Neither has a configuration switch. S=3; decisive
+      property: Every object in the reclaimable surface (grants, custom grants,
+      allowed process buffers, upcalls and IPC targets) is reached only through a
+      generation-tagged ProcessId that is re-validated on each entry, a restart
+      issues a new identifier and nulls the grant table, and references are confined
+      to the entry closure, so no unprotected object class or stale-access path
+      remains. Each stale-handle case found is rejected before memory is touched:
+      reset assigns a fresh identifier and terminate nulls the grant pointers (h07),
+      brk cannot shrink below the allow high-water mark that guards kernel-held
+      buffers, and capsules handle NoSuchApp as the normal outcome (h01). The unsafe
+      dereferences A cites run only after that validity check in the same call, so
+      they are the mechanism's trusted core, not an uncovered object class or reuse
+      bypass. A=3: Grants, ProcessId handles and closure-scoped Rust borrows are the
+      kernel's process-memory model itself, not an add-on. T_age=3, T_maintained=3
+      (27 substantive commits on the cited files between 2025-01-21 and 2026-07-21).
+    last_updated: '2026-07-21'
+  C1b.2:
+    status: scored
+    P: 1
+    D: 3
+    S: 1
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: |
+        The kernel has no general heap, but grants are carved at runtime downward from
+        kernel_memory_break at the top of each process's memory block, with the grant
+        pointer table kept there (h01, h04). Per-process segregation with no in-band
+        free list is closer to the segregated-allocator case than to an
+        undifferentiated heap.
+      config_options: []
+      source_files:
+        - kernel/src/process_standard.rs:389-1033 (req1-1, req1-2)
+        - arch/cortex-m/src/mpu.rs:653-746 (req1-1)
+        - kernel/src/platform/mpu.rs:237-335 (req1-1)
+        - kernel/src/process.rs:712-1169 (req1-1, req1-2)
+      default_state: |
+        The break checks and the kernel-owned layout apply to every grant allocation,
+        and no configuration changes them (h01, h02, h03).
+    commits:
+      - hash: 0f1095a5f416c8451a7b33c859c2d22aea455a10
+        date: '2015-06-08'
+        description: Almost at app switching
+      - hash: 8ad9659e2d2bc8f2b07d05de9153d2b993081fd2
+        date: '2016-07-31'
+        description: Reverse dependency between platform and main
+      - hash: c4e84d4be33e395274ddbfc27c243e963c309bd6
+        date: '2018-11-15'
+        description: Brings Cortex-M3 support in line with Cortex-M4. This mostly takes the M4 code and just copies it over to M3. The one ma
+      - hash: a73f38bdf730a901fa598f169a6bd792fb2eaf65
+        date: '2021-04-16'
+        description: 'kernel: re-organize process.rs'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: The kernel has no general heap, but grants are carved at runtime downward
+      from kernel_memory_break at the top of each process's memory block, with the
+      grant pointer table kept there (h01, h04). Per-process segregation with no
+      in-band free list is closer to the segregated-allocator case than to an
+      undifferentiated heap. D=3: The break checks and the kernel-owned layout apply
+      to every grant allocation, and no configuration changes them (h01, h02, h03).
+      S=1; decisive property: The per-process grant allocator is a downward bump
+      region guarded only by request consistency checks (space, wrap-around, MPU
+      fit, duplicate grant); its control data (the process control block and grant
+      pointer table) sits directly above the first grant with no canary, encoding,
+      poisoning or integrity check. The checks validate only the request:
+      allocate_in_grant_region_internal refuses one that would cross app_break,
+      wrap, or not fit the MPU (h01-h03). The control data the allocator relies on
+      is neither encoded, poisoned nor checksummed, and the probes for free-list
+      hardening and allocator integrity checks matched nothing. Keeping that
+      metadata from the process through the MPU is the ordinary kernel/user
+      boundary, not allocator hardening, so it does not lift the score as A argued.
+      A=3: The grant region and its kernel-owned layout are integral to Tock's
+      process memory design (h01, h04). T_age=3, T_maintained=3 (44 substantive
+      commits on the cited files between 2025-01-21 and 2026-07-21).
+    last_updated: '2026-07-21'
+  C1b.3:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: |
+        Neither the reference-count probes nor the refcount API surface probe found
+        anything in the tree: the kernel keeps no runtime reference counts on shared
+        objects, whose lifetimes are instead fixed at compile time, so the
+        counter-overflow surface this mechanism guards does not exist.
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: Neither the reference-count probes nor the refcount API surface probe
+      found anything in the tree: the kernel keeps no runtime reference counts on
+      shared objects, whose lifetimes are instead fixed at compile time, so the
+      counter-overflow surface this mechanism guards does not exist.
+    last_updated: '2026-07-21'
+  C1b.4:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 2
+    T_age: 3
+    T_maintained: 2
+    implementation:
+      status: |
+        The kernel's intrusive list (h02) stores each link as Cell<Option<&'a T>>, a
+        lifetime-checked typed reference rather than a raw pointer, and it is the list
+        used by the virtualizer muxes (h01, h03-h11). This achieves the goal of
+        list-integrity hardening by construction, so the equivalent is scored.
+      config_options: []
+      source_files:
+        - kernel/src/collections/list.rs:9-12 (req1-1, req1-2)
+        - capsules/core/src/virtualizers/virtual_i2c.rs:12-224 (req1-1, req1-2)
+        - capsules/core/src/virtualizers/virtual_alarm.rs:10-51 (req1-1, req1-2)
+      default_state: |
+        The safety of the links is enforced by the compiler for every user of the
+        list, with no way to opt out.
+    commits:
+      - hash: 96dae9fe4605200655226bbb90a6a9f4819c16a2
+        date: '2016-03-07'
+        description: Factor out List implementation for reuse
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: The kernel's intrusive list (h02) stores each link as Cell<Option<&'a
+      T>>, a lifetime-checked typed reference rather than a raw pointer, and it is
+      the list used by the virtualizer muxes (h01, h03-h11). This achieves the goal
+      of list-integrity hardening by construction, so the equivalent is scored. D=3:
+      The safety of the links is enforced by the compiler for every user of the
+      list, with no way to opt out. S=2; decisive property: List links are
+      borrow-checked references to nodes that must outlive the list, and the list
+      code has no unsafe and no arbitrary unlink, so a link cannot dangle or be
+      forged from safe code, but nothing validates links at run time if unsafe code
+      corrupts a node. The list cannot be turned into a write primitive from safe
+      code, since there is no unlink of arbitrary nodes and links cannot dangle, but
+      unlike runtime list hardening nothing checks the links, so corruption
+      introduced by unsafe code elsewhere would be followed silently. A=3: The list
+      is the kernel's own collection type and relies on language guarantees rather
+      than an optional check. T_age=3, T_maintained=2 (5 substantive commits on the
+      cited files between 2025-01-21 and 2026-07-21).
+    last_updated: '2026-07-21'
+  C1b.5:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: |
+        The Cortex-M4 target has no Memory Tagging Extension, so temporal memory
+        tagging cannot exist on this hardware.
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: The Cortex-M4 target has no Memory Tagging Extension, so temporal memory
+      tagging cannot exist on this hardware.
+    last_updated: '2026-07-21'
+  C1c.1:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: |
+        There is no compiler auto-initialization flag, but the implementation language
+        forbids reads of uninitialized variables, the equivalent this mechanism lists;
+        uninitialized memory is reachable only through MaybeUninit, as in the static
+        buffers of the board components (h01, h03) and the occupied-flag guarded
+        assume_init in MapCell (h11).
+      config_options: []
+      source_files:
+        - libraries/tock-cells/src/map_cell.rs:8-126 (req1-1)
+        - boards/components/src/console.rs:43-153 (req1-1)
+        - boards/components/src/adc.rs:10-184 (req1-1)
+      default_state: Definite initialization is a language rule and cannot be disabled.
+    commits:
+      - hash: bb45de3468be413fbc783d8652bbe5cd62af44a1
+        date: '2018-06-20'
+        description: Add console component.
+      - hash: b25a1f80e6db330988b6c8ce039b80351cc7402f
+        date: '2019-11-05'
+        description: 'components: make separate DebugWriter component'
+      - hash: 1cec68b25a0bf27d7fafe34f18228b43f65852dc
+        date: '2020-05-26'
+        description: create generic 15.4 component, use it to replace board-specific 15.4 components
+      - hash: c9c24f64cfd9bcc4a90f7c415262f435b3b50914
+        date: '2020-07-30'
+        description: virtual adc cleanup
+      - hash: 7caf09711ab7d5c615b4a3655e06cc0b05b31208
+        date: '2020-09-20'
+        description: bus8080 HIL, bus library and st3389h2
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: There is no compiler auto-initialization flag, but the implementation
+      language forbids reads of uninitialized variables, the equivalent this
+      mechanism lists; uninitialized memory is reachable only through MaybeUninit,
+      as in the static buffers of the board components (h01, h03) and the
+      occupied-flag guarded assume_init in MapCell (h11). D=3: Definite
+      initialization is a language rule and cannot be disabled. S=2; decisive
+      property: Safe Rust rejects any read of an uninitialized variable at compile
+      time, but MaybeUninit with unsafe assume_init remains available and is used in
+      the kernel's cells and static component buffers. All safe code is covered, but
+      the kernel relies on MaybeUninit for many component statics and on unsafe
+      assume_init in core cells (h11), whose correctness the compiler does not
+      check. A=3: It is a property of the kernel's implementation language. T_age=3,
+      T_maintained=3 (14 substantive commits on the cited files between 2025-01-21
+      and 2026-07-21).
+    last_updated: '2026-07-21'
+  C1c.2:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 2
+    T_age: 3
+    T_maintained: 2
+    implementation:
+      status: |
+        The kernel's only dynamic allocation surface is grant memory, allocated per
+        process through allocate_grant (h07, h11); the grant code writes T::default()
+        or a caller-supplied value into each new allocation before handing it out, a
+        typed equivalent of zeroing on allocation. That initialization code is not
+        among this packet's hits, which are mostly unrelated SPI write_bytes matches,
+        so a probe is requested.
+      config_options: []
+      source_files:
+        - capsules/extra/src/sdcard.rs:390-1682 (req1-1, req1-2)
+        - capsules/core/src/spi_peripheral.rs:118-261 (req1-1, req1-2)
+      default_state: Initialization is required by the grant API's types and has no disable path.
+    commits:
+      - hash: e6aef7c5a8dd03b1fce6b0a74121623e11747a1b
+        date: '2015-08-12'
+        description: Added SPI code, with some cleanup, from branch rf230
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: The kernel's only dynamic allocation surface is grant memory, allocated
+      per process through allocate_grant (h07, h11); the grant code writes
+      T::default() or a caller-supplied value into each new allocation before
+      handing it out, a typed equivalent of zeroing on allocation. That
+      initialization code is not among this packet's hits, which are mostly
+      unrelated SPI write_bytes matches, so a probe is requested. D=3:
+      Initialization is required by the grant API's types and has no disable path.
+      S=2; decisive property: Every grant allocation is fully initialized with a
+      typed value (T::default() or an init closure) before any reference to it
+      exists, so no uninitialized heap object is readable from safe code, but
+      padding bytes are not cleared and the raw allocation path is unsafe code. No
+      grant object can be observed uninitialized from safe code, but the bytes are
+      written by type rather than zeroed, so padding keeps old contents, and the
+      allocation itself happens in unsafe code whose correctness is not checked.
+      A=3: Typed initialization of grant memory is part of the kernel's grant
+      design. T_age=3, T_maintained=2 (10 substantive commits on the cited files
+      between 2025-01-21 and 2026-07-21).
+    last_updated: '2026-07-21'
+  C1d.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 9554639b1750: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: No kernel-stack randomization probe or knob hit; the kernel has a stack
+      (a fixed .stack section in the generic linker layout) and nothing varies its
+      location or offset. (searched 2 presence/enablement probes at 9554639b1750: 0
+      hits in the evaluated target, 0 outside it.)
+    last_updated: '2026-07-21'
+  C1d.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - kernel/src/process.rs:712-734 (req1-1)
+        - kernel/src/process_standard.rs:1042-1107 (req1-1)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: Grant memory is allocated on demand for each process (h02, h03), so the
+      allocation surface exists, but neither the randomization probe nor its path
+      probe found anything: allocations are carved deterministically downward from
+      the kernel break, with no randomization of order or placement. (searched 3
+      presence/enablement probes at 9554639b1750: 79 hits in the evaluated target, 0
+      outside it.)
+    last_updated: '2026-07-21'
+  C1d.3:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 9554639b1750: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: No randstruct probe or path hit; nothing randomizes kernel structure
+      layout. (searched 2 presence/enablement probes at 9554639b1750: 0 hits in the
+      evaluated target, 0 outside it.)
+    last_updated: '2026-07-21'
+  C1e.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - kernel/src/kernel.rs:552-556 (req1-1)
+        - kernel/src/debug.rs:138 (req1-1)
+        - kernel/src/process_standard.rs:794-2080 (nx-bit)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: The MPU is the only permission hardware on this target, and the kernel
+      enables it only while a process runs and turns it off as soon as control
+      returns to the kernel (h03, h05); the read-execute and read-write-only
+      permissions in the hits are applied to process regions (h01, h02). Kernel SRAM
+      is therefore writable and executable for kernel code. The kernel image
+      executes from on-chip flash, but that is a property of the memory, not an
+      enforced permission, so kernel-space W^X is absent. (searched 4
+      presence/enablement probes at 9554639b1750: 14 hits in the evaluated target, 8
+      outside it.)
+    last_updated: '2026-07-21'
+  C1e.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 9554639b1750: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: No read-only-after-init attribute or sealing function probe hit; nothing
+      makes kernel data written during boot read-only afterwards. (searched 2
+      presence/enablement probes at 9554639b1750: 0 hits in the evaluated target, 0
+      outside it.)
+    last_updated: '2026-07-21'
+  C1e.3:
+    status: scored
+    P: 1
+    D: 2
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: |
+        The in-target generic kernel layout (h02) places .text, .rodata ("immutable
+        constants") and the vector table in the rom region, so kernel code and
+        constants are in flash, which is read-only to ordinary stores at run time.
+      config_options: []
+      source_files:
+        - boards/build_scripts/tock_kernel_layout.ld:112-391 (ro-region)
+      default_state: |
+        Every board that includes the generic layout gets this placement with no
+        opt-in. It rests on a per-board linker script, not a kernel-enforced
+        invariant, so it is a default rather than mandatory.
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: The in-target generic kernel layout (h02) places .text, .rodata
+      ("immutable constants") and the vector table in the rom region, so kernel code
+      and constants are in flash, which is read-only to ordinary stores at run time.
+      D=2: Every board that includes the generic layout gets this placement with no
+      opt-in. It rests on a per-board linker script, not a kernel-enforced
+      invariant, so it is a default rather than mandatory. S=2; decisive property:
+      Kernel .text, .rodata and the vector table are linked into on-chip flash,
+      which ordinary stores cannot modify, but privileged code can still drive the
+      flash controller (a .storage region shares the same rom), and .ramfunc and all
+      mutable kernel data stay in unprotected SRAM. S=2. Flash hardware covers the
+      whole kernel code and constant image, but the kernel keeps a flash write path
+      (.storage in the same rom), and nothing write-protects .ramfunc or kernel data
+      in SRAM. A=2: This is an in-tree linker-layout property that boards include
+      and may replace. It is not an enforcement path in the kernel core. T_age=3,
+      T_maintained=3.
+    last_updated: '2026-07-21'
+  C1e.4:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 9554639b1750: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: Nothing prevents the kernel from executing process memory: no PXN/SMEP
+      probe hit, and the kernel runs with the MPU off or on the default memory map,
+      so privileged code can branch into process RAM in the shared flat address
+      space. (searched 2 presence/enablement probes at 9554639b1750: 0 hits in the
+      evaluated target, 0 outside it.)
+    last_updated: '2026-07-21'
+  C1e.5:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: |
+        Each process's memory block ends with a kernel-owned region holding its grant
+        pointers and other kernel metadata (h02); the MPU interface requires that the
+        process-accessible region never overlap that kernel-owned part (h03), and the
+        Cortex-M implementation computes and enforces that boundary on every update
+        (h01).
+      config_options: []
+      source_files:
+        - arch/cortex-m/src/mpu.rs:67-653 (req1-1, req1-2)
+        - kernel/src/process_standard.rs:389-848 (req1-1, req1-2)
+        - kernel/src/platform/mpu.rs:190-249 (req1-1, req1-2)
+      default_state: |
+        The separation is built into how every process's memory is set up on this
+        MPU-equipped chip, and there is no supported option to disable it.
+    commits:
+      - hash: 8ad9659e2d2bc8f2b07d05de9153d2b993081fd2
+        date: '2016-07-31'
+        description: Reverse dependency between platform and main
+      - hash: c4e84d4be33e395274ddbfc27c243e963c309bd6
+        date: '2018-11-15'
+        description: Brings Cortex-M3 support in line with Cortex-M4. This mostly takes the M4 code and just copies it over to M3. The one ma
+      - hash: a73f38bdf730a901fa598f169a6bd792fb2eaf65
+        date: '2021-04-16'
+        description: 'kernel: re-organize process.rs'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: Each process's memory block ends with a kernel-owned region holding its
+      grant pointers and other kernel metadata (h02); the MPU interface requires
+      that the process-accessible region never overlap that kernel-owned part (h03),
+      and the Cortex-M implementation computes and enforces that boundary on every
+      update (h01). D=3: The separation is built into how every process's memory is
+      set up on this MPU-equipped chip, and there is no supported option to disable
+      it. S=2; decisive property: Per-process kernel metadata (grant table, upcall
+      state, process struct) is placed above kernel_memory_break and the MPU never
+      grants the process access to it, but the kernel runs with the MPU disabled, so
+      the metadata has no protection from writes by kernel code, and region
+      granularity is coarse. The process cannot read or write the metadata, enforced
+      in hardware on every brk and grant allocation, but kernel code runs with the
+      MPU off and can overwrite it, and the power-of-two regions with subregions
+      make the boundary coarse. A=3: The kernel-owned grant region and its MPU
+      separation are part of Tock's process memory design. T_age=3, T_maintained=3
+      (36 substantive commits on the cited files between 2025-01-21 and 2026-07-21).
+    last_updated: '2026-07-21'
+  C1e.6:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: |
+        The only hits are an ExecuteOnly variant in the generic MPU enum (h02) and its
+        Cortex-M mapping (h01), which grants privileged-only read/write with execute
+        rather than an execute-only view, and no in-target caller uses it. The ARMv7-M
+        MPU has no execute-without-read encoding (the AP field only combines
+        read/write rights) and the kernel runs on the default map, so execute-only
+        code mappings cannot be built on this hardware.
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: The only hits are an ExecuteOnly variant in the generic MPU enum (h02)
+      and its Cortex-M mapping (h01), which grants privileged-only read/write with
+      execute rather than an execute-only view, and no in-target caller uses it. The
+      ARMv7-M MPU has no execute-without-read encoding (the AP field only combines
+      read/write rights) and the kernel runs on the default map, so execute-only
+      code mappings cannot be built on this hardware.
+    last_updated: '2026-07-21'
+  C1e.7:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: |
+        There is no mapping-permission change interface to seal: the mprotect-style
+        surface probe found nothing, and processes can only move their memory break
+        while the kernel recomputes MPU regions itself, so post-init remapping by an
+        unprivileged principal does not exist.
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: There is no mapping-permission change interface to seal: the
+      mprotect-style surface probe found nothing, and processes can only move their
+      memory break while the kernel recomputes MPU regions itself, so post-init
+      remapping by an unprivileged principal does not exist.
+    last_updated: '2026-07-21'
+  C1e.8:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 9554639b1750: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: No trapsled probe or linker fill flag hit; kernel text padding is not
+      filled with trapping instructions. (searched 2 presence/enablement probes at
+      9554639b1750: 0 hits in the evaluated target, 0 outside it.)
+    last_updated: '2026-07-21'
+  C1e.9:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 1 presence/enablement probes at 9554639b1750: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: Nothing pins the Cortex-M security-relevant system registers: no pinning
+      probe hit, and the MPU control register is rewritten by the kernel on every
+      process switch from mutable kernel state. (searched 1 presence/enablement
+      probes at 9554639b1750: 0 hits in the evaluated target, 0 outside it.)
+    last_updated: '2026-07-21'
+  C1f.1:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: |
+        The in-target kernel, the Cortex-M architecture crate and the nRF chip drivers
+        are Rust crates in one Cargo workspace (h01-h12) built with panic=abort (h13),
+        so kernel code is written in a memory-safe language.
+      config_options: []
+      source_files:
+        - Cargo.toml (rust-kernel)
+        - arch/cortex-m/Cargo.toml (rust-kernel)
+        - arch/cortex-m/src/lib.rs (rust-kernel)
+        - arch/cortex-m/src/mpu.rs (rust-kernel)
+        - arch/cortex-m4/Cargo.toml (rust-kernel)
+        - Cargo.toml:111-117 (rust-cfg)
+      default_state: |
+        Rust is the only implementation language of the kernel; there is no supported
+        way to build it otherwise.
+    commits:
+      - hash: e80c2108c1d634f07d64a702ff8e6a21f3cbdd11
+        date: '2018-05-26'
+        description: 'kernel: move arm support functions to arch'
+      - hash: 953a20facffcd8f091733bf706f9d17c61185767
+        date: '2020-03-25'
+        description: Use a Cargo workspace for reproducible builds on a given machine.
+      - hash: 60d9f849073da4d2018f54ca81a9c5fde800ba37
+        date: '2022-09-27'
+        description: 'cortex-m: Add initial dwt and dcb support'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: The in-target kernel, the Cortex-M architecture crate and the nRF chip
+      drivers are Rust crates in one Cargo workspace (h01-h12) built with
+      panic=abort (h13), so kernel code is written in a memory-safe language. D=3:
+      Rust is the only implementation language of the kernel; there is no supported
+      way to build it otherwise. S=2; decisive property: Safe Rust across the whole
+      in-target kernel, with unsafe blocks spread over 78 in-target files (MMIO,
+      grant raw pointers, statics) rather than isolated in an audited core. S=2;
+      safe Rust gives bounds- and lifetime-checked memory access across the kernel,
+      but unsafe code recurs throughout the in-target tree (78 files) - MMIO
+      StaticRefs (h16, h17), raw grant pointers and slice::from_raw_parts (h20),
+      static access in deferred_call (h19) - rather than being confined to a small
+      audited core. A=3: The implementation language is the kernel's core design and
+      cannot be separated from it. T_age=3, T_maintained=3 (70 substantive commits
+      on the cited files between 2025-01-21 and 2026-07-21); T_age set by review:
+      The computed interval is 2-3; the kernel has been Rust since its oldest
+      history shown (the Cortex-M arch crate dates to 2018 and earlier kernel files
+      to 2015), over five years before review.
+    last_updated: '2026-07-21'
+  C2a.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 3 presence/enablement probes at 9554639b1750: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: No software CFI probe, flag or path hit; indirect calls through trait
+      objects and function pointers are not checked. (searched 3 presence/enablement
+      probes at 9554639b1750: 0 hits in the evaluated target, 0 outside it.)
+    last_updated: '2026-07-21'
+  C2a.2:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: |
+        Indirect branch tracking is an x86 CET feature; the evaluated Cortex-M4 has no
+        such hardware.
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: Indirect branch tracking is an x86 CET feature; the evaluated Cortex-M4
+      has no such hardware.
+    last_updated: '2026-07-21'
+  C2a.3:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: |
+        BTI is an AArch64 (Armv8.5-A/PACBTI) feature; the evaluated ARMv7-M Cortex-M4
+        has no branch-target identification.
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: BTI is an AArch64 (Armv8.5-A/PACBTI) feature; the evaluated ARMv7-M
+      Cortex-M4 has no branch-target identification.
+    last_updated: '2026-07-21'
+  C2b.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 3 presence/enablement probes at 9554639b1750: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: No shadow-call-stack, return-guard or flag probe hit; return addresses on
+      the kernel stack are unprotected. (searched 3 presence/enablement probes at
+      9554639b1750: 0 hits in the evaluated target, 0 outside it.)
+    last_updated: '2026-07-21'
+  C2b.2:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: CET shadow stacks are x86 hardware; the evaluated Cortex-M4 has none.
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: 'N/A: CET shadow stacks are x86 hardware; the evaluated Cortex-M4 has none.'
+    last_updated: '2026-07-21'
+  C2b.3:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: |
+        Pointer authentication requires Armv8.3-A (or Armv8.1-M PACBTI) hardware; the
+        ARMv7-M Cortex-M4 has none.
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: Pointer authentication requires Armv8.3-A (or Armv8.1-M PACBTI) hardware;
+      the ARMv7-M Cortex-M4 has none.
+    last_updated: '2026-07-21'
+  C2b.4:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: |
+        The Guarded Control Stack is an AArch64 feature; the evaluated Cortex-M4 has
+        no such hardware.
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: The Guarded Control Stack is an AArch64 feature; the evaluated Cortex-M4
+      has no such hardware.
+    last_updated: '2026-07-21'
+  C2c.1:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: |
+        The kernel has no JIT: the JIT surface and path probes found nothing, so there
+        is no runtime code-generation surface to harden.
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: The kernel has no JIT: the JIT surface and path probes found nothing, so
+      there is no runtime code-generation surface to harden.
+    last_updated: '2026-07-21'
+  C3a.1:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: |
+        There is no relocatable kernel base: the kernel is linked to a fixed address
+        in on-chip flash and executes in place in a flat physical memory map with no
+        virtual addressing, so base-address randomization has nothing to act on; no
+        KASLR probe hit either.
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: There is no relocatable kernel base: the kernel is linked to a fixed
+      address in on-chip flash and executes in place in a flat physical memory map
+      with no virtual addressing, so base-address randomization has nothing to act
+      on; no KASLR probe hit either.
+    last_updated: '2026-07-21'
+  C3a.2:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: |
+        As with base randomization, the execute-in-place flash kernel at a fixed link
+        address with no virtual memory offers no relocation step in which function
+        order could be randomized; no FG-KASLR probe hit.
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: As with base randomization, the execute-in-place flash kernel at a fixed
+      link address with no virtual memory offers no relocation step in which
+      function order could be randomized; no FG-KASLR probe hit.
+    last_updated: '2026-07-21'
+  C3b.1:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: |
+        The Cortex-M4 has no MMU and is an in-order core without Meltdown-class
+        speculative user-to-kernel reads, so page-table isolation has no surface on
+        this target.
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: The Cortex-M4 has no MMU and is an in-order core without Meltdown-class
+      speculative user-to-kernel reads, so page-table isolation has no surface on
+      this target.
+    last_updated: '2026-07-21'
+  C3b.2:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: |
+        Supervisor access prevention needs an MMU-level PAN/SMAP control; the ARMv7-M
+        MPU's access-permission encodings always give privileged code at least the
+        rights of unprivileged code, so there is no hardware primitive for it on the
+        evaluated target, and no probe hit.
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: Supervisor access prevention needs an MMU-level PAN/SMAP control; the
+      ARMv7-M MPU's access-permission encodings always give privileged code at least
+      the rights of unprivileged code, so there is no hardware primitive for it on
+      the evaluated target, and no probe hit.
+    last_updated: '2026-07-21'
+  C3c.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - capsules/core/src/process_console.rs:528-608 (req1-1)
+        - capsules/core/src/spi_controller.rs:144-269 (req1-1, req1-2)
+        - capsules/extra/src/l3gd20.rs:235-305 (req1-1, req1-2)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: No hit implements zeroing on free: the matches are SPI read_write_bytes
+      calls and a radio reset (h01-h12). Grant memory is reclaimed when a process is
+      terminated or reset, but the kernel only clears the grant pointers and resets
+      the break values, leaving the old grant contents in RAM where the restarted
+      process's heap can later reach them. (searched 5 presence/enablement probes at
+      9554639b1750: 170 hits in the evaluated target, 38 outside it.)
+    last_updated: '2026-07-21'
+  C3c.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 9554639b1750: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: No stack-erasure probe or path hit; nothing clears the kernel stack after
+      a system call returns. (searched 2 presence/enablement probes at 9554639b1750:
+      0 hits in the evaluated target, 0 outside it.)
+    last_updated: '2026-07-21'
+  C3c.3:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - arch/cortex-m/src/dwt.rs:250-402 (zero-regs)
+        - chips/sam4l/src/pm.rs:79-88 (zero-regs)
+        - chips/earlgrey/src/aes.rs:149 (zero-regs)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: The hits are documentation of hardware registers that clear on read/write
+      (DWT comparators, h01; out-of-target chip drivers, h02-h04), not
+      compiler-driven scrubbing of call-used registers, and the zero-call-used-regs
+      flag probe found nothing. (searched 2 presence/enablement probes at
+      9554639b1750: 4 hits in the evaluated target, 4 outside it.)
+    last_updated: '2026-07-21'
+  C3d.1:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: |
+        Kernel log and pointer output, including the raw addresses printed by the
+        process loader, process code and fault handlers (h10, h11, h12), goes only to
+        the board's debug UART through the debug writer and panic path (h06, h02).
+        Processes have no system call that returns the kernel log or kernel-image
+        addresses, so the unprivileged local reader that pointer and log restriction
+        defends against does not exist, as with a kernel that has no dmesg or kallsyms
+        equivalent.
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: Kernel log and pointer output, including the raw addresses printed by the
+      process loader, process code and fault handlers (h10, h11, h12), goes only to
+      the board's debug UART through the debug writer and panic path (h06, h02).
+      Processes have no system call that returns the kernel log or kernel-image
+      addresses, so the unprivileged local reader that pointer and log restriction
+      defends against does not exist, as with a kernel that has no dmesg or kallsyms
+      equivalent.
+    last_updated: '2026-07-21'
+  C3d.2:
+    status: scored
+    P: 1
+    D: 2
+    S: 2
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: |
+        Kernel introspection, process iteration/control and process loading all take a
+        ProcessManagementCapability (h05, h06, h08). The capability is an unsafe trait
+        that only unsafe-capable trusted code can implement, while capsules forbid
+        unsafe code (h04, h10, h11).
+      config_options: []
+      source_files:
+        - kernel/src/capabilities.rs:30-53 (req1-2)
+        - kernel/src/introspection.rs:19-92 (req1-2)
+        - kernel/src/kernel.rs:153-336 (req1-2)
+        - kernel/src/process_loading.rs:18-517 (req1-2)
+        - capsules/core/src/lib.rs:25 (req1-1, req1-2)
+        - kernel/src/utilities/helpers.rs:15-18 (req1-2)
+        - capsules/core/src/process_console.rs:8-225 (req1-1, req1-2)
+        - boards/nordic/nrf52840dk/src/lib.rs:209-213 (req1-1, req1-2)
+      default_state: |
+        The type check is compiled into every build. Which component holds the
+        capability is a documented board-level component setting (h01), though, and
+        the nRF52840-DK grants it to its process console and calls start() rather than
+        start_hibernated() (h02, h03). That is a supported way to open the surface, so
+        the restriction is on by default but not mandatory.
+    commits:
+      - hash: 0aed07fd562232b4a0410e4de79e850825d88a52
+        date: '2018-06-06'
+        description: 'kernel: add capabilities'
+      - hash: 9b79f654ad2d9164c021e88170d1505019f87cdf
+        date: '2018-07-17'
+        description: 'kernel: add introspection'
+      - hash: 9ca2d2cab945315c96db399950b0f2f4cbf20b41
+        date: '2018-09-30'
+        description: Process console and component.
+      - hash: e24dee3b6be2669befcc823e0168bafef17293ae
+        date: '2024-05-08'
+        description: 'boards/nrf52840dk: split into lib+bin crates for configuration/tutorial boards'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: Kernel introspection, process iteration/control and process loading all
+      take a ProcessManagementCapability (h05, h06, h08). The capability is an
+      unsafe trait that only unsafe-capable trusted code can implement, while
+      capsules forbid unsafe code (h04, h10, h11). D=2: The type check is compiled
+      into every build. Which component holds the capability is a documented
+      board-level component setting (h01), though, and the nRF52840-DK grants it to
+      its process console and calls start() rather than start_hibernated() (h02,
+      h03). That is a supported way to open the surface, so the restriction is on by
+      default but not mandatory. S=2; decisive property: Every introspection and
+      process-management API requires a ProcessManagementCapability that
+      #![forbid(unsafe_code)] capsules cannot mint, so processes and untrusted
+      capsules have no path to it. But the capability is a single coarse grant
+      covering both read and control, and the evaluated board shares it with an
+      unauthenticated UART process console that re-exports kernel layout, process
+      memory maps and process control. Within the in-system threat model, processes
+      and capsules cannot reach any diagnostic API. That is enforced mediation, not
+      an advisory check or a small protected subset, so it is not S=1. It is not S=3
+      either: the one capability bundles listing with stop/fault/terminate
+      authority, and the board's console (on the debug UART per h01) prints kernel
+      section addresses and process maps to anyone on the serial line with no
+      authentication (h02). That is the shared-privileged-service gap of the
+      moderate anchor. A=3: Capabilities are a core part of the kernel API, and the
+      introspection module is built around them (h04, h05). T_age=3, T_maintained=3
+      (36 substantive commits on the cited files between 2025-01-21 and 2026-07-21).
+    last_updated: '2026-07-21'
+  C4.2:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: |
+        The kernel defines capability traits (h01) that sensitive kernel functions
+        require as arguments, including introspection (h02), process management (h05)
+        and process loading (h07), and the helper that creates them cannot be called
+        from the #![forbid(unsafe_code)] capsule crates (h10); network capabilities
+        apply the same idea to UDP ports and addresses (h08).
+      config_options: []
+      source_files:
+        - kernel/src/capabilities.rs:30-53 (caps, caps-path)
+        - kernel/src/introspection.rs:19-92 (caps)
+        - kernel/src/kernel.rs:153-336 (caps)
+        - kernel/src/process_loading.rs:18-517 (caps)
+        - kernel/src/utilities/helpers.rs:15-21 (caps, req1-1)
+        - capsules/extra/src/net/network_capabilities.rs (caps-path)
+      default_state: The checks are compile-time type requirements with no option to disable them.
+    commits:
+      - hash: 7352c5917d5c6bddb7bcb9d04d02753790ad5b0f
+        date: '2015-09-22'
+        description: Use level of indirection for driver ptrs to apps
+      - hash: 0aed07fd562232b4a0410e4de79e850825d88a52
+        date: '2018-06-06'
+        description: 'kernel: add capabilities'
+      - hash: 9b79f654ad2d9164c021e88170d1505019f87cdf
+        date: '2018-07-17'
+        description: 'kernel: add introspection'
+      - hash: 9ca2d2cab945315c96db399950b0f2f4cbf20b41
+        date: '2018-09-30'
+        description: Process console and component.
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: The kernel defines capability traits (h01) that sensitive kernel
+      functions require as arguments, including introspection (h02), process
+      management (h05) and process loading (h07), and the helper that creates them
+      cannot be called from the #![forbid(unsafe_code)] capsule crates (h10);
+      network capabilities apply the same idea to UDP ports and addresses (h08).
+      D=3: The checks are compile-time type requirements with no option to disable
+      them. S=2; decisive property: Capabilities are unforgeable zero-sized types
+      that safe capsule code cannot create, checked at compile time on every
+      privileged kernel API, but there are only a few coarse classes, they gate
+      kernel-internal callers rather than processes, and any code allowed to use
+      unsafe can mint them. Authority over privileged kernel operations is mediated
+      and cannot be forged from safe code, but the classes are coarse, they cover
+      only kernel-internal APIs, and they do not decide which drivers a process may
+      call. A=3: Capabilities are built into the kernel's API and the trust split
+      between board code and capsules. T_age=3, T_maintained=3 (22 substantive
+      commits on the cited files between 2025-01-21 and 2026-07-21).
+    last_updated: '2026-07-21'
+  C4.3:
+    status: scored
+    P: 1
+    D: 1
+    S: 2
+    A: 2
+    T: 1
+    T_age: 1
+    T_maintained: 3
+    implementation:
+      status: |
+        kernel.rs passes every non-yield/exit/memop syscall through the platform
+        SyscallFilter before dispatch (h03). platform.rs ships
+        TbfHeaderFilterDefaultAllow, a per-process allow-list driven by TBF
+        permissions (h01).
+      config_options: []
+      source_files:
+        - kernel/src/platform/platform.rs:28-139 (syscall-filter)
+        - kernel/src/kernel.rs:26-865 (syscall-filter)
+        - boards/nordic/nrf52840dk/src/lib.rs:275-285 (syscall-filter)
+      default_state: |
+        The nrf52840dk board sets `type SyscallFilter = ()`, the allow-all filter
+        (h04), so per-process filtering needs a board opt-in.
+    commits:
+      - hash: 7352c5917d5c6bddb7bcb9d04d02753790ad5b0f
+        date: '2015-09-22'
+        description: Use level of indirection for driver ptrs to apps
+      - hash: 692739f865f284bf853d8243d6a0288f6c4b7f73
+        date: '2016-12-30'
+        description: Refactor kernel/platform into structure module
+      - hash: cdfd302c89049a4259296bf5492cf37f99deb176
+        date: '2018-05-18'
+        description: 'boards: add nrf62840dk'
+      - hash: cd75a9a59862df93e63f617999d84bacf9b1d9ca
+        date: '2021-04-21'
+        description: 'kernel: reorganize platform module'
+      - hash: e24dee3b6be2669befcc823e0168bafef17293ae
+        date: '2024-05-08'
+        description: 'boards/nrf52840dk: split into lib+bin crates for configuration/tutorial boards'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: kernel.rs passes every non-yield/exit/memop syscall through the platform
+      SyscallFilter before dispatch (h03). platform.rs ships
+      TbfHeaderFilterDefaultAllow, a per-process allow-list driven by TBF
+      permissions (h01). D=1: The nrf52840dk board sets `type SyscallFilter = ()`,
+      the allow-all filter (h04), so per-process filtering needs a board opt-in.
+      S=2; decisive property: A per-process allow-list of driver numbers and command
+      masks, read from the TBF header, is checked before dispatch, but it allows
+      everything when the header carries no permissions, and yield/memop/exit cannot
+      be filtered. S=2. When selected, the filter enforces per-driver command masks
+      that a running app cannot change. Apps without a permissions header are
+      allowed everything, and yield, memop and exit are never filtered. A=2: This is
+      an in-tree option. The hook sits in the core syscall path, but filtering
+      happens only when a board selects a non-trivial SyscallFilter type. T_age=1,
+      T_maintained=3 (43 substantive commits on the cited files between 2025-01-21
+      and 2026-07-21); T_age set by review: kernel/src/platform/platform.rs
+      documents SyscallFilter::filter_syscall with "This API should be considered
+      unstable, and is likely to change in the future". The note has stood since the
+      2021 platform reorganisation and is still present at review. The rubric scores
+      'still marked experimental/unstable' as T_age=1, which the file-age count
+      cannot see.
+    last_updated: '2026-07-21'
+  C4.5:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: |
+        Tock has no loadable kernel modules. Capsules and chip drivers are statically
+        linked into the single kernel image at build time, and only userspace
+        processes are loaded at run time. The module-surface and module-restriction
+        probes found nothing, so the surface this mechanism restricts does not exist.
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: Tock has no loadable kernel modules. Capsules and chip drivers are
+      statically linked into the single kernel image at build time, and only
+      userspace processes are loaded at run time. The module-surface and
+      module-restriction probes found nothing, so the surface this mechanism
+      restricts does not exist.
+    last_updated: '2026-07-21'
+  C4.6:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: |
+        When it loads a process, ProcessStandard allocates MPU regions for the
+        process's flash and RAM and refuses to create the process if the MPU cannot
+        isolate it (h01, h04). Grant memory inside the process block belongs to the
+        kernel and the MPU keeps the process out of it (h02, h03).
+      config_options: []
+      source_files:
+        - kernel/src/process_standard.rs:7-141 (domains, domains-path)
+        - kernel/src/process.rs:35-879 (domains, domains-path)
+        - kernel/src/grant.rs:22-379 (domains)
+        - kernel/src/process_loading.rs:30-754 (domains)
+      default_state: |
+        Process creation fails without a valid MPU configuration, and the target chip
+        always supplies the Cortex-M MPU. No supported setting runs processes without
+        isolation.
+    commits:
+      - hash: 0f1095a5f416c8451a7b33c859c2d22aea455a10
+        date: '2015-06-08'
+        description: Almost at app switching
+      - hash: d04103bb44f3dcd6bd7e84cf2801e7cb0f49b174
+        date: '2016-03-13'
+        description: Sketch of App container
+      - hash: a73f38bdf730a901fa598f169a6bd792fb2eaf65
+        date: '2021-04-16'
+        description: 'kernel: re-organize process.rs'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: When it loads a process, ProcessStandard allocates MPU regions for the
+      process's flash and RAM and refuses to create the process if the MPU cannot
+      isolate it (h01, h04). Grant memory inside the process block belongs to the
+      kernel and the MPU keeps the process out of it (h02, h03). D=3: Process
+      creation fails without a valid MPU configuration, and the target chip always
+      supplies the Cortex-M MPU. No supported setting runs processes without
+      isolation. S=2; decisive property: The ARMv7-M MPU confines each process to
+      its own flash (read/execute) and RAM (read/write), and the kernel-owned grant
+      region is excluded. Regions are coarse power-of-two/subregion blocks, and all
+      processes share the same in-kernel capsule services, with no per-process
+      object mediation by default. Hardware-enforced memory domains cover every
+      process. Granularity is limited by the ARMv7-M MPU's few power-of-two regions
+      with subregion masks (h01 region allocation), and processes share privileged
+      capsule services that mediate devices without per-process permissions, which
+      matches the enforced-but-coarse compartment level. A=3: MPU process isolation
+      is the core of Tock's process abstraction. It is built into process creation,
+      memory growth and context switching. T_age=3, T_maintained=3 (59 substantive
+      commits on the cited files between 2025-01-21 and 2026-07-21).
+    last_updated: '2026-07-21'
+  C4.7:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: |
+        Tock has no users or uids, no setuid-style credential transitions, no
+        ptrace-style debug attach and no parent/child process relationships, so the
+        surface this mechanism hardens does not exist. The 'credential' hits (h01-h09)
+        are TBF app-signature checkers, which are executable-integrity verification,
+        not credential hardening.
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: Tock has no users or uids, no setuid-style credential transitions, no
+      ptrace-style debug attach and no parent/child process relationships, so the
+      surface this mechanism hardens does not exist. The 'credential' hits (h01-h09)
+      are TBF app-signature checkers, which are executable-integrity verification,
+      not credential hardening.
+    last_updated: '2026-07-21'
+  C4.8:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - arch/cortex-m/src/syscall.rs:18-280 (sysentry-surface)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: A process enters the kernel with `svc` from anywhere in its own code. The
+      Cortex-M context-switch path only reads the SVC number at the stacked PC
+      (arch/cortex-m/src/syscall.rs, h01) and never checks where that instruction
+      lies, and no origin-pinning probe matched. The syscall entry surface exists
+      and nothing restricts the call site, so this is a gap. (searched 2
+      presence/enablement probes at 9554639b1750: 0 hits in the evaluated target, 0
+      outside it.)
+    last_updated: '2026-07-21'
+  C5a.1:
+    status: scored
+    P: 1
+    D: 2
+    S: 1
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: |
+        Drivers are not moved to user space, but capsule drivers (h01, h02, h11) are
+        untrusted in-kernel components that reach process memory only through grants
+        (h05) and can only return the system call results the kernel deems safe (h06),
+        a language-based equivalent of driver isolation.
+      config_options: []
+      source_files:
+        - kernel/src/grant.rs:12-457 (driver-iso)
+        - kernel/src/syscall_driver.rs:21-167 (driver-iso)
+        - capsules/core/src/adc.rs:7-1159 (driver-iso, driver-path)
+        - capsules/extra/src/can.rs:8-25 (driver-iso, driver-path)
+        - capsules/extra/src/sdcard.rs:5-1472 (driver-iso, driver-path)
+      default_state: |
+        Language confinement applies by default to every capsule driver with no
+        opt-out, but the chip-level drivers that program peripherals directly are
+        outside it, so not every driver class is covered.
+    commits:
+      - hash: d04103bb44f3dcd6bd7e84cf2801e7cb0f49b174
+        date: '2016-03-13'
+        description: Sketch of App container
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: Drivers are not moved to user space, but capsule drivers (h01, h02, h11)
+      are untrusted in-kernel components that reach process memory only through
+      grants (h05) and can only return the system call results the kernel deems safe
+      (h06), a language-based equivalent of driver isolation. D=2: Language
+      confinement applies by default to every capsule driver with no opt-out, but
+      the chip-level drivers that program peripherals directly are outside it, so
+      not every driver class is covered. S=1; decisive property: Capsule drivers are
+      confined by the compiler to the references and grants they are given and
+      cannot corrupt other kernel memory, but a capsule panic or a capsule that
+      never returns still halts the whole kernel, and chip-level peripheral drivers
+      run unconfined unsafe code. The confinement stops a buggy capsule from
+      corrupting kernel memory, but it does not contain the fault itself: a panic in
+      any capsule takes down the whole kernel and a capsule that does not return
+      stalls it, and chip drivers have no isolation at all. A=3: Isolating capsules
+      through the language is the central design of the Tock kernel. T_age=3,
+      T_maintained=3 (20 substantive commits on the cited files between 2025-01-21
+      and 2026-07-21).
+    last_updated: '2026-07-21'
+  C5a.2:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: |
+        Tock cannot load kernel code at run time. Capsules, the extension surface the
+        path probe matched (h01-h05), are compiled and statically linked into the
+        kernel image, so there is no loadable-module surface to isolate. Isolation of
+        those statically linked capsules is scored under driver fault isolation.
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: Tock cannot load kernel code at run time. Capsules, the extension surface
+      the path probe matched (h01-h05), are compiled and statically linked into the
+      kernel image, so there is no loadable-module surface to isolate. Isolation of
+      those statically linked capsules is scored under driver fault isolation.
+    last_updated: '2026-07-21'
+  C5a.3:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: |
+        Tock has no in-kernel bytecode VM, BPF interpreter or JIT, and both probes
+        found nothing. The sandboxed-VM surface does not exist on this system.
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: Tock has no in-kernel bytecode VM, BPF interpreter or JIT, and both
+      probes found nothing. The sandboxed-VM surface does not exist on this system.
+    last_updated: '2026-07-21'
+  C5b.1:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: |
+        The Cortex-M4 target has no virtualization extensions and no hypervisor runs
+        beneath the kernel, and no HEKI-style code matched. The hardware this
+        mechanism needs is absent.
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: The Cortex-M4 target has no virtualization extensions and no hypervisor
+      runs beneath the kernel, and no HEKI-style code matched. The hardware this
+      mechanism needs is absent.
+    last_updated: '2026-07-21'
+  C5b.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - chips/nrf52840/src/peripheral_interrupts.rs:11 (req1-2)
+        - capsules/extra/src/seven_segment.rs (key-path)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: The only in-target hits are a seven-segment display capsule and the
+      CryptoCell interrupt number (h01, h02); no driver uses the nRF52840 CryptoCell
+      or any other isolated store for keys, and the Cortex-M4 has no TrustZone, so
+      key material held by the kernel and its crypto capsules sits in ordinary
+      kernel RAM. The keys and an on-chip crypto block exist on this target, so this
+      is a missing mechanism rather than a missing surface. (searched 4
+      presence/enablement probes at 9554639b1750: 2 hits in the evaluated target, 12
+      outside it.)
+    last_updated: '2026-07-21'
+  C5c.1:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: |
+        Every EasyDMA peripheral on this board is driven by a chip driver that takes
+        ownership of a kernel 'static buffer and programs the DMA pointer itself
+        (h01-h04, h06), and MMIO is reached only through the kernel's
+        peripheral-management types (h07); processes cannot program DMA or touch
+        peripherals, and capsules reach them only through these drivers.
+      config_options: []
+      source_files:
+        - chips/nrf52/src/i2c.rs:5-319 (req1-1, req1-2)
+        - chips/nrf52/src/spi.rs:5-96 (req1-1, req1-2)
+        - chips/nrf52/src/usbd.rs:5-1676 (req1-1, req1-2)
+        - chips/nrf52/src/adc.rs:402-658 (req1-1, req1-2)
+        - chips/nrf52/src/uart.rs:5-421 (req1-1, req1-2)
+        - kernel/src/utilities/peripheral_management.rs:168-174 (iommu)
+      default_state: |
+        Kernel-only DMA programming and buffer ownership are inherent in the driver
+        design, and there is no option to expose DMA or peripherals to processes.
+    commits:
+      - hash: 4268e4e22bf4b29f02ee3f6f778411fe2fc33bf4
+        date: '2017-09-07'
+        description: 'nrf52: add SPI master (SPIM) driver.'
+      - hash: 59163d64d5be9f1cc041259ed96bea76f0be2998
+        date: '2017-11-04'
+        description: 'nrf52: add skeleton I2C driver.'
+      - hash: c00629d8beee9f42f33bce3cae8d30d3fe2ac8a4
+        date: '2018-06-27'
+        description: 'nrf52: add adc driver'
+      - hash: 2faf03210a45f64a9391b03be83c1ed733bfca54
+        date: '2019-10-24'
+        description: Add USB register mapping (for nRF52840-DK) to chips/nrf52.
+      - hash: a73f38bdf730a901fa598f169a6bd792fb2eaf65
+        date: '2021-04-16'
+        description: 'kernel: re-organize process.rs'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: Every EasyDMA peripheral on this board is driven by a chip driver that
+      takes ownership of a kernel 'static buffer and programs the DMA pointer itself
+      (h01-h04, h06), and MMIO is reached only through the kernel's
+      peripheral-management types (h07); processes cannot program DMA or touch
+      peripherals, and capsules reach them only through these drivers. D=3:
+      Kernel-only DMA programming and buffer ownership are inherent in the driver
+      design, and there is no option to expose DMA or peripherals to processes. S=2;
+      decisive property: DMA engines are programmed only by chip drivers from
+      exclusively owned kernel buffers and processes have no peripheral access, but
+      there is no hardware confinement of EasyDMA and drivers do not uniformly clamp
+      transfer lengths to the owned buffer. The nRF52840 has no IOMMU-like unit, so
+      a transfer can reach any data RAM, and the I2C driver programs caller-supplied
+      transfer lengths without checking them against the owned buffer (h01), so
+      mediation is enforced but incomplete. A=3: Exclusive buffer ownership and
+      kernel-only peripheral drivers are part of Tock's driver architecture.
+      T_age=3, T_maintained=3 (27 substantive commits on the cited files between
+      2025-01-21 and 2026-07-21).
+    last_updated: '2026-07-21'
+  C5c.2:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: |
+        The MPU hits configure process regions only (h01-h04); inside the kernel,
+        separation is provided by the language: the capsule, system and TBF crates are
+        #![forbid(unsafe_code)] (h05-h08, h10) and the capability helper cannot be
+        called from them (h09), so a capsule can only reach memory it is handed.
+      config_options: []
+      source_files:
+        - capsules/aes_gcm/src/lib.rs:5 (req1-1)
+        - capsules/core/src/lib.rs:5 (req1-1)
+        - capsules/extra/src/lib.rs:5 (req1-1)
+        - capsules/system/src/lib.rs:5 (req1-1)
+        - libraries/tock-tbf/src/lib.rs:8 (req1-1)
+        - kernel/src/utilities/helpers.rs:21 (req1-1)
+      default_state: |
+        #![forbid(unsafe_code)] cannot be relaxed within those crates and there is no
+        supported option to remove the separation.
+    commits:
+      - hash: 0f1095a5f416c8451a7b33c859c2d22aea455a10
+        date: '2015-06-08'
+        description: Almost at app switching
+      - hash: 8ad9659e2d2bc8f2b07d05de9153d2b993081fd2
+        date: '2016-07-31'
+        description: Reverse dependency between platform and main
+      - hash: c4e84d4be33e395274ddbfc27c243e963c309bd6
+        date: '2018-11-15'
+        description: Brings Cortex-M3 support in line with Cortex-M4. This mostly takes the M4 code and just copies it over to M3. The one ma
+      - hash: a73f38bdf730a901fa598f169a6bd792fb2eaf65
+        date: '2021-04-16'
+        description: 'kernel: re-organize process.rs'
+      - hash: 24000fae503c2f04b9bda1919fadf846b96d527a
+        date: '2022-02-14'
+        description: 'capsules: symmetric_encryption: aes_gcm: Initial commit'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: The MPU hits configure process regions only (h01-h04); inside the kernel,
+      separation is provided by the language: the capsule, system and TBF crates are
+      #![forbid(unsafe_code)] (h05-h08, h10) and the capability helper cannot be
+      called from them (h09), so a capsule can only reach memory it is handed. D=3:
+      #![forbid(unsafe_code)] cannot be relaxed within those crates and there is no
+      supported option to remove the separation. S=2; decisive property: Domains
+      between capsules and the trusted core are enforced by the compiler (capsule
+      crates forbid unsafe and cannot mint capabilities), but there is no hardware
+      domain inside the kernel, so unsafe code in the core, arch or chip crates, or
+      a compiler soundness bug, crosses every domain. This gives enforced domains
+      for every capsule, but the core kernel and chip crates share one unrestricted
+      privileged address space with no hardware separation. A=3: Language-based
+      separation of capsules from the core is a core design property of the kernel.
+      T_age=3, T_maintained=3 (40 substantive commits on the cited files between
+      2025-01-21 and 2026-07-21).
+    last_updated: '2026-07-21'
+  C5c.3:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: |
+        The ARMv7-M Cortex-M4 target has no Memory Tagging Extension, and no MTE code
+        matched.
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: The ARMv7-M Cortex-M4 target has no Memory Tagging Extension, and no MTE
+      code matched.
+    last_updated: '2026-07-21'
+  C5d.1:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: |
+        Tock structures its services as capsules, syscall drivers and service capsules
+        layered over the core kernel (h02, h04, h05, h11, h12), built in separate
+        crates whose isolation is enforced by the language rather than by address
+        spaces.
+      config_options: []
+      source_files:
+        - capsules/core/src/adc.rs:5-18 (microkernel)
+        - capsules/extra/src/buzzer_pwm.rs:5-21 (microkernel)
+        - capsules/extra/src/net/udp/udp_port_table.rs:5-18 (microkernel)
+        - capsules/extra/src/nonvolatile_storage_driver.rs:16-57 (microkernel)
+        - capsules/extra/src/can.rs:8-25 (microkernel)
+      default_state: |
+        Every service is built as a capsule; there is no monolithic alternative or
+        switch.
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: Tock structures its services as capsules, syscall drivers and service
+      capsules layered over the core kernel (h02, h04, h05, h11, h12), built in
+      separate crates whose isolation is enforced by the language rather than by
+      address spaces. D=3: Every service is built as a capsule; there is no
+      monolithic alternative or switch. S=2; decisive property: Kernel services are
+      separated from the small trusted core as capsules confined by the compiler,
+      but they run in the same privileged context as the core, so the separation
+      does not survive unsafe-code bugs or panics. Capsules cannot reach memory they
+      are not given, which limits what a compromised service can do, but they share
+      one address space, stack and privilege level with the trusted core, and a
+      panic in any of them stops the whole kernel. A=3: Capsule-based separation of
+      services is the defining architecture of the kernel. T_age=3, T_maintained=3
+      (15 substantive commits on the cited files between 2025-01-21 and 2026-07-21).
+    last_updated: '2026-07-21'
+  C5d.2:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: |
+        Capsule state for each process lives in that process's grant, which a capsule
+        can only reach through the grant API (h04, h05), and kernel resources such as
+        UDP ports are bound per capsule (h09), so compromising one capsule or one
+        process's state does not give access to the others.
+      config_options: []
+      source_files:
+        - kernel/src/grant.rs:12-457 (compartment)
+        - kernel/src/syscall_driver.rs:21-167 (compartment)
+        - capsules/extra/src/net/udp/udp_port_table.rs:8-209 (compartment, compartment-path)
+        - capsules/core/src/adc.rs:7-1159 (compartment, compartment-path)
+      default_state: |
+        Grant-based separation and language confinement apply to every capsule with no
+        opt-out.
+    commits:
+      - hash: 7352c5917d5c6bddb7bcb9d04d02753790ad5b0f
+        date: '2015-09-22'
+        description: Use level of indirection for driver ptrs to apps
+      - hash: d04103bb44f3dcd6bd7e84cf2801e7cb0f49b174
+        date: '2016-03-13'
+        description: Sketch of App container
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: Capsule state for each process lives in that process's grant, which a
+      capsule can only reach through the grant API (h04, h05), and kernel resources
+      such as UDP ports are bound per capsule (h09), so compromising one capsule or
+      one process's state does not give access to the others. D=3: Grant-based
+      separation and language confinement apply to every capsule with no opt-out.
+      S=2; decisive property: Each capsule holds only the references and per-process
+      grants it is given and safe code cannot forge more, limiting lateral movement
+      between capsules and between processes' capsule state, but all capsules share
+      one privileged address space with the unsafe trusted core and there is no
+      hardware boundary inside the kernel. Compartments are enforced for all capsule
+      code, but they are software compartments in one privileged address space, so
+      unsafe code in the core or chip crates, or a panic, crosses them. A=3: Grants
+      and capsule confinement are core design properties of the kernel. T_age=3,
+      T_maintained=3 (19 substantive commits on the cited files between 2025-01-21
+      and 2026-07-21).
+    last_updated: '2026-07-21'
+  C5e.1:
+    status: scored
+    P: 1
+    D: 1
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: |
+        The kernel traps process faults through the hard-fault flag and a
+        stack-pointer check (h09) and applies a per-process ProcessFaultPolicy (h04).
+        In-tree Stop, Restart and ThresholdRestart policies exist (h02), and the main
+        loop calls a watchdog hook (h06, h01).
+      config_options: []
+      source_files:
+        - kernel/src/platform/watchdog.rs:5-13 (fault-path, fault-recover)
+        - capsules/system/src/process_policies.rs:13-38 (fault-recover)
+        - kernel/src/process_standard.rs:33-1912 (fault-recover)
+        - boards/nordic/nrf52840dk/src/main.rs:22-74 (fault-recover)
+        - kernel/src/kernel.rs:28-435 (fault-recover)
+        - arch/cortex-m/src/syscall.rs:24-275 (fault-recover)
+      default_state: |
+        The evaluated nrf52840dk uses PanicFaultPolicy (h05), which halts the whole
+        board on any process fault, and its platform supplies no watchdog (unit type).
+        Containment and recovery therefore need a board-level opt-in.
+    commits:
+      - hash: cdfd302c89049a4259296bf5492cf37f99deb176
+        date: '2018-05-18'
+        description: 'boards: add nrf62840dk'
+      - hash: c595e48eac4c344a008e4f6b29d16805f60d63c9
+        date: '2020-05-28'
+        description: 'sched: Add a watchdog'
+      - hash: a73f38bdf730a901fa598f169a6bd792fb2eaf65
+        date: '2021-04-16'
+        description: 'kernel: re-organize process.rs'
+      - hash: 327577b8547bd3b3393d0e7ba40605cbf3bdd30c
+        date: '2024-05-13'
+        description: 'capsules: system: move capsules to capsules-system'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: The kernel traps process faults through the hard-fault flag and a
+      stack-pointer check (h09) and applies a per-process ProcessFaultPolicy (h04).
+      In-tree Stop, Restart and ThresholdRestart policies exist (h02), and the main
+      loop calls a watchdog hook (h06, h01). D=1: The evaluated nrf52840dk uses
+      PanicFaultPolicy (h05), which halts the whole board on any process fault, and
+      its platform supplies no watchdog (unit type). Containment and recovery
+      therefore need a board-level opt-in. S=2; decisive property: Per-process stop
+      and restart(-with-threshold) policies trap and contain process faults. Any
+      kernel or capsule fault panics the whole system, and the board has no watchdog
+      to recover from a hang. With a stop or restart policy, a faulting process is
+      contained and restarted up to a threshold while the kernel keeps running.
+      Kernel and capsule faults are not contained (the kernel panics immediately on
+      its own hard fault, h09), so coverage has an important gap. A=2: The kernel
+      provides the fault-policy hook, but the recovery behaviour comes from in-tree
+      policy components that each board has to select. T_age=3, T_maintained=3 (52
+      substantive commits on the cited files between 2025-01-21 and 2026-07-21).
+    last_updated: '2026-07-21'
+  C5e.2:
+    status: scored
+    P: 1
+    D: 2
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: |
+        The kernel loop arms the SchedulerTimer around every process run and preempts
+        the process when the slice expires (h01, h04). The board uses RoundRobinSched
+        (h03, h05).
+      config_options: []
+      source_files:
+        - kernel/src/platform/scheduler_timer.rs:60-117 (cpu-budget, sched-path)
+        - kernel/src/scheduler.rs:10-93 (cpu-budget, sched-path)
+        - kernel/src/scheduler/round_robin.rs:5-125 (cpu-budget, sched-path)
+        - kernel/src/kernel.rs:8-464 (cpu-budget)
+        - boards/components/src/sched/round_robin.rs:5-30 (cpu-budget, sched-path)
+        - boards/components/src/sched/cooperative.rs (sched-path)
+      default_state: |
+        nrf52840dk selects round robin with SysTick, so preemptive timeslicing is on
+        in the baseline. The in-tree cooperative scheduler (h10) is a supported board
+        choice that removes it.
+    commits:
+      - hash: 7352c5917d5c6bddb7bcb9d04d02753790ad5b0f
+        date: '2015-09-22'
+        description: Use level of indirection for driver ptrs to apps
+      - hash: 5530c187bae8eafbcebe831146ea1bfabcc0c642
+        date: '2020-03-30'
+        description: new scheduler interface + 4 implemented schedulers
+      - hash: 7189bc9abc1ac6db44bd287c897119fc61c4ad06
+        date: '2020-06-23'
+        description: implement virtual systick, change systick trait
+      - hash: 2854015a1329e3bc37a23671609e27b308b097b6
+        date: '2021-07-09'
+        description: 'kernel: massive reorganization'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: The kernel loop arms the SchedulerTimer around every process run and
+      preempts the process when the slice expires (h01, h04). The board uses
+      RoundRobinSched (h03, h05). D=2: nrf52840dk selects round robin with SysTick,
+      so preemptive timeslicing is on in the baseline. The in-tree cooperative
+      scheduler (h10) is a supported board choice that removes it. S=2; decisive
+      property: Under the baseline round-robin scheduler every process is preempted
+      by a hardware-timer timeslice, and syscall handling time is charged to it, but
+      there are no per-process budgets or reservations, and interrupt bottom halves
+      and deferred calls run uncharged ahead of processes. S=2. The hardware-timer
+      slice applies to every process, with no priority exemption under round robin.
+      do_process also charges syscall handling time to the process, so a spinning or
+      syscall-heavy process cannot starve its peers. This is stronger than A's
+      'plain time slicing' reading. It remains fair-share only, with no budget
+      guarantees, and kernel bottom-half and deferred work a process induces escapes
+      accounting. A=2: Timeslice support is in the core loop, but the enforcing
+      policy is a scheduler component that each board selects and can swap for the
+      cooperative scheduler or a null timer. That makes it an in-tree option, not an
+      inseparable design property, which is A's reading over B's. T_age=3,
+      T_maintained=3 (18 substantive commits on the cited files between 2025-01-21
+      and 2026-07-21).
+    last_updated: '2026-07-21'
+  C5e.3:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: |
+        Capsules must allocate per-process state through Grants carved from the
+        process's own memory block (h01, h03, h04). The kernel checks each allocation
+        against the process's kernel break and fails it when the block is exhausted
+        (h02, h06).
+      config_options: []
+      source_files:
+        - kernel/src/grant.rs:22-370 (quota, quota-path)
+        - kernel/src/process_standard.rs:327-1102 (quota)
+        - kernel/src/process.rs:541-783 (quota)
+        - kernel/src/syscall_driver.rs:159-242 (quota)
+        - kernel/src/kernel.rs:64-932 (quota)
+      default_state: |
+        Grant allocation is the only path for dynamic per-process kernel state and
+        applies in every build. There is no switch.
+    commits:
+      - hash: 0f1095a5f416c8451a7b33c859c2d22aea455a10
+        date: '2015-06-08'
+        description: Almost at app switching
+      - hash: 7352c5917d5c6bddb7bcb9d04d02753790ad5b0f
+        date: '2015-09-22'
+        description: Use level of indirection for driver ptrs to apps
+      - hash: d04103bb44f3dcd6bd7e84cf2801e7cb0f49b174
+        date: '2016-03-13'
+        description: Sketch of App container
+      - hash: a73f38bdf730a901fa598f169a6bd792fb2eaf65
+        date: '2021-04-16'
+        description: 'kernel: re-organize process.rs'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: Capsules must allocate per-process state through Grants carved from the
+      process's own memory block (h01, h03, h04). The kernel checks each allocation
+      against the process's kernel break and fails it when the block is exhausted
+      (h02, h06). D=3: Grant allocation is the only path for dynamic per-process
+      kernel state and applies in every build. There is no switch. S=2; decisive
+      property: All dynamic kernel state kept for a process comes from that
+      process's own grant region, not a shared kernel heap, so a process can only
+      exhaust its own memory. Non-memory shared resources such as single-owner
+      peripherals and shared capsule buffers have no quotas. Kernel memory
+      exhaustion by one process cannot starve others, because each process pays for
+      its own kernel objects. Shared devices and capsule-level queues are first-come
+      and can still be monopolised, so non-memory resources have a gap. A=3: Grants
+      are a founding kernel mechanism tied to the process memory layout. T_age=3,
+      T_maintained=3 (38 substantive commits on the cited files between 2025-01-21
+      and 2026-07-21).
+    last_updated: '2026-07-21'
+  C6.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - boards/hail/bootloader/bootloader.bin (secure-boot-path)
+        - boards/imix/bootloader/bootloader.bin (secure-boot-path)
+        - boards/nano_rp2040_connect/src/flash_bootloader.rs (secure-boot-path)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: No in-target code verifies the kernel image before it runs. The
+      secure-boot regex found nothing, and the only path hits are prebuilt
+      bootloader binaries and RP2040 flash-boot stubs for other boards (h01-h07, all
+      out of target). The nRF52840 kernel image can be replaced without
+      verification, so this is a gap. (searched 2 presence/enablement probes at
+      9554639b1750: 0 hits in the evaluated target, 7 outside it.)
+    last_updated: '2026-07-21'
+  C6.2:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: |
+        The target has no TPM or equivalent measurement root. The only hit is an
+        OpenTitan key-manager register file (h01, out of target), and nothing on this
+        board measures or attests the boot chain.
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: The target has no TPM or equivalent measurement root. The only hit is an
+      OpenTitan key-manager register file (h01, out of target), and nothing on this
+      board measures or attests the boot chain.
+    last_updated: '2026-07-21'
+  C6.3:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: |
+        Tock loads no kernel code at run time (no modules, no kexec-style
+        replacement), so there is nothing beyond the boot image for kernel code
+        signing to gate. The regex hits are the word 'signify' in comments (h01-h05)
+        and an unrelated register field (h06). Process binary signing is executable
+        integrity, scored separately.
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: Tock loads no kernel code at run time (no modules, no kexec-style
+      replacement), so there is nothing beyond the boot image for kernel code
+      signing to gate. The regex hits are the word 'signify' in comments (h01-h05)
+      and an unrelated register field (h06). Process binary signing is executable
+      integrity, scored separately.
+    last_updated: '2026-07-21'
+  C6.4:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - chips/earlgrey/src/epmp.rs:65-180 (runtime-integrity)
+        - boards/components/src/mx25r6435f.rs:11-85 (req1-1, req1-2)
+        - boards/nordic/nrf52840dk/src/lib.rs:115-720 (req1-2)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: No in-target hit implements runtime kernel integrity checking or locking:
+      the matches are the write-protect pin of an external SPI flash chip (h01, h02,
+      h10) and tutorial encryption-oracle capsules (h03-h09), and the only
+      runtime-lockdown hit is the OpenTitan ePMP (h11), which is not part of this
+      target. On the nRF52840 the kernel image and kernel data have no runtime
+      integrity enforcement. (searched 4 presence/enablement probes at 9554639b1750:
+      57 hits in the evaluated target, 159 outside it.)
+    last_updated: '2026-07-21'
+  C6.5:
+    status: scored
+    P: 1
+    D: 1
+    S: 2
+    A: 2
+    T: 2
+    T_age: 2
+    T_maintained: 2
+    implementation:
+      status: |
+        The kernel has a credential-checking state machine for process binaries (h09,
+        h10), in-tree SHA-256 and signature checkers (h06, h07) and board components
+        that instantiate them (h04, h05).
+      config_options: []
+      source_files:
+        - boards/components/src/appid/checker_sha.rs:12-39 (exec-integrity, exec-integrity-path)
+        - boards/components/src/appid/checker_signature.rs:12-49 (exec-integrity, exec-integrity-path)
+        - capsules/system/src/process_checker/basic.rs:7-26 (exec-integrity, exec-integrity-path)
+        - capsules/system/src/process_checker/signature.rs:8-48 (exec-integrity, exec-integrity-path)
+        - kernel/src/process_checker.rs:8-105 (exec-integrity, exec-integrity-path)
+        - kernel/src/process_loading.rs:26-449 (exec-integrity)
+      default_state: |
+        The evaluated nrf52840dk loads apps with load_processes, which the kernel
+        documents as not checking TBF credentials (process_loading.rs, h10). Checking
+        only appears in separate test configurations, so it is opt-in.
+    commits:
+      - hash: 67cb0a0f8c957b0901234f6f7e626e9fb64bd4d5
+        date: '2024-02-14'
+        description: 'boards: components: add AppID components'
+      - hash: d4f205a29b2e4fd201ac136c1f1fc99ff0a62624
+        date: '2024-05-13'
+        description: 'appid: add null checker'
+      - hash: 722a938b0559cf63a257202bd7843f219e745896
+        date: '2024-06-06'
+        description: 'components: add TBF header assigner component'
+      - hash: 83593b721c42ecda86228211d76a56a894841ee5
+        date: '2024-09-04'
+        description: 'boards: components: Support AppCheckerSignatureComponent'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: The kernel has a credential-checking state machine for process binaries
+      (h09, h10), in-tree SHA-256 and signature checkers (h06, h07) and board
+      components that instantiate them (h04, h05). D=1: The evaluated nrf52840dk
+      loads apps with load_processes, which the kernel documents as not checking TBF
+      credentials (process_loading.rs, h10). Checking only appears in separate test
+      configurations, so it is opt-in. S=2; decisive property: When enabled, a
+      process binary runs only if the checker accepts a TBF-footer credential
+      (SHA-256 or public-key signature). The policy can be set to run binaries
+      without credentials, and the kernel image holding the trusted keys is not
+      verified at boot on this target. Cryptographic verification gates the main
+      app-load path. Unsigned binaries can still run under a non-requiring policy,
+      and the chain is not anchored by a verified boot of the kernel. A=2: In-tree
+      option: a board has to build a checker and use the checking loader rather than
+      the default one. T_age=2, T_maintained=2 (3 substantive commits on the cited
+      files between 2025-01-21 and 2026-07-21). Effective strength is capped at 1 by
+      its prerequisite C6.1 (absent).
+    last_updated: '2026-07-21'
+  C7a.1:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: |
+        The evaluated core is an in-order ARMv7-M Cortex-M4 MCU; the target profile
+        lists no speculation hardware and none of the probes matched anything, so the
+        speculative-execution surface this mitigation addresses does not exist on this
+        target.
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: The evaluated core is an in-order ARMv7-M Cortex-M4 MCU; the target
+      profile lists no speculation hardware and none of the probes matched anything,
+      so the speculative-execution surface this mitigation addresses does not exist
+      on this target.
+    last_updated: '2026-07-21'
+  C7a.2:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: |
+        The evaluated core is an in-order ARMv7-M Cortex-M4 MCU; the target profile
+        lists no speculation hardware and none of the probes matched anything, so the
+        speculative-execution surface this mitigation addresses does not exist on this
+        target.
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: The evaluated core is an in-order ARMv7-M Cortex-M4 MCU; the target
+      profile lists no speculation hardware and none of the probes matched anything,
+      so the speculative-execution surface this mitigation addresses does not exist
+      on this target.
+    last_updated: '2026-07-21'
+  C7a.3:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: |
+        The evaluated core is an in-order ARMv7-M Cortex-M4 MCU; the target profile
+        lists no speculation hardware and none of the probes matched anything, so the
+        speculative-execution surface this mitigation addresses does not exist on this
+        target.
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: The evaluated core is an in-order ARMv7-M Cortex-M4 MCU; the target
+      profile lists no speculation hardware and none of the probes matched anything,
+      so the speculative-execution surface this mitigation addresses does not exist
+      on this target.
+    last_updated: '2026-07-21'
+  C7a.4:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: |
+        The evaluated core is an in-order ARMv7-M Cortex-M4 MCU; the target profile
+        lists no speculation hardware and none of the probes matched anything, so the
+        speculative-execution surface this mitigation addresses does not exist on this
+        target.
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: The evaluated core is an in-order ARMv7-M Cortex-M4 MCU; the target
+      profile lists no speculation hardware and none of the probes matched anything,
+      so the speculative-execution surface this mitigation addresses does not exist
+      on this target.
+    last_updated: '2026-07-21'
+  C7b.1:
+    status: xref
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: null
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: 'xref: scored under C3b.1; not counted here.'
+    last_updated: '2026-07-21'
+  C7b.2:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: |
+        L1TF is an Intel x86 speculative-execution flaw. The target is an in-order
+        ARMv7-M Cortex-M4 with no speculation hardware in its profile, and no probe
+        matched, so the vulnerability does not exist here.
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: L1TF is an Intel x86 speculative-execution flaw. The target is an
+      in-order ARMv7-M Cortex-M4 with no speculation hardware in its profile, and no
+      probe matched, so the vulnerability does not exist here.
+    last_updated: '2026-07-21'
+  C7c.1:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: |
+        MDS/TAA/MMIO stale-data sampling affects Intel x86 cores. The target is an
+        in-order ARMv7-M Cortex-M4 with no speculation hardware, and no probe matched,
+        so the surface is absent.
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: MDS/TAA/MMIO stale-data sampling affects Intel x86 cores. The target is
+      an in-order ARMv7-M Cortex-M4 with no speculation hardware, and no probe
+      matched, so the surface is absent.
+    last_updated: '2026-07-21'
+  C7c.2:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: |
+        The single-core Cortex-M4 target has no SMT siblings and no speculative branch
+        predictors to isolate, and no probe matched, so cross-thread speculation is
+        impossible here.
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: The single-core Cortex-M4 target has no SMT siblings and no speculative
+      branch predictors to isolate, and no probe matched, so cross-thread
+      speculation is impossible here.
+    last_updated: '2026-07-21'
+  C7d.1:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: |
+        The only hit (h01) is a FIXME asking whether the nRF AES driver should run in
+        constant time; it is not a time-protection or cache-partitioning mechanism.
+        The Cortex-M4 target profile has no SMT, speculation or shared data cache to
+        partition between domains, so the microarchitectural timing surface this
+        mechanism addresses is absent.
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: The only hit (h01) is a FIXME asking whether the nRF AES driver should
+      run in constant time; it is not a time-protection or cache-partitioning
+      mechanism. The Cortex-M4 target profile has no SMT, speculation or shared data
+      cache to partition between domains, so the microarchitectural timing surface
+      this mechanism addresses is absent.
+    last_updated: '2026-07-21'

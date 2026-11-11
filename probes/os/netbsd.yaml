@@ -1,0 +1,617 @@
+# Probes mined from this system's reference evaluation by `evalos mine`.
+# They name what the reference already cites, so they are never used in a
+# blind run. Hand-written probes belong here too, tagged origin: curated.
+C1a.1:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(USE_SSP|amd64)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(kern_ssp)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(share/mk/bsd\.sys\.mk|sys/arch/amd64/conf/Makefile\.amd64|sys/conf/ssp\.mk|sys/kern/kern_ssp\.c)(/|$)
+    role: presence
+    spec: high
+C1a.2:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(UPAGES)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(vm_machdep)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(sys/arch/amd64/include/param\.h|sys/arch/x86/x86/vm_machdep\.c)(/|$)
+    role: presence
+    spec: high
+C1a.3:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(copy)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(sys/arch/amd64/amd64/copy\.S|sys/arch/x86/x86/cpu\.c)(/|$)
+    role: presence
+    spec: high
+C1a.5:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(DIAGNOSTIC|KASAN|KCSAN|KMSAN|KUBSAN|POOL_REDZONE)\b
+    role: presence
+    spec: medium
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(sys/kern/subr_pool\.c)(/|$)
+    role: presence
+    spec: high
+C1a.7:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CFLAGS|KUBSAN|UBSAN_ALWAYS_FATAL|amd64)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(ubsan)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(common/lib/libc/misc/ubsan\.c|sys/arch/amd64/conf/GENERIC|sys/kern/files\.kern)(/|$)
+    role: presence
+    spec: high
+C1b.1:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(POOL_QUARANTINE|PR_NOTOUCH|PR_USEBMAP)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(pool)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(sys/kern/subr_pool\.c|sys/sys/pool\.h)(/|$)
+    role: presence
+    spec: high
+C1b.2:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(pool)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(sys/kern/subr_pool\.c|sys/sys/pool\.h)(/|$)
+    role: presence
+    spec: high
+C1b.3:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(kern_auth|refcount|sys_futex)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(sys/external/bsd/drm2/include/linux/refcount\.h|sys/kern/kern_auth\.c|sys/kern/sys_futex\.c)(/|$)
+    role: presence
+    spec: high
+C1b.4:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(DIAGNOSTIC|QUEUEDEBUG)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(queue)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(sys/sys/queue\.h)(/|$)
+    role: presence
+    spec: high
+C1c.2:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(PR_ZERO|pool_get)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(kern_malloc)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(sys/kern/kern_malloc\.c|sys/kern/subr_pool\.c)(/|$)
+    role: presence
+    spec: high
+C1d.1:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(uvm_km)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(sys/arch/amd64/amd64/machdep\.c|sys/uvm/uvm_km\.c)(/|$)
+    role: presence
+    spec: high
+C1d.2:
+  probes:
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(sys/arch/x86/x86/pmap\.c|sys/kern/subr_pool\.c)(/|$)
+    role: presence
+    spec: high
+C1e.1:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(subr_kobj)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(sys/arch/x86/x86/pmap\.c|sys/kern/subr_kobj\.c)(/|$)
+    role: presence
+    spec: high
+C1e.3:
+  probes:
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(sys/secmodel/securelevel/secmodel_securelevel\.c)(/|$)
+    role: presence
+    spec: high
+C1e.4:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(copy)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(sys/arch/amd64/amd64/copy\.S|sys/arch/x86/x86/cpu\.c)(/|$)
+    role: presence
+    spec: high
+C1e.8:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(kern)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(sys/arch/amd64/conf/kern\.ldscript|sys/arch/amd64/conf/kern\.ldscript\.kaslr|sys/arch/i386/conf/kern\.ldscript)(/|$)
+    role: presence
+    spec: high
+C3a.1:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(ASLR|GENERIC_KASLR|KASLR|PAX_ASLR)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(generic_kaslr|prekern)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(sys/arch/amd64/conf/GENERIC_KASLR|sys/arch/amd64/stand/prekern/prekern\.c)(/|$)
+    role: presence
+    spec: high
+C3a.2:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(GENERIC_KASLR|KASLR)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(prekern)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(sys/arch/amd64/stand/prekern/prekern\.c)(/|$)
+    role: presence
+    spec: high
+C3b.1:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CTLFLAG_PERMANENT|RB_MD3)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(x86_machdep)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(sys/arch/x86/include/pmap\.h|sys/arch/x86/x86/svs\.c|sys/arch/x86/x86/x86_machdep\.c)(/|$)
+    role: presence
+    spec: high
+C3b.2:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CPUs)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(copy)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(sys/arch/amd64/amd64/copy\.S|sys/arch/amd64/amd64/locore\.S|sys/arch/x86/x86/cpu\.c)(/|$)
+    role: presence
+    spec: high
+C3d.1:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(expose_address)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(init_sysctl|kern_descrip)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(sys/kern/init_sysctl\.c|sys/kern/kern_descrip\.c)(/|$)
+    role: presence
+    spec: high
+C3d.2:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(kern_proc|secmodel_extensions)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(sys/kern/kern_proc\.c|sys/secmodel/extensions/secmodel_extensions\.c)(/|$)
+    role: presence
+    spec: high
+C4.5:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(MODULAR|MODULAR_DEFAULT_AUTOLOAD)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(kern_module|securelevel)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(sbin/init/init\.c|sys/arch/amd64/conf/GENERIC|sys/kern/kern_module\.c|sys/modules/securelevel|sys/secmodel/securelevel/files\.securelevel|sys/secmodel/securelevel/secmodel_securelevel\.c)(/|$)
+    role: presence
+    spec: high
+C4.6:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(KAUTH_SYSTEM_CHROOT)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(secmodel_suser|sys_ptrace_common|vfs_syscalls)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(sys/kern/sys_ptrace_common\.c|sys/kern/vfs_syscalls\.c|sys/secmodel/suser/secmodel_suser\.c)(/|$)
+    role: presence
+    spec: high
+C4.7:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(KAUTH_PROCESS_CANSEE|KAUTH_PROCESS_PTRACE|user_set_dbregs)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(secmodel_extensions|secmodel_suser|sys_ptrace_common)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(sys/kern/sys_ptrace_common\.c|sys/secmodel/extensions/secmodel_extensions\.c|sys/secmodel/securelevel/secmodel_securelevel\.c|sys/secmodel/suser/secmodel_suser\.c)(/|$)
+    role: presence
+    spec: high
+C5a.3:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(bpf_filter|bpfjit)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(sys/net/bpf_filter\.c|sys/net/bpfjit\.c)(/|$)
+    role: presence
+    spec: high
+C5e.1:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(DIAGNOSTIC|GENERIC64|HEARTBEAT|HEARTBEAT_MAX_PERIOD_DEFAULT|amd64|dump_on_panic|max_period)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(kern_heartbeat|subr_prf|swwdog|sysmon_wdog)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(sys/arch/amd64/conf/GENERIC|sys/dev/sysmon/swwdog\.c|sys/dev/sysmon/sysmon_wdog\.c|sys/kern/kern_heartbeat\.c|sys/kern/subr_prf\.c)(/|$)
+    role: presence
+    spec: high
+C5e.2:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(POSIX|RLIMIT_CPU|RLIM_INFINITY|SCHED_FIFO|SCHED_RR|sched_setscheduler|sys_sched)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(kern_resource|kern_synch|sched_4bsd)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(sys/kern/kern_resource\.c|sys/kern/kern_synch\.c|sys/kern/sched_4bsd\.c)(/|$)
+    role: presence
+    spec: high
+C5e.3:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(FSIZE|MEMLOCK|NOFILE|NPROC|NTHR|RLIMIT_DATA|STACK|quota1|quota2)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(kern_fork|kern_proc|kern_uidinfo|ufs_quota)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(sys/kern/kern_fork\.c|sys/kern/kern_proc\.c|sys/kern/kern_uidinfo\.c|sys/ufs/ufs/ufs_quota\.c)(/|$)
+    role: presence
+    spec: high
+C6.3:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(MODULAR|MODULAR_DEFAULT_AUTOLOAD|veriexec_strict)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(kern_module_vfs|kern_veriexec|vfs_vnops)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(sys/kern/kern_module_vfs\.c|sys/kern/kern_veriexec\.c|sys/kern/vfs_vnops\.c)(/|$)
+    role: presence
+    spec: high
+C6.4:
+  probes:
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(etc/defaults/rc\.conf|sys/arch/amd64/conf/GENERIC|sys/secmodel/securelevel/secmodel_securelevel\.c)(/|$)
+    role: presence
+    spec: high
+C6.5:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(FILEASSOC|VERIFIED_EXEC_FP_SHA256|VERIFIED_EXEC_FP_SHA384|VERIFIED_EXEC_FP_SHA512|veriexec_strict)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(kern_veriexec|veriexec|veriexecctl|veriexecgen|verified_exec)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(sbin/veriexecctl|sys/dev/veriexec\.config|sys/kern/kern_veriexec\.c|sys/sys/verified_exec\.h|usr\.sbin/veriexecgen)(/|$)
+    role: presence
+    spec: high
+C7a.1:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(drm_ioctl|i915_query|nospec)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(sys/arch/amd64/conf/GENERIC|sys/arch/x86/x86/spectre\.c|sys/external/bsd/drm2/dist/drm/drm_ioctl\.c|sys/external/bsd/drm2/dist/drm/i915/i915_query\.c|sys/external/bsd/drm2/include/linux/nospec\.h)(/|$)
+    role: presence
+    spec: high
+C7a.2:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(SPECTRE_V2_GCC_MITIGATION)\b
+    role: presence
+    spec: medium
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(sys/arch/amd64/conf/GENERIC|sys/arch/x86/x86/spectre\.c)(/|$)
+    role: presence
+    spec: high
+C7a.3:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(spectre_v4)\b
+    role: presence
+    spec: medium
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(sys/arch/x86/x86/spectre\.c)(/|$)
+    role: presence
+    spec: high
+C7b.2:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(nvmm_x86_vmx)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(sys/dev/nvmm/x86/nvmm_x86_vmx\.c)(/|$)
+    role: presence
+    spec: high
+C7c.1:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(VERW)\b
+    role: presence
+    spec: medium
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(sys/arch/x86/x86/spectre\.c)(/|$)
+    role: presence
+    spec: high

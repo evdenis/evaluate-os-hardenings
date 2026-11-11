@@ -1,0 +1,1678 @@
+{
+  "method": "leave-one-out peer mode over all other systems",
+  "pooled": {
+    "presence": {
+      "compared": 1155,
+      "exact_pct": 65.1,
+      "within_one_pct": 65.1
+    },
+    "D": {
+      "compared": 304,
+      "exact_pct": 50.7,
+      "within_one_pct": 93.4
+    },
+    "S": {
+      "compared": 304,
+      "exact_pct": 49.0,
+      "within_one_pct": 92.8
+    },
+    "A": {
+      "compared": 304,
+      "exact_pct": 73.4,
+      "within_one_pct": 100.0
+    },
+    "T_age": {
+      "compared": 304,
+      "exact_pct": 88.8,
+      "within_one_pct": 99.0
+    },
+    "T_maintained": {
+      "compared": 304,
+      "exact_pct": 59.9,
+      "within_one_pct": 92.8
+    },
+    "T": {
+      "compared": 304,
+      "exact_pct": 55.3,
+      "within_one_pct": 92.8
+    }
+  },
+  "systems": [
+    {
+      "os": "linux",
+      "presence": {
+        "compared": 77,
+        "exact": 41,
+        "exact_pct": 53.2,
+        "within_one_pct": 53.2,
+        "kappa": 0.264
+      },
+      "presence_confusion": {
+        "absent->na": 1,
+        "absent->present": 3,
+        "present->absent": 25,
+        "present->na": 7
+      },
+      "dimensions": {
+        "D": {
+          "compared": 26,
+          "exact": 17,
+          "exact_pct": 65.4,
+          "within_one_pct": 100.0,
+          "kappa": 0.339
+        },
+        "S": {
+          "compared": 26,
+          "exact": 12,
+          "exact_pct": 46.2,
+          "within_one_pct": 100.0,
+          "kappa": 0.081
+        },
+        "A": {
+          "compared": 26,
+          "exact": 21,
+          "exact_pct": 80.8,
+          "within_one_pct": 100.0,
+          "kappa": 0.0
+        },
+        "T_age": {
+          "compared": 26,
+          "exact": 26,
+          "exact_pct": 100.0,
+          "within_one_pct": 100.0,
+          "kappa": null
+        },
+        "T_maintained": {
+          "compared": 26,
+          "exact": 17,
+          "exact_pct": 65.4,
+          "within_one_pct": 96.2,
+          "kappa": 0.071
+        },
+        "T": {
+          "compared": 26,
+          "exact": 17,
+          "exact_pct": 65.4,
+          "within_one_pct": 96.2,
+          "kappa": 0.071
+        }
+      },
+      "H_total": {
+        "reference": 1.67,
+        "candidate": 0.99,
+        "delta": -0.68
+      },
+      "H_total_max_abs_delta_all_scenarios": 0.69,
+      "category_avg": {
+        "C1": {
+          "reference": 1.93,
+          "candidate": 1.01,
+          "delta": -0.92
+        },
+        "C2": {
+          "reference": 1.18,
+          "candidate": 0.0,
+          "delta": -1.18
+        },
+        "C3": {
+          "reference": 1.84,
+          "candidate": 0.91,
+          "delta": -0.93
+        },
+        "C4": {
+          "reference": 1.68,
+          "candidate": 1.92,
+          "delta": 0.24
+        },
+        "C5": {
+          "reference": 0.9,
+          "candidate": 1.41,
+          "delta": 0.51
+        },
+        "C6": {
+          "reference": 2.02,
+          "candidate": 0.93,
+          "delta": -1.09
+        },
+        "C7": {
+          "reference": 2.02,
+          "candidate": 0.37,
+          "delta": -1.65
+        }
+      },
+      "evidence": {
+        "reference_present_rows_with_files": 58,
+        "rows_citing_a_reference_file": 0,
+        "rows_citing_a_reference_file_pct": 0.0,
+        "mean_file_recall_pct": 0.0
+      }
+    },
+    {
+      "os": "openbsd",
+      "presence": {
+        "compared": 77,
+        "exact": 51,
+        "exact_pct": 66.2,
+        "within_one_pct": 66.2,
+        "kappa": 0.469
+      },
+      "presence_confusion": {
+        "absent->present": 5,
+        "present->absent": 17,
+        "present->na": 4
+      },
+      "dimensions": {
+        "D": {
+          "compared": 25,
+          "exact": 15,
+          "exact_pct": 60.0,
+          "within_one_pct": 100.0,
+          "kappa": 0.317
+        },
+        "S": {
+          "compared": 25,
+          "exact": 13,
+          "exact_pct": 52.0,
+          "within_one_pct": 96.0,
+          "kappa": 0.194
+        },
+        "A": {
+          "compared": 25,
+          "exact": 20,
+          "exact_pct": 80.0,
+          "within_one_pct": 100.0,
+          "kappa": 0.194
+        },
+        "T_age": {
+          "compared": 25,
+          "exact": 24,
+          "exact_pct": 96.0,
+          "within_one_pct": 100.0,
+          "kappa": 0.0
+        },
+        "T_maintained": {
+          "compared": 25,
+          "exact": 6,
+          "exact_pct": 24.0,
+          "within_one_pct": 88.0,
+          "kappa": 0.042
+        },
+        "T": {
+          "compared": 25,
+          "exact": 6,
+          "exact_pct": 24.0,
+          "within_one_pct": 88.0,
+          "kappa": 0.042
+        }
+      },
+      "H_total": {
+        "reference": 1.45,
+        "candidate": 1.02,
+        "delta": -0.43
+      },
+      "H_total_max_abs_delta_all_scenarios": 0.46,
+      "category_avg": {
+        "C1": {
+          "reference": 1.64,
+          "candidate": 1.09,
+          "delta": -0.55
+        },
+        "C2": {
+          "reference": 1.05,
+          "candidate": 0.0,
+          "delta": -1.05
+        },
+        "C3": {
+          "reference": 1.9,
+          "candidate": 0.93,
+          "delta": -0.97
+        },
+        "C4": {
+          "reference": 2.16,
+          "candidate": 1.92,
+          "delta": -0.24
+        },
+        "C5": {
+          "reference": 0.71,
+          "candidate": 1.41,
+          "delta": 0.7
+        },
+        "C6": {
+          "reference": 0.53,
+          "candidate": 0.93,
+          "delta": 0.4
+        },
+        "C7": {
+          "reference": 1.23,
+          "candidate": 0.4,
+          "delta": -0.83
+        }
+      },
+      "evidence": {
+        "reference_present_rows_with_files": 46,
+        "rows_citing_a_reference_file": 0,
+        "rows_citing_a_reference_file_pct": 0.0,
+        "mean_file_recall_pct": 0.0
+      }
+    },
+    {
+      "os": "freebsd",
+      "presence": {
+        "compared": 77,
+        "exact": 57,
+        "exact_pct": 74.0,
+        "within_one_pct": 74.0,
+        "kappa": 0.583
+      },
+      "presence_confusion": {
+        "absent->na": 1,
+        "absent->present": 4,
+        "present->absent": 8,
+        "present->na": 7
+      },
+      "dimensions": {
+        "D": {
+          "compared": 25,
+          "exact": 14,
+          "exact_pct": 56.0,
+          "within_one_pct": 100.0,
+          "kappa": 0.374
+        },
+        "S": {
+          "compared": 25,
+          "exact": 13,
+          "exact_pct": 52.0,
+          "within_one_pct": 100.0,
+          "kappa": 0.261
+        },
+        "A": {
+          "compared": 25,
+          "exact": 23,
+          "exact_pct": 92.0,
+          "within_one_pct": 100.0,
+          "kappa": 0.752
+        },
+        "T_age": {
+          "compared": 25,
+          "exact": 24,
+          "exact_pct": 96.0,
+          "within_one_pct": 100.0,
+          "kappa": 0.0
+        },
+        "T_maintained": {
+          "compared": 25,
+          "exact": 17,
+          "exact_pct": 68.0,
+          "within_one_pct": 88.0,
+          "kappa": -0.07
+        },
+        "T": {
+          "compared": 25,
+          "exact": 16,
+          "exact_pct": 64.0,
+          "within_one_pct": 88.0,
+          "kappa": -0.119
+        }
+      },
+      "H_total": {
+        "reference": 1.23,
+        "candidate": 0.98,
+        "delta": -0.25
+      },
+      "H_total_max_abs_delta_all_scenarios": 0.26,
+      "category_avg": {
+        "C1": {
+          "reference": 1.12,
+          "candidate": 1.0,
+          "delta": -0.12
+        },
+        "C2": {
+          "reference": 0.31,
+          "candidate": 0.0,
+          "delta": -0.31
+        },
+        "C3": {
+          "reference": 0.94,
+          "candidate": 0.94,
+          "delta": 0.0
+        },
+        "C4": {
+          "reference": 2.01,
+          "candidate": 1.85,
+          "delta": -0.16
+        },
+        "C5": {
+          "reference": 0.8,
+          "candidate": 1.41,
+          "delta": 0.61
+        },
+        "C6": {
+          "reference": 1.85,
+          "candidate": 0.93,
+          "delta": -0.92
+        },
+        "C7": {
+          "reference": 1.49,
+          "candidate": 0.37,
+          "delta": -1.12
+        }
+      },
+      "evidence": {
+        "reference_present_rows_with_files": 40,
+        "rows_citing_a_reference_file": 0,
+        "rows_citing_a_reference_file_pct": 0.0,
+        "mean_file_recall_pct": 0.0
+      }
+    },
+    {
+      "os": "netbsd",
+      "presence": {
+        "compared": 77,
+        "exact": 52,
+        "exact_pct": 67.5,
+        "within_one_pct": 67.5,
+        "kappa": 0.476
+      },
+      "presence_confusion": {
+        "absent->na": 3,
+        "absent->present": 8,
+        "present->absent": 9,
+        "present->na": 5
+      },
+      "dimensions": {
+        "D": {
+          "compared": 23,
+          "exact": 16,
+          "exact_pct": 69.6,
+          "within_one_pct": 100.0,
+          "kappa": 0.519
+        },
+        "S": {
+          "compared": 23,
+          "exact": 14,
+          "exact_pct": 60.9,
+          "within_one_pct": 95.7,
+          "kappa": 0.331
+        },
+        "A": {
+          "compared": 23,
+          "exact": 18,
+          "exact_pct": 78.3,
+          "within_one_pct": 100.0,
+          "kappa": -0.075
+        },
+        "T_age": {
+          "compared": 23,
+          "exact": 23,
+          "exact_pct": 100.0,
+          "within_one_pct": 100.0,
+          "kappa": null
+        },
+        "T_maintained": {
+          "compared": 23,
+          "exact": 2,
+          "exact_pct": 8.7,
+          "within_one_pct": 60.9,
+          "kappa": 0.0
+        },
+        "T": {
+          "compared": 23,
+          "exact": 2,
+          "exact_pct": 8.7,
+          "within_one_pct": 60.9,
+          "kappa": 0.0
+        }
+      },
+      "H_total": {
+        "reference": 0.84,
+        "candidate": 1.04,
+        "delta": 0.2
+      },
+      "H_total_max_abs_delta_all_scenarios": 0.42,
+      "category_avg": {
+        "C1": {
+          "reference": 1.17,
+          "candidate": 1.1,
+          "delta": -0.07
+        },
+        "C2": {
+          "reference": 0.0,
+          "candidate": 0.0,
+          "delta": 0.0
+        },
+        "C3": {
+          "reference": 1.28,
+          "candidate": 0.96,
+          "delta": -0.32
+        },
+        "C4": {
+          "reference": 0.78,
+          "candidate": 1.92,
+          "delta": 1.14
+        },
+        "C5": {
+          "reference": 0.53,
+          "candidate": 1.59,
+          "delta": 1.06
+        },
+        "C6": {
+          "reference": 0.97,
+          "candidate": 0.93,
+          "delta": -0.04
+        },
+        "C7": {
+          "reference": 1.06,
+          "candidate": 0.4,
+          "delta": -0.66
+        }
+      },
+      "evidence": {
+        "reference_present_rows_with_files": 37,
+        "rows_citing_a_reference_file": 0,
+        "rows_citing_a_reference_file_pct": 0.0,
+        "mean_file_recall_pct": 0.0
+      }
+    },
+    {
+      "os": "fuchsia",
+      "presence": {
+        "compared": 77,
+        "exact": 57,
+        "exact_pct": 74.0,
+        "within_one_pct": 74.0,
+        "kappa": 0.6
+      },
+      "presence_confusion": {
+        "na->present": 2,
+        "present->absent": 15,
+        "present->na": 3
+      },
+      "dimensions": {
+        "D": {
+          "compared": 27,
+          "exact": 15,
+          "exact_pct": 55.6,
+          "within_one_pct": 96.3,
+          "kappa": 0.356
+        },
+        "S": {
+          "compared": 27,
+          "exact": 15,
+          "exact_pct": 55.6,
+          "within_one_pct": 92.6,
+          "kappa": 0.241
+        },
+        "A": {
+          "compared": 27,
+          "exact": 19,
+          "exact_pct": 70.4,
+          "within_one_pct": 100.0,
+          "kappa": 0.416
+        },
+        "T_age": {
+          "compared": 27,
+          "exact": 25,
+          "exact_pct": 92.6,
+          "within_one_pct": 100.0,
+          "kappa": 0.0
+        },
+        "T_maintained": {
+          "compared": 27,
+          "exact": 19,
+          "exact_pct": 70.4,
+          "within_one_pct": 96.3,
+          "kappa": 0.266
+        },
+        "T": {
+          "compared": 27,
+          "exact": 18,
+          "exact_pct": 66.7,
+          "within_one_pct": 100.0,
+          "kappa": 0.334
+        }
+      },
+      "H_total": {
+        "reference": 1.71,
+        "candidate": 0.97,
+        "delta": -0.74
+      },
+      "H_total_max_abs_delta_all_scenarios": 0.75,
+      "category_avg": {
+        "C1": {
+          "reference": 1.37,
+          "candidate": 1.0,
+          "delta": -0.37
+        },
+        "C2": {
+          "reference": 0.85,
+          "candidate": 0.0,
+          "delta": -0.85
+        },
+        "C3": {
+          "reference": 1.15,
+          "candidate": 1.0,
+          "delta": -0.15
+        },
+        "C4": {
+          "reference": 2.9,
+          "candidate": 1.8,
+          "delta": -1.1
+        },
+        "C5": {
+          "reference": 1.69,
+          "candidate": 1.3,
+          "delta": -0.39
+        },
+        "C6": {
+          "reference": 2.1,
+          "candidate": 0.93,
+          "delta": -1.17
+        },
+        "C7": {
+          "reference": 1.72,
+          "candidate": 0.37,
+          "delta": -1.35
+        }
+      },
+      "evidence": {
+        "reference_present_rows_with_files": 45,
+        "rows_citing_a_reference_file": 0,
+        "rows_citing_a_reference_file_pct": 0.0,
+        "mean_file_recall_pct": 0.0
+      }
+    },
+    {
+      "os": "hurd",
+      "presence": {
+        "compared": 77,
+        "exact": 55,
+        "exact_pct": 71.4,
+        "within_one_pct": 71.4,
+        "kappa": 0.558
+      },
+      "presence_confusion": {
+        "absent->na": 2,
+        "absent->present": 19,
+        "present->na": 1
+      },
+      "dimensions": {
+        "D": {
+          "compared": 16,
+          "exact": 12,
+          "exact_pct": 75.0,
+          "within_one_pct": 100.0,
+          "kappa": 0.6
+        },
+        "S": {
+          "compared": 16,
+          "exact": 8,
+          "exact_pct": 50.0,
+          "within_one_pct": 93.8,
+          "kappa": 0.242
+        },
+        "A": {
+          "compared": 16,
+          "exact": 14,
+          "exact_pct": 87.5,
+          "within_one_pct": 100.0,
+          "kappa": 0.754
+        },
+        "T_age": {
+          "compared": 16,
+          "exact": 14,
+          "exact_pct": 87.5,
+          "within_one_pct": 93.8,
+          "kappa": 0.0
+        },
+        "T_maintained": {
+          "compared": 16,
+          "exact": 6,
+          "exact_pct": 37.5,
+          "within_one_pct": 81.2,
+          "kappa": 0.071
+        },
+        "T": {
+          "compared": 16,
+          "exact": 6,
+          "exact_pct": 37.5,
+          "within_one_pct": 75.0,
+          "kappa": 0.067
+        }
+      },
+      "H_total": {
+        "reference": 0.6,
+        "candidate": 1.12,
+        "delta": 0.52
+      },
+      "H_total_max_abs_delta_all_scenarios": 0.58,
+      "category_avg": {
+        "C1": {
+          "reference": 0.35,
+          "candidate": 1.27,
+          "delta": 0.92
+        },
+        "C2": {
+          "reference": 0.0,
+          "candidate": 0.0,
+          "delta": 0.0
+        },
+        "C3": {
+          "reference": 0.18,
+          "candidate": 1.01,
+          "delta": 0.83
+        },
+        "C4": {
+          "reference": 1.83,
+          "candidate": 1.87,
+          "delta": 0.04
+        },
+        "C5": {
+          "reference": 1.33,
+          "candidate": 1.56,
+          "delta": 0.23
+        },
+        "C6": {
+          "reference": 0.0,
+          "candidate": 0.93,
+          "delta": 0.93
+        },
+        "C7": {
+          "reference": 0.0,
+          "candidate": 0.94,
+          "delta": 0.94
+        }
+      },
+      "evidence": {
+        "reference_present_rows_with_files": 17,
+        "rows_citing_a_reference_file": 0,
+        "rows_citing_a_reference_file_pct": 0.0,
+        "mean_file_recall_pct": 0.0
+      }
+    },
+    {
+      "os": "redox",
+      "presence": {
+        "compared": 77,
+        "exact": 63,
+        "exact_pct": 81.8,
+        "within_one_pct": 81.8,
+        "kappa": 0.713
+      },
+      "presence_confusion": {
+        "absent->na": 2,
+        "absent->present": 7,
+        "na->absent": 1,
+        "present->absent": 4
+      },
+      "dimensions": {
+        "D": {
+          "compared": 25,
+          "exact": 8,
+          "exact_pct": 32.0,
+          "within_one_pct": 84.0,
+          "kappa": 0.019
+        },
+        "S": {
+          "compared": 25,
+          "exact": 14,
+          "exact_pct": 56.0,
+          "within_one_pct": 92.0,
+          "kappa": 0.266
+        },
+        "A": {
+          "compared": 25,
+          "exact": 12,
+          "exact_pct": 48.0,
+          "within_one_pct": 100.0,
+          "kappa": 0.165
+        },
+        "T_age": {
+          "compared": 25,
+          "exact": 11,
+          "exact_pct": 44.0,
+          "within_one_pct": 100.0,
+          "kappa": 0.0
+        },
+        "T_maintained": {
+          "compared": 25,
+          "exact": 20,
+          "exact_pct": 80.0,
+          "within_one_pct": 96.0,
+          "kappa": 0.148
+        },
+        "T": {
+          "compared": 25,
+          "exact": 15,
+          "exact_pct": 60.0,
+          "within_one_pct": 96.0,
+          "kappa": 0.242
+        }
+      },
+      "H_total": {
+        "reference": 1.02,
+        "candidate": 1.05,
+        "delta": 0.03
+      },
+      "H_total_max_abs_delta_all_scenarios": 0.1,
+      "category_avg": {
+        "C1": {
+          "reference": 1.56,
+          "candidate": 0.98,
+          "delta": -0.58
+        },
+        "C2": {
+          "reference": 0.0,
+          "candidate": 0.0,
+          "delta": 0.0
+        },
+        "C3": {
+          "reference": 0.83,
+          "candidate": 0.95,
+          "delta": 0.12
+        },
+        "C4": {
+          "reference": 1.83,
+          "candidate": 1.87,
+          "delta": 0.04
+        },
+        "C5": {
+          "reference": 1.54,
+          "candidate": 1.49,
+          "delta": -0.05
+        },
+        "C6": {
+          "reference": 0.66,
+          "candidate": 0.93,
+          "delta": 0.27
+        },
+        "C7": {
+          "reference": 0.0,
+          "candidate": 0.94,
+          "delta": 0.94
+        }
+      },
+      "evidence": {
+        "reference_present_rows_with_files": 29,
+        "rows_citing_a_reference_file": 0,
+        "rows_citing_a_reference_file_pct": 0.0,
+        "mean_file_recall_pct": 0.0
+      }
+    },
+    {
+      "os": "fiasco",
+      "presence": {
+        "compared": 77,
+        "exact": 59,
+        "exact_pct": 76.6,
+        "within_one_pct": 76.6,
+        "kappa": 0.635
+      },
+      "presence_confusion": {
+        "absent->na": 1,
+        "absent->present": 10,
+        "na->present": 2,
+        "present->absent": 3,
+        "present->na": 2
+      },
+      "dimensions": {
+        "D": {
+          "compared": 19,
+          "exact": 10,
+          "exact_pct": 52.6,
+          "within_one_pct": 100.0,
+          "kappa": 0.35
+        },
+        "S": {
+          "compared": 19,
+          "exact": 5,
+          "exact_pct": 26.3,
+          "within_one_pct": 89.5,
+          "kappa": -0.063
+        },
+        "A": {
+          "compared": 19,
+          "exact": 13,
+          "exact_pct": 68.4,
+          "within_one_pct": 100.0,
+          "kappa": 0.412
+        },
+        "T_age": {
+          "compared": 19,
+          "exact": 17,
+          "exact_pct": 89.5,
+          "within_one_pct": 94.7,
+          "kappa": 0.0
+        },
+        "T_maintained": {
+          "compared": 19,
+          "exact": 15,
+          "exact_pct": 78.9,
+          "within_one_pct": 94.7,
+          "kappa": 0.215
+        },
+        "T": {
+          "compared": 19,
+          "exact": 15,
+          "exact_pct": 78.9,
+          "within_one_pct": 94.7,
+          "kappa": 0.362
+        }
+      },
+      "H_total": {
+        "reference": 1.04,
+        "candidate": 1.01,
+        "delta": -0.03
+      },
+      "H_total_max_abs_delta_all_scenarios": 0.13,
+      "category_avg": {
+        "C1": {
+          "reference": 0.57,
+          "candidate": 1.07,
+          "delta": 0.5
+        },
+        "C2": {
+          "reference": 0.0,
+          "candidate": 0.0,
+          "delta": 0.0
+        },
+        "C3": {
+          "reference": 0.87,
+          "candidate": 0.96,
+          "delta": 0.09
+        },
+        "C4": {
+          "reference": 2.4,
+          "candidate": 1.8,
+          "delta": -0.6
+        },
+        "C5": {
+          "reference": 1.79,
+          "candidate": 1.3,
+          "delta": -0.49
+        },
+        "C6": {
+          "reference": 0.72,
+          "candidate": 0.93,
+          "delta": 0.21
+        },
+        "C7": {
+          "reference": 0.67,
+          "candidate": 0.7,
+          "delta": 0.03
+        }
+      },
+      "evidence": {
+        "reference_present_rows_with_files": 24,
+        "rows_citing_a_reference_file": 0,
+        "rows_citing_a_reference_file_pct": 0.0,
+        "mean_file_recall_pct": 0.0
+      }
+    },
+    {
+      "os": "plan9",
+      "presence": {
+        "compared": 77,
+        "exact": 51,
+        "exact_pct": 66.2,
+        "within_one_pct": 66.2,
+        "kappa": 0.477
+      },
+      "presence_confusion": {
+        "absent->na": 2,
+        "absent->present": 22,
+        "present->absent": 2
+      },
+      "dimensions": {
+        "D": {
+          "compared": 12,
+          "exact": 3,
+          "exact_pct": 25.0,
+          "within_one_pct": 91.7,
+          "kappa": -0.25
+        },
+        "S": {
+          "compared": 12,
+          "exact": 7,
+          "exact_pct": 58.3,
+          "within_one_pct": 100.0,
+          "kappa": 0.455
+        },
+        "A": {
+          "compared": 12,
+          "exact": 9,
+          "exact_pct": 75.0,
+          "within_one_pct": 100.0,
+          "kappa": 0.526
+        },
+        "T_age": {
+          "compared": 12,
+          "exact": 12,
+          "exact_pct": 100.0,
+          "within_one_pct": 100.0,
+          "kappa": null
+        },
+        "T_maintained": {
+          "compared": 12,
+          "exact": 1,
+          "exact_pct": 8.3,
+          "within_one_pct": 100.0,
+          "kappa": 0.0
+        },
+        "T": {
+          "compared": 12,
+          "exact": 1,
+          "exact_pct": 8.3,
+          "within_one_pct": 100.0,
+          "kappa": 0.0
+        }
+      },
+      "H_total": {
+        "reference": 0.45,
+        "candidate": 1.1,
+        "delta": 0.65
+      },
+      "H_total_max_abs_delta_all_scenarios": 0.76,
+      "category_avg": {
+        "C1": {
+          "reference": 0.52,
+          "candidate": 1.17,
+          "delta": 0.65
+        },
+        "C2": {
+          "reference": 0.0,
+          "candidate": 0.0,
+          "delta": 0.0
+        },
+        "C3": {
+          "reference": 0.0,
+          "candidate": 1.03,
+          "delta": 1.03
+        },
+        "C4": {
+          "reference": 1.25,
+          "candidate": 1.85,
+          "delta": 0.6
+        },
+        "C5": {
+          "reference": 0.94,
+          "candidate": 1.59,
+          "delta": 0.65
+        },
+        "C6": {
+          "reference": 0.0,
+          "candidate": 0.93,
+          "delta": 0.93
+        },
+        "C7": {
+          "reference": 0.0,
+          "candidate": 0.94,
+          "delta": 0.94
+        }
+      },
+      "evidence": {
+        "reference_present_rows_with_files": 14,
+        "rows_citing_a_reference_file": 0,
+        "rows_citing_a_reference_file_pct": 0.0,
+        "mean_file_recall_pct": 0.0
+      }
+    },
+    {
+      "os": "freertos",
+      "presence": {
+        "compared": 77,
+        "exact": 43,
+        "exact_pct": 55.8,
+        "within_one_pct": 55.8,
+        "kappa": 0.372
+      },
+      "presence_confusion": {
+        "absent->present": 8,
+        "na->absent": 10,
+        "na->present": 12,
+        "present->absent": 4
+      },
+      "dimensions": {
+        "D": {
+          "compared": 17,
+          "exact": 5,
+          "exact_pct": 29.4,
+          "within_one_pct": 76.5,
+          "kappa": 0.0
+        },
+        "S": {
+          "compared": 17,
+          "exact": 10,
+          "exact_pct": 58.8,
+          "within_one_pct": 94.1,
+          "kappa": 0.346
+        },
+        "A": {
+          "compared": 17,
+          "exact": 13,
+          "exact_pct": 76.5,
+          "within_one_pct": 100.0,
+          "kappa": 0.521
+        },
+        "T_age": {
+          "compared": 17,
+          "exact": 15,
+          "exact_pct": 88.2,
+          "within_one_pct": 100.0,
+          "kappa": 0.0
+        },
+        "T_maintained": {
+          "compared": 17,
+          "exact": 15,
+          "exact_pct": 88.2,
+          "within_one_pct": 100.0,
+          "kappa": 0.0
+        },
+        "T": {
+          "compared": 17,
+          "exact": 15,
+          "exact_pct": 88.2,
+          "within_one_pct": 100.0,
+          "kappa": 0.433
+        }
+      },
+      "H_total": {
+        "reference": 0.96,
+        "candidate": 1.17,
+        "delta": 0.21
+      },
+      "H_total_max_abs_delta_all_scenarios": 0.22,
+      "category_avg": {
+        "C1": {
+          "reference": 0.65,
+          "candidate": 1.26,
+          "delta": 0.61
+        },
+        "C2": {
+          "reference": 0.0,
+          "candidate": 0.0,
+          "delta": 0.0
+        },
+        "C3": {
+          "reference": 0.47,
+          "candidate": 1.03,
+          "delta": 0.56
+        },
+        "C4": {
+          "reference": 2.15,
+          "candidate": 1.92,
+          "delta": -0.23
+        },
+        "C5": {
+          "reference": 1.63,
+          "candidate": 1.59,
+          "delta": -0.04
+        },
+        "C6": {
+          "reference": 0.72,
+          "candidate": 0.93,
+          "delta": 0.21
+        },
+        "C7": {
+          "reference": 0.0,
+          "candidate": 1.23,
+          "delta": 1.23
+        }
+      },
+      "evidence": {
+        "reference_present_rows_with_files": 21,
+        "rows_citing_a_reference_file": 0,
+        "rows_citing_a_reference_file_pct": 0.0,
+        "mean_file_recall_pct": 0.0
+      }
+    },
+    {
+      "os": "zephyr",
+      "presence": {
+        "compared": 77,
+        "exact": 45,
+        "exact_pct": 58.4,
+        "within_one_pct": 58.4,
+        "kappa": 0.379
+      },
+      "presence_confusion": {
+        "absent->na": 2,
+        "absent->present": 4,
+        "na->absent": 10,
+        "na->present": 8,
+        "present->absent": 7,
+        "present->na": 1
+      },
+      "dimensions": {
+        "D": {
+          "compared": 24,
+          "exact": 13,
+          "exact_pct": 54.2,
+          "within_one_pct": 87.5,
+          "kappa": 0.288
+        },
+        "S": {
+          "compared": 24,
+          "exact": 13,
+          "exact_pct": 54.2,
+          "within_one_pct": 91.7,
+          "kappa": 0.049
+        },
+        "A": {
+          "compared": 24,
+          "exact": 16,
+          "exact_pct": 66.7,
+          "within_one_pct": 100.0,
+          "kappa": 0.0
+        },
+        "T_age": {
+          "compared": 24,
+          "exact": 22,
+          "exact_pct": 91.7,
+          "within_one_pct": 95.8,
+          "kappa": 0.0
+        },
+        "T_maintained": {
+          "compared": 24,
+          "exact": 17,
+          "exact_pct": 70.8,
+          "within_one_pct": 100.0,
+          "kappa": 0.045
+        },
+        "T": {
+          "compared": 24,
+          "exact": 16,
+          "exact_pct": 66.7,
+          "within_one_pct": 100.0,
+          "kappa": 0.172
+        }
+      },
+      "H_total": {
+        "reference": 0.99,
+        "candidate": 1.15,
+        "delta": 0.16
+      },
+      "H_total_max_abs_delta_all_scenarios": 0.16,
+      "category_avg": {
+        "C1": {
+          "reference": 1.05,
+          "candidate": 1.26,
+          "delta": 0.21
+        },
+        "C2": {
+          "reference": 0.0,
+          "candidate": 0.0,
+          "delta": 0.0
+        },
+        "C3": {
+          "reference": 0.62,
+          "candidate": 1.02,
+          "delta": 0.4
+        },
+        "C4": {
+          "reference": 1.29,
+          "candidate": 1.92,
+          "delta": 0.63
+        },
+        "C5": {
+          "reference": 1.82,
+          "candidate": 1.41,
+          "delta": -0.41
+        },
+        "C6": {
+          "reference": 1.51,
+          "candidate": 0.93,
+          "delta": -0.58
+        },
+        "C7": {
+          "reference": 0.0,
+          "candidate": 1.23,
+          "delta": 1.23
+        }
+      },
+      "evidence": {
+        "reference_present_rows_with_files": 32,
+        "rows_citing_a_reference_file": 0,
+        "rows_citing_a_reference_file_pct": 0.0,
+        "mean_file_recall_pct": 0.0
+      }
+    },
+    {
+      "os": "contiking",
+      "presence": {
+        "compared": 77,
+        "exact": 38,
+        "exact_pct": 49.4,
+        "within_one_pct": 49.4,
+        "kappa": 0.294
+      },
+      "presence_confusion": {
+        "absent->present": 14,
+        "na->absent": 11,
+        "na->present": 12,
+        "present->absent": 2
+      },
+      "dimensions": {
+        "D": {
+          "compared": 10,
+          "exact": 4,
+          "exact_pct": 40.0,
+          "within_one_pct": 80.0,
+          "kappa": -0.0
+        },
+        "S": {
+          "compared": 10,
+          "exact": 4,
+          "exact_pct": 40.0,
+          "within_one_pct": 80.0,
+          "kappa": 0.07
+        },
+        "A": {
+          "compared": 10,
+          "exact": 8,
+          "exact_pct": 80.0,
+          "within_one_pct": 100.0,
+          "kappa": 0.0
+        },
+        "T_age": {
+          "compared": 10,
+          "exact": 8,
+          "exact_pct": 80.0,
+          "within_one_pct": 100.0,
+          "kappa": 0.0
+        },
+        "T_maintained": {
+          "compared": 10,
+          "exact": 5,
+          "exact_pct": 50.0,
+          "within_one_pct": 100.0,
+          "kappa": -0.19
+        },
+        "T": {
+          "compared": 10,
+          "exact": 3,
+          "exact_pct": 30.0,
+          "within_one_pct": 100.0,
+          "kappa": -0.207
+        }
+      },
+      "H_total": {
+        "reference": 0.35,
+        "candidate": 1.15,
+        "delta": 0.8
+      },
+      "H_total_max_abs_delta_all_scenarios": 0.82,
+      "category_avg": {
+        "C1": {
+          "reference": 0.26,
+          "candidate": 1.27,
+          "delta": 1.01
+        },
+        "C2": {
+          "reference": 0.0,
+          "candidate": 0.0,
+          "delta": 0.0
+        },
+        "C3": {
+          "reference": 0.62,
+          "candidate": 1.02,
+          "delta": 0.4
+        },
+        "C4": {
+          "reference": 0.0,
+          "candidate": 1.92,
+          "delta": 1.92
+        },
+        "C5": {
+          "reference": 1.07,
+          "candidate": 1.41,
+          "delta": 0.34
+        },
+        "C6": {
+          "reference": 0.6,
+          "candidate": 0.93,
+          "delta": 0.33
+        },
+        "C7": {
+          "reference": 0.0,
+          "candidate": 1.23,
+          "delta": 1.23
+        }
+      },
+      "evidence": {
+        "reference_present_rows_with_files": 12,
+        "rows_citing_a_reference_file": 0,
+        "rows_citing_a_reference_file_pct": 0.0,
+        "mean_file_recall_pct": 0.0
+      }
+    },
+    {
+      "os": "nuttx",
+      "presence": {
+        "compared": 77,
+        "exact": 44,
+        "exact_pct": 57.1,
+        "within_one_pct": 57.1,
+        "kappa": 0.369
+      },
+      "presence_confusion": {
+        "absent->na": 2,
+        "absent->present": 11,
+        "na->absent": 10,
+        "na->present": 7,
+        "present->absent": 2,
+        "present->na": 1
+      },
+      "dimensions": {
+        "D": {
+          "compared": 19,
+          "exact": 9,
+          "exact_pct": 47.4,
+          "within_one_pct": 89.5,
+          "kappa": 0.191
+        },
+        "S": {
+          "compared": 19,
+          "exact": 11,
+          "exact_pct": 57.9,
+          "within_one_pct": 84.2,
+          "kappa": 0.199
+        },
+        "A": {
+          "compared": 19,
+          "exact": 18,
+          "exact_pct": 94.7,
+          "within_one_pct": 100.0,
+          "kappa": 0.872
+        },
+        "T_age": {
+          "compared": 19,
+          "exact": 14,
+          "exact_pct": 73.7,
+          "within_one_pct": 100.0,
+          "kappa": 0.0
+        },
+        "T_maintained": {
+          "compared": 19,
+          "exact": 17,
+          "exact_pct": 89.5,
+          "within_one_pct": 100.0,
+          "kappa": 0.0
+        },
+        "T": {
+          "compared": 19,
+          "exact": 14,
+          "exact_pct": 73.7,
+          "within_one_pct": 100.0,
+          "kappa": 0.159
+        }
+      },
+      "H_total": {
+        "reference": 0.63,
+        "candidate": 1.16,
+        "delta": 0.53
+      },
+      "H_total_max_abs_delta_all_scenarios": 0.54,
+      "category_avg": {
+        "C1": {
+          "reference": 0.8,
+          "candidate": 1.25,
+          "delta": 0.45
+        },
+        "C2": {
+          "reference": 0.0,
+          "candidate": 0.0,
+          "delta": 0.0
+        },
+        "C3": {
+          "reference": 0.62,
+          "candidate": 1.02,
+          "delta": 0.4
+        },
+        "C4": {
+          "reference": 0.74,
+          "candidate": 1.92,
+          "delta": 1.18
+        },
+        "C5": {
+          "reference": 1.22,
+          "candidate": 1.59,
+          "delta": 0.37
+        },
+        "C6": {
+          "reference": 0.43,
+          "candidate": 0.93,
+          "delta": 0.5
+        },
+        "C7": {
+          "reference": 0.0,
+          "candidate": 1.23,
+          "delta": 1.23
+        }
+      },
+      "evidence": {
+        "reference_present_rows_with_files": 22,
+        "rows_citing_a_reference_file": 0,
+        "rows_citing_a_reference_file_pct": 0.0,
+        "mean_file_recall_pct": 0.0
+      }
+    },
+    {
+      "os": "tock",
+      "presence": {
+        "compared": 77,
+        "exact": 44,
+        "exact_pct": 57.1,
+        "within_one_pct": 57.1,
+        "kappa": 0.393
+      },
+      "presence_confusion": {
+        "absent->present": 3,
+        "na->absent": 14,
+        "na->present": 11,
+        "present->absent": 4,
+        "present->na": 1
+      },
+      "dimensions": {
+        "D": {
+          "compared": 21,
+          "exact": 8,
+          "exact_pct": 38.1,
+          "within_one_pct": 90.5,
+          "kappa": 0.19
+        },
+        "S": {
+          "compared": 21,
+          "exact": 9,
+          "exact_pct": 42.9,
+          "within_one_pct": 95.2,
+          "kappa": -0.142
+        },
+        "A": {
+          "compared": 21,
+          "exact": 10,
+          "exact_pct": 47.6,
+          "within_one_pct": 100.0,
+          "kappa": 0.122
+        },
+        "T_age": {
+          "compared": 21,
+          "exact": 20,
+          "exact_pct": 95.2,
+          "within_one_pct": 100.0,
+          "kappa": 0.0
+        },
+        "T_maintained": {
+          "compared": 21,
+          "exact": 14,
+          "exact_pct": 66.7,
+          "within_one_pct": 100.0,
+          "kappa": 0.15
+        },
+        "T": {
+          "compared": 21,
+          "exact": 13,
+          "exact_pct": 61.9,
+          "within_one_pct": 100.0,
+          "kappa": 0.125
+        }
+      },
+      "H_total": {
+        "reference": 1.33,
+        "candidate": 1.1,
+        "delta": -0.23
+      },
+      "H_total_max_abs_delta_all_scenarios": 0.34,
+      "category_avg": {
+        "C1": {
+          "reference": 1.64,
+          "candidate": 1.09,
+          "delta": -0.55
+        },
+        "C2": {
+          "reference": 0.0,
+          "candidate": 0.0,
+          "delta": 0.0
+        },
+        "C3": {
+          "reference": 1.01,
+          "candidate": 0.97,
+          "delta": -0.04
+        },
+        "C4": {
+          "reference": 1.9,
+          "candidate": 1.8,
+          "delta": -0.1
+        },
+        "C5": {
+          "reference": 2.34,
+          "candidate": 1.59,
+          "delta": -0.75
+        },
+        "C6": {
+          "reference": 1.01,
+          "candidate": 0.93,
+          "delta": -0.08
+        },
+        "C7": {
+          "reference": 0.0,
+          "candidate": 1.23,
+          "delta": 1.23
+        }
+      },
+      "evidence": {
+        "reference_present_rows_with_files": 26,
+        "rows_citing_a_reference_file": 0,
+        "rows_citing_a_reference_file_pct": 0.0,
+        "mean_file_recall_pct": 0.0
+      }
+    },
+    {
+      "os": "sel4",
+      "presence": {
+        "compared": 77,
+        "exact": 52,
+        "exact_pct": 67.5,
+        "within_one_pct": 67.5,
+        "kappa": 0.521
+      },
+      "presence_confusion": {
+        "absent->present": 15,
+        "na->absent": 3,
+        "na->present": 7
+      },
+      "dimensions": {
+        "D": {
+          "compared": 15,
+          "exact": 5,
+          "exact_pct": 33.3,
+          "within_one_pct": 93.3,
+          "kappa": 0.108
+        },
+        "S": {
+          "compared": 15,
+          "exact": 1,
+          "exact_pct": 6.7,
+          "within_one_pct": 73.3,
+          "kappa": -0.08
+        },
+        "A": {
+          "compared": 15,
+          "exact": 9,
+          "exact_pct": 60.0,
+          "within_one_pct": 100.0,
+          "kappa": 0.237
+        },
+        "T_age": {
+          "compared": 15,
+          "exact": 15,
+          "exact_pct": 100.0,
+          "within_one_pct": 100.0,
+          "kappa": null
+        },
+        "T_maintained": {
+          "compared": 15,
+          "exact": 11,
+          "exact_pct": 73.3,
+          "within_one_pct": 100.0,
+          "kappa": -0.154
+        },
+        "T": {
+          "compared": 15,
+          "exact": 11,
+          "exact_pct": 73.3,
+          "within_one_pct": 100.0,
+          "kappa": -0.154
+        }
+      },
+      "H_total": {
+        "reference": 0.8,
+        "candidate": 1.12,
+        "delta": 0.32
+      },
+      "H_total_max_abs_delta_all_scenarios": 0.37,
+      "category_avg": {
+        "C1": {
+          "reference": 0.39,
+          "candidate": 1.25,
+          "delta": 0.86
+        },
+        "C2": {
+          "reference": 0.0,
+          "candidate": 0.0,
+          "delta": 0.0
+        },
+        "C3": {
+          "reference": 0.53,
+          "candidate": 0.93,
+          "delta": 0.4
+        },
+        "C4": {
+          "reference": 2.4,
+          "candidate": 1.8,
+          "delta": -0.6
+        },
+        "C5": {
+          "reference": 1.66,
+          "candidate": 1.52,
+          "delta": -0.14
+        },
+        "C6": {
+          "reference": 0.0,
+          "candidate": 0.93,
+          "delta": 0.93
+        },
+        "C7": {
+          "reference": 0.0,
+          "candidate": 1.23,
+          "delta": 1.23
+        }
+      },
+      "evidence": {
+        "reference_present_rows_with_files": 15,
+        "rows_citing_a_reference_file": 0,
+        "rows_citing_a_reference_file_pct": 0.0,
+        "mean_file_recall_pct": 0.0
+      }
+    }
+  ]
+}

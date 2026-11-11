@@ -1,0 +1,487 @@
+# OS-agnostic search probes, one entry per catalogue mechanism.
+#
+# These are what make a system that has never been evaluated searchable: they
+# name the concept (identifiers, compiler flags, option names and file names the
+# mechanism family goes by across kernels), not where one particular kernel
+# keeps it. They are curated by hand from knowledge of the mechanisms and are
+# never mined from reference evaluations, so measuring them against a reference
+# is not circular. System-specific refinements live in probes/os/<os>.yaml.
+#
+# Probe fields
+#   id       unique within the mechanism
+#   kind     regex     search file contents (ripgrep's default regex syntax)
+#            path      match the repository-relative path of a file
+#            flag      like regex, restricted to build files (compiler/linker flags)
+#   role     presence  evidence the mechanism is implemented
+#            enable    evidence about its default state (option, flag, knob)
+#            surface   evidence the attack surface exists at all (P=0 vs N/A)
+#            anti      evidence against it (explicit opt-out, RWX mapping, ...)
+#   spec     high      a hit is the mechanism, by name
+#            medium    a hit usually is, in the right place
+#            low       a hit is only suggestive (ranking signal)
+#   scope    optional list of named file sets from profiles.yaml; default: all
+#            source and build files, documentation excluded
+#
+# Mechanism fields
+#   requires_hw   hardware features without which the mechanism cannot apply;
+#                 a target profile lacking any of them makes the row N/A
+#   equivalents   notes for the adjudicator: other ways a system can meet the
+#                 same goal that no lexical probe will find
+
+C1a.1:
+  equivalents: [language-enforced bounds checks, hardware stack-limit register, MPU stack guard region]
+  probes:
+    - {id: ssp-runtime, kind: regex, role: presence, spec: high, pattern: '\b(__stack_chk_(fail|guard)|__stack_smash_handler|__guard_local|stack_protector_(init|check)|boot_init_stack_canary)\b'}
+    - {id: ssp-flag, kind: flag, role: enable, spec: high, pattern: '-fstack-protector(-strong|-all|-explicit)?\b|stack-protector=(strong|all|basic)|\bSTACK(_|)PROTECTOR|\bSTACK_CANAR(Y|IES)\b'}
+    - {id: ssp-off, kind: flag, role: anti, spec: high, pattern: '-fno-stack-protector'}
+    - {id: sentinel, kind: regex, role: presence, spec: medium, pattern: '(?i)\bstack[_ -]?(sentinel|canar(y|ies)|watermark|coloration|overflow[_ ]?(check|hook|detect))|\bCHECK_FOR_STACK_OVERFLOW\b|\b(PSPLIM|MSPLIM|STACKCHECK)\b'}
+    - {id: ssp-path, kind: path, role: presence, spec: medium, pattern: '(?i)(stack[_-]?(protector|canar|chk|check|smash)|kern_ssp|ssp\.)'}
+    - {id: lang-bounds, kind: regex, role: presence, spec: low, pattern: '\bpanic_bounds_check\b|index out of bounds|^#!\[no_std\]|\bget_unchecked(_mut)?\b'}
+    - {id: stack-placement, kind: regex, role: presence, spec: low, pattern: '(?i)stack.{0,40}(bottom|below|start) of.{0,20}(s?ram|memory)|\.stack\s*\(NOLOAD\)|_sstack|_estack'}
+
+C1a.2:
+  probes:
+    - {id: guard-page, kind: regex, role: presence, spec: high, pattern: '(?i)\b(guard[_ -]?page|stack[_ ]guard(_gap|_page)?|VMAP_STACK|redzone[_ ]?page|GUARD_PAGE|kstack_guard|unmapped guard|guard region)\b'}
+    - {id: guard-cfg, kind: regex, role: enable, spec: medium, pattern: '\b(CONFIG_VMAP_STACK|MPU_STACK_GUARD|HW_STACK_PROTECTION|KSTACK_GUARD|UVM_?GUARD|kmemguard|MALLOC_GUARD|STACK_GUARD_SIZE|GuardPage)\b'}
+    - {id: guard-path, kind: path, role: presence, spec: low, pattern: '(?i)(vmap_stack|stack_guard|guard_page|kmemguard|mpu_stack)'}
+    - {id: stack-placement, kind: regex, role: presence, spec: low, pattern: '(?i)stack.{0,40}(bottom|below|start) of.{0,20}(s?ram|memory)|\.stack\s*\(NOLOAD\)|accessible_memory_start|stack.{0,20}(underflow|overrun).{0,30}fault'}
+
+C1a.3:
+  equivalents: [typed user-buffer abstractions in a memory-safe kernel, capability-mediated copy]
+  probes:
+    - {id: usercopy-hard, kind: regex, role: presence, spec: high, pattern: '\b(HARDENED_USERCOPY|__check_object_size|check_object_size|usercopy_abort|check_heap_object|uvm_?useracc|user_copy_(checked|validate)|validate_user_(ptr|range|buffer))\b'}
+    - {id: usercopy-api, kind: regex, role: surface, spec: low, pattern: '\b(copy_(from|to)_user|copy(in|out)(str)?|k_usermode_(from|to)_copy|user_(in|out)_ptr|UserSpaceSlice|ProcessBuffer|arch_copy_(from|to)_user)\b'}
+    - {id: usercopy-path, kind: path, role: presence, spec: medium, pattern: '(?i)(usercopy|user_copy|copyinout|processbuffer|userslice)'}
+
+C1a.4:
+  probes:
+    - {id: fortify, kind: regex, role: presence, spec: high, pattern: '\b(FORTIFY_SOURCE|__fortify_(panic|size|func)|fortify_panic|__builtin_(dynamic_)?object_size|__bos0?\b|__ssp_bos|_FORTIFY_SOURCE)'}
+    - {id: fortify-path, kind: path, role: presence, spec: medium, pattern: '(?i)(fortify|/ssp/(string|strings|ssp)\.h|_fortify)'}
+    - {id: fortify-flag, kind: flag, role: enable, spec: high, pattern: '_FORTIFY_SOURCE(=[0-9])?|\bFORTIFY_SOURCE\b'}
+    - {id: lang-copy, kind: regex, role: presence, spec: low, pattern: '\bcopy_from_slice\b|\bcopy_to_slice\w*|\bclone_from_slice\b'}
+    - {id: c-string-surface, kind: regex, role: surface, spec: low, pattern: '\b(memcpy|strcpy|strncpy|sprintf|snprintf|strcat)\s*\('}
+
+C1a.5:
+  equivalents: [memory-safe implementation language with mandatory bounds checks]
+  probes:
+    - {id: kasan, kind: regex, role: presence, spec: high, pattern: '\b(KASAN|kasan_(init|report|poison|unpoison)|__asan_(load|store|report)|KMSAN|KFENCE|kfence_(alloc|report)|KCSAN|kmsan_|kcsan_|ASAN_SHADOW|-fsanitize=(kernel-)?(address|hwaddress|memory))'}
+    - {id: san-flag, kind: flag, role: enable, spec: high, pattern: '-fsanitize=(kernel-)?(address|hwaddress|memory)|\b(KASAN|KFENCE|KMSAN|ASAN)\b'}
+    - {id: san-path, kind: path, role: presence, spec: medium, pattern: '(?i)(kasan|kfence|kmsan|kcsan|/asan|subr_asan|subr_msan|subr_csan)'}
+    - {id: lang-bounds, kind: regex, role: presence, spec: low, pattern: '\bpanic_bounds_check\b|index out of bounds|^#!\[no_std\]|\bget_unchecked(_mut)?\b'}
+
+C1a.6:
+  requires_hw: [mte]
+  probes:
+    - {id: mte-spatial, kind: regex, role: presence, spec: high, pattern: '\b(KASAN_HW_TAGS|ARM64_MTE|mte_(set_mem_tag|assign_mem_tag|enable_kernel|init_tags)|SCTLR_EL1_(TCF|ATA)|TCF0?_(SYNC|ASYNC)|memtag|HWCAP2_MTE)\b'}
+    - {id: mte-path, kind: path, role: presence, spec: medium, pattern: '(?i)(/mte|_mte|memtag|hw_tags)'}
+
+C1a.7:
+  probes:
+    - {id: ubsan-bounds, kind: regex, role: presence, spec: high, pattern: '\b(UBSAN_BOUNDS|__ubsan_handle_out_of_bounds|-fsanitize=(array-)?bounds|KUBSAN|__ubsan_handle_|ubsan_(epilogue|prologue)|__counted_by|-fbounds-safety)'}
+    - {id: ubsan-flag, kind: flag, role: enable, spec: high, pattern: '-fsanitize=(undefined|bounds|array-bounds|local-bounds)|-fsanitize-(trap|undefined-trap)|\bK?UBSAN\b'}
+    - {id: ubsan-path, kind: path, role: presence, spec: medium, pattern: '(?i)ubsan'}
+    - {id: lang-bounds, kind: regex, role: presence, spec: low, pattern: '\bpanic_bounds_check\b|index out of bounds|^#!\[no_std\]|\bget_unchecked(_mut)?\b'}
+
+C1b.1:
+  equivalents: [ownership/lifetime rules of a memory-safe language, no dynamic free surface]
+  probes:
+    - {id: uaf-quarantine, kind: regex, role: presence, spec: high, pattern: '(?i)\b(quarantine|delayed[_ ]free|free[_ ]?list[_ ](random|harden)|SLAB_TYPESAFE_BY_RCU|typed[_ ]?alloc|kmalloc_buckets|RANDOM_KMALLOC_CACHES|SLAB_VIRTUAL|type[- ]?isolation|kalloc_type|use[- ]after[- ]free)\b'}
+    - {id: uaf-poison, kind: regex, role: presence, spec: medium, pattern: '(?i)\b(POISON_FREE|SLUB_DEBUG|page_poison|free[_ ]?poison|junk[_ ]on[_ ]free|MALLOC_(JUNK|FREEUNMAP)|kmem_guard|DEADBEEF|0xdeadbeef|uma_junk|trash_(dtor|ctor)|POOL_REDZONE)\b'}
+    - {id: alloc-surface, kind: regex, role: surface, spec: low, pattern: '\b(kfree|k_free|free\(|kmem_free|pool_put|uma_zfree|vPortFree|k_heap_free|dealloc)\b'}
+    - {id: lang-heap, kind: regex, role: surface, spec: low, pattern: '#\[global_allocator\]|\bGlobalAlloc\b|extern crate alloc\b|\balloc::(boxed|vec|rc|sync)::'}
+
+C1b.2:
+  probes:
+    - {id: freelist-hard, kind: regex, role: presence, spec: high, pattern: '\b(SLAB_FREELIST_(HARDENED|RANDOM)|freelist_ptr_(encode|decode)|freelist_(dereference|ptr)|random_kmalloc_seed|heap[_ ]?canar(y|ies)|chunk[_ ]canary|malloc_canary|pool_redzone|KMEM_REDZONE|uma_(dbg|redzone)|redzone_(check|setup)|safe[_ ]?unlink)\b'}
+    - {id: alloc-check, kind: regex, role: presence, spec: medium, pattern: '(?i)\b(heap[_ ]?(corruption|integrity|validate|check)|double[- ]free|invalid free|chunk[_ ]?(header|magic)[_ ]?(check|valid)|SYS_HEAP_VALIDATE|configHEAP_.*PROTECTOR|heapVALIDATE_BLOCK_POINTER|HEAP_HARDENING|bad free)\b'}
+    - {id: alloc-path, kind: path, role: surface, spec: low, pattern: '(?i)(slub|slab|subr_pool|kern_malloc|uma_core|heap_?[0-9]?\.c|sys_heap|/heap/|mm_heap|allocator|subr_kmem)'}
+    - {id: lang-heap, kind: regex, role: surface, spec: low, pattern: '#\[global_allocator\]|\bGlobalAlloc\b|extern crate alloc\b|\balloc::(boxed|vec|rc|sync)::'}
+
+C1b.3:
+  equivalents: [language-level reference counting with overflow abort (e.g. Rust Rc/Arc)]
+  probes:
+    - {id: refcount-sat, kind: regex, role: presence, spec: high, pattern: '\b(refcount_(warn_)?saturate|REFCOUNT_(SATURATED|FULL|MAX)|refcount_(inc|dec|add|sub)_(not_zero|and_test|checked)|refcnt_(take|rele)|REFCOUNT_COUNT|refcount_acquire_checked|fbl::RefCounted|ref_count_overflow|atomic_refcount)\b'}
+    - {id: refcount-api, kind: regex, role: surface, spec: low, pattern: '\b(refcount_t|refcnt_t|kref|atomic_(inc|dec)_(and_test|not_zero)|u_int\s+\w*refcnt|RefPtr|refcount_init)\b'}
+    - {id: refcount-path, kind: path, role: presence, spec: medium, pattern: '(?i)(refcount|refcnt|ref_counted|kref)'}
+    - {id: lang-refcount, kind: regex, role: surface, spec: low, pattern: '\b(Rc|Arc)<|\bRc::new\b|\bArc::new\b'}
+
+C1b.4:
+  probes:
+    - {id: list-hard, kind: regex, role: presence, spec: high, pattern: '\b(LIST_HARDENED|DEBUG_LIST|__list_(add|del_entry)_valid(_or_report)?|list_(add|del)_corruption|QUEUEDEBUG|QUEUE_MACRO_DEBUG(_TRASH)?|QMD_(LIST|TAILQ)_CHECK|_Q_INVALID|listLIST_INTEGRITY|configUSE_LIST_DATA_INTEGRITY_CHECK_BYTES|safe[_ ]unlinking|LIST_POISON)'}
+    - {id: list-api, kind: regex, role: surface, spec: low, pattern: '\b(list_head|LIST_ENTRY|TAILQ_ENTRY|SLIST_ENTRY|sys_dlist_t|sys_dnode_t|ListItem_t|dq_entry_t|fbl::DoublyLinkedList|LIST_REMOVE)\b'}
+    - {id: list-path, kind: path, role: surface, spec: low, pattern: '(?i)(list_debug|/list\.h|queue\.h|dlist\.h|/list\.c)'}
+    - {id: lang-list, kind: regex, role: surface, spec: low, pattern: '\bListLink\b|\bListNode\b|collections::list\b|\bLinkedList<|intrusive[_ ]?(list|collection)'}
+
+C1b.5:
+  requires_hw: [mte]
+  probes:
+    - {id: mte-temporal, kind: regex, role: presence, spec: high, pattern: '\b(KASAN_HW_TAGS|kasan_(poison|unpoison)_(slab|object|vmalloc)|mte_(set_mem_tag|assign_mem_tag)|ARM64_MTE|tag[_ ]on[_ ]free|retag)\b'}
+    - {id: mte-path, kind: path, role: presence, spec: medium, pattern: '(?i)(/mte|_mte|memtag|hw_tags)'}
+
+C1c.1:
+  equivalents: [language that forbids reads of uninitialized variables]
+  probes:
+    - {id: auto-init, kind: regex, role: presence, spec: high, pattern: '-ftrivial-auto-var-init(=(zero|pattern))?|\b(INIT_STACK_ALL(_ZERO|_PATTERN)?|GCC_PLUGIN_STRUCTLEAK|structleak|__uninitialized\b|INIT_STACK_NONE|trivial[-_]auto[-_]var[-_]init|AUTO_VAR_INIT|-finit-local-zero)'}
+    - {id: auto-init-flag, kind: flag, role: enable, spec: high, pattern: '-ftrivial-auto-var-init|INIT_STACK_ALL|AUTO_VAR_INIT|auto_var_init'}
+    - {id: lang-uninit, kind: regex, role: anti, spec: low, pattern: '\bMaybeUninit\b|mem::uninitialized|\bassume_init\b'}
+
+C1c.2:
+  probes:
+    - {id: zero-alloc, kind: regex, role: presence, spec: high, pattern: '\b(INIT_ON_ALLOC(_DEFAULT_ON)?|init_on_alloc|want_init_on_alloc|__GFP_ZERO|M_ZERO|KM_ZERO|PR_ZERO|UVM_KMF_ZERO|kmem_zalloc|pool_cache_.*zero|k_calloc|zero_on_alloc|-fzero-call-used|alloc_zeroed|ZX_VMO_.*ZERO|malloc_zero)\b'}
+    - {id: zero-alloc-knob, kind: regex, role: enable, spec: medium, pattern: '\b(init_on_alloc|INIT_ON_ALLOC_DEFAULT_ON|vm\.malloc_zero|kern\.malloc\.zero|always[_ ]zero)\b'}
+    - {id: alloc-surface, kind: regex, role: surface, spec: low, pattern: '\b(kmalloc|k_malloc|kmem_alloc|uma_zalloc|pool_get|pvPortMalloc|k_heap_alloc|kmm_malloc)\b'}
+    - {id: lang-heap, kind: regex, role: surface, spec: low, pattern: '#\[global_allocator\]|\bGlobalAlloc\b|extern crate alloc\b|\balloc::(boxed|vec|rc|sync)::'}
+
+C1d.1:
+  probes:
+    - {id: kstack-rand, kind: regex, role: presence, spec: high, pattern: '\b(RANDOMIZE_KSTACK_OFFSET(_DEFAULT)?|randomize_kstack_offset|add_random_kstack_offset|choose_random_kstack_offset|kstack_offset|stack[_ ]?(base[_ ])?random(ize|ization)|random[_ ]?stack[_ ]?(offset|gap)|STACK_POINTER_RANDOM|kstack_rand|uvm_kstack_random|stackgap_random)\b'}
+    - {id: kstack-rand-knob, kind: regex, role: enable, spec: medium, pattern: '\b(randomize_kstack_offset|CONFIG_STACK_POINTER_RANDOM|RANDOMIZE_KSTACK_OFFSET_DEFAULT)\b'}
+
+C1d.2:
+  probes:
+    - {id: heap-rand, kind: regex, role: presence, spec: high, pattern: '\b(SLAB_FREELIST_RANDOM|SHUFFLE_PAGE_ALLOCATOR|RANDOM_KMALLOC_CACHES|shuffle_freelist|freelist_randomize|page_alloc_shuffle|random_kmalloc_seed|uma_.*random|pool_.*random|random[_ ]?(chunk|slot|bucket)|malloc_(random|chunk_rand)|arc4random_uniform\(.*(chunk|bucket|slot)|heap[_ ]?(layout[_ ])?random(ize|ization)|aslr.*heap)\b'}
+    - {id: heap-rand-path, kind: path, role: presence, spec: low, pattern: '(?i)(shuffle|slab_common|freelist)'}
+    - {id: lang-heap, kind: regex, role: surface, spec: low, pattern: '#\[global_allocator\]|\bGlobalAlloc\b|extern crate alloc\b|\balloc::(boxed|vec|rc|sync)::'}
+
+C1d.3:
+  probes:
+    - {id: randstruct, kind: regex, role: presence, spec: high, pattern: '\b(RANDSTRUCT(_FULL|_PERFORMANCE|_NONE)?|__randomize_layout|__no_randomize_layout|randomize_layout|-frandomize-layout-seed(-file)?|randstruct|struct[_ ]layout[_ ]random)'}
+    - {id: randstruct-path, kind: path, role: presence, spec: high, pattern: '(?i)randstruct|randomize_layout'}
+
+C1e.1:
+  probes:
+    - {id: wx-policy, kind: regex, role: presence, spec: high, pattern: '(?i)\bW\^X\b|\b(write[-_ ]xor[-_ ]execute|EXECUTE_XOR_WRITE|STRICT_(KERNEL|MODULE)_RWX|DEBUG_WX|mark_rodata_ro|ptdump_check_wx|note_wx|kernel_wxorx|wxallowed|PMAP_.*WX|uvm_map_protect.*W.*X|ARCH_HAS_STRICT_KERNEL_RWX|set_memory_(ro|nx|x|rox))\b'}
+    - {id: nx-bit, kind: regex, role: presence, spec: medium, pattern: '\b(_PAGE_NX|PG_NX|PTE_(P?XN|UXN)|EFER_NXE?|X86_FEATURE_NX|__supported_pte_mask|MPU_R(ASR|BAR)_XN|XN_BIT|ARM_MPU_.*XN|NO_EXECUTE|ReadWriteOnly|ReadExecuteOnly|ARCH_MMU_FLAG_PERM_EXECUTE|VM_PROT_EXECUTE|pmap_nx|PMP_X|PTE_X)\b'}
+    - {id: rwx-map, kind: regex, role: anti, spec: medium, pattern: '(?i)\b(PAGE_KERNEL_EXEC_?RWX|ReadWriteExecute|PROT_ALL|VM_PROT_ALL|RWX[_ ]?(region|mapping|section))\b'}
+    - {id: wx-link, kind: flag, role: enable, spec: medium, pattern: '(?i)(-z[, ]?(noexecstack|relro|separate-code)|--no-warn-rwx-segments|--warn-rwx-segments|execstack|\.rodata\b.*\(R[XO]?\)|MEMORY\s*\{)'}
+
+C1e.2:
+  probes:
+    - {id: ro-after-init, kind: regex, role: presence, spec: high, pattern: '\b(__ro_after_init|\.data\.\.ro_after_init|ro_after_init|__read_mostly_after_init|__read_only\b|__section\("\.data\.read_only"\)|kernel_ro_after_init|RO_AFTER_INIT|\.openbsd\.randomdata|__ro_mostly|mark_readonly|rodata_enabled|post[_-]init[_ ]read[_-]only|lk_init_ro|__mutable_after_init)'}
+    - {id: ro-seal-fn, kind: regex, role: presence, spec: medium, pattern: '\b(mark_rodata_ro|mark_readonly|init_ro_data|pmap_protect_ro_after_init|kernel_ro_after_init_(start|end)|__ro_after_init_(start|end)|seal_ro)\b'}
+
+C1e.3:
+  probes:
+    - {id: immutable, kind: regex, role: presence, spec: high, pattern: '\b(mimmutable|UVM_ET_IMMUTABLE|MAP_IMMUTABLE|__ro_after_init|const[_ ]?ification|pmap_.*immutable|\.rodata|__rodata_(start|end)|read[_-]only[_ ]data|ROM_REGION|XIP|execute[_-]in[_-]place|mark_rodata_ro|STRICT_KERNEL_RWX|rodata=|constify)\b'}
+    - {id: ro-region, kind: flag, role: enable, spec: medium, pattern: '(?i)(\.rodata|FLASH\s*\(r?x\)|ROM\s*\(r?x\)|>\s*(FLASH|ROM|rom|flash)\b|read[-_]only|-Wl,-z,relro|RODATA_REGION)'}
+    - {id: immutable-path, kind: path, role: presence, spec: low, pattern: '(?i)(linker.*\.ld|\.lds|vmlinux\.lds|kernel\.ld|ldscript|rodata|mimmutable)'}
+
+C1e.4:
+  requires_hw: [mmu]
+  probes:
+    - {id: smep, kind: regex, role: presence, spec: high, pattern: '\b(X86_(FEATURE|CR4)_SMEP|CR4_SMEP|CPUID.*SMEP|cpu_feature.*SMEP|SMEP\b|PXN\b|PTE_PXN|TTBR.*PXN|ARM64_.*PXN|HPD|SCTLR.*(WXN|UWXN)|ARCH_MMU_FLAG_.*USER.*EXEC|pmap_.*smep|PG_.*PXN|sstatus.*SUM|MMU_.*PXN)'}
+    - {id: smep-path, kind: path, role: presence, spec: low, pattern: '(?i)(cpu/common|cpufeature|cpu_feature|identcpu|feature\.cc|locore|pgtable)'}
+
+C1e.5:
+  probes:
+    - {id: meta-isolation, kind: regex, role: presence, spec: high, pattern: '(?i)\b(shadow[_ ]?call[_ ]?stack|SCS_|safe[_ ]?stack|page[_ ]?table[_ ]?(isolation|protect|harden)|PGTABLE_HARDEN|XPFO|__ro_after_init|protected[_ ](memory|pkvm)|PKS\b|pkey_kernel|kernel[_ ]guard|credential[_ ]?(integrity|protect)|RKP|KDP\b|ptrauth|PAC_?KEYS|metadata[_ ](isolation|protection)|out[- ]of[- ]band metadata|retguard)\b'}
+    - {id: meta-path, kind: path, role: presence, spec: low, pattern: '(?i)(scs\.|shadow_call|ptrauth|pks|pkeys|xpfo)'}
+
+C1e.6:
+  probes:
+    - {id: xonly, kind: regex, role: presence, spec: high, pattern: '(?i)\b(xonly|execute[-_ ]only|XOM\b|PROT_EXEC[_ ]ONLY|__HAVE_ARCH_XONLY|pmap_xonly|PKU.*xonly|kern\.xonly|ExecuteOnly|\.text.*xonly|EPAN|ARM64_EPAN|execonly|X86_FEATURE_.*PKU|--execute-only|-mexecute-only|-mpure-code)\b'}
+    - {id: xonly-flag, kind: flag, role: enable, spec: high, pattern: '(--execute-only|-mexecute-only|-mpure-code|xonly|execute[-_]only)'}
+
+C1e.7:
+  probes:
+    - {id: mseal, kind: regex, role: presence, spec: high, pattern: '\b(mseal|do_mseal|VM_SEALED|can_modify_(mm|vma)|mimmutable|UVM_ET_IMMUTABLE|MAP_IMMUTABLE|sys_mimmutable|uvm_map_immutable|mapping[_ ]?seal|F_SEAL_|ZX_VM_.*IMMUTABLE|vma_is_sealed)\b'}
+    - {id: mseal-path, kind: path, role: presence, spec: high, pattern: '(?i)(mseal|mimmutable)'}
+    - {id: mprotect-surface, kind: regex, role: surface, spec: low, pattern: '\b(sys_mprotect|do_mprotect|SYSCALL_DEFINE\d\(mprotect|uvm_map_protect|vm_map_protect|zx_vmar_protect|mprotect\()'}
+
+C1e.8:
+  probes:
+    - {id: trapsled, kind: regex, role: presence, spec: high, pattern: '(?i)(trap[- ]?sled|--trap-func|-mtrap-function|TRAPSLED|trapsleds?|int3[_ ]?(pad|fill|sled)|FILL\(0x(cc|CC)|=\s*0x(cccccccc|cc)\b.*(fill|pad)|\.fill\s+.*0xcc|padding.*(int3|0xcc|trap)|ALIGN_FUNCTION.*0xcc|\.p2align\s+\d+\s*,\s*0x(cc|90)|-falign-functions.*trap|nop[_ ]?sled|udf.*pad(ding)?)'}
+    - {id: trapsled-ld, kind: flag, role: enable, spec: medium, pattern: '(?i)(FILL\(0x|=\s*0x(cc|CC)|--trap|-z\s*separate-code|trap-func|ALIGN\(.*\)\s*=\s*0x)'}
+
+C1e.9:
+  requires_hw: [mmu]
+  probes:
+    - {id: cr-pin, kind: regex, role: presence, spec: high, pattern: '\b(cr4_pinned_(mask|bits)|cr_pinning|setup_cr_pinning|native_write_cr[04]|pinned[_ ]?(cr|bits)|CR[04][_ ]?pin(ned|ning)?|cr0_(wp|pin)|sctlr[_ ]?(pin|lock)|wp[_ ]?pin)\b'}
+    - {id: cr-write, kind: regex, role: surface, spec: low, pattern: '\b(write_cr[04]|lcr[04]|load_cr[04]|x86_set_cr[04]|WRITE_SYSREG.*SCTLR|write_sctlr|__write_cr4|mov\s+%\w+,\s*%cr[04])'}
+
+C1f.1:
+  probes:
+    - {id: rust-kernel, kind: path, role: presence, spec: medium, pattern: '(^|/)(Cargo\.toml|rust-toolchain(\.toml)?|.*\.rs)$'}
+    - {id: rust-cfg, kind: regex, role: enable, spec: high, pattern: '\b(CONFIG_RUST\b|RUST_IS_AVAILABLE|#!\[no_std\]|#!\[forbid\(unsafe_code\)\]|#!\[deny\(unsafe_op_in_unsafe_fn\)\]|rust-version|panic\s*=\s*"abort"|rust_language|HAVE_RUST)'}
+    - {id: unsafe-surface, kind: regex, role: anti, spec: low, pattern: '\bunsafe\s*(\{|fn|impl)'}
+
+C2a.1:
+  probes:
+    - {id: sw-cfi, kind: regex, role: presence, spec: high, pattern: '(-fsanitize=(kcfi|cfi(-icall)?)|\b(CFI_CLANG|ARCH_SUPPORTS_CFI|__cfi_|__kcfi_typeid|kcfi|cfi_(failure|check|slowpath)|__nocfi|report_cfi_failure|-fsanitize-cfi|FINEIBT|fineibt|RETPOLINE_CFI|cfi_ignorelist|control[- ]flow[- ]integrity)\b)'}
+    - {id: sw-cfi-flag, kind: flag, role: enable, spec: high, pattern: '-fsanitize=(kcfi|cfi)|-fsanitize-cfi|\bCFI_CLANG\b|cfi-icall'}
+    - {id: cfi-path, kind: path, role: presence, spec: medium, pattern: '(?i)(^|/)(k?cfi[._]|.*cfi\.(c|h|S)$)'}
+
+C2a.2:
+  requires_hw: [x86, cet-ibt]
+  probes:
+    - {id: ibt, kind: regex, role: presence, spec: high, pattern: '(\b(X86_KERNEL_IBT|X86_FEATURE_IBT|CET_ENDBR_EN|ENDBR(64)?|endbr64|__noendbr|ibt_(enable|save|restore|selftest)|-fcf-protection=(branch|full)|CR4_CET|MSR_IA32_S_CET|IBT\b|cet_ibt|HAS_KERNEL_IBT)\b)'}
+    - {id: ibt-flag, kind: flag, role: enable, spec: high, pattern: '-fcf-protection(=(branch|full|none))?|X86_KERNEL_IBT|-mibt'}
+
+C2a.3:
+  requires_hw: [arm64, bti]
+  probes:
+    - {id: bti, kind: regex, role: presence, spec: high, pattern: '(\b(ARM64_BTI(_KERNEL)?|-mbranch-protection=(standard|bti|pac-ret\+bti)|PTE_GP|PROT_BTI|SCTLR_EL1_BT[01]|bti\s+[cj]+|BTI_[CJ]|__noendbr|HWCAP2_BTI|GNU_PROPERTY_AARCH64_FEATURE_1_BTI|arm64_bti)\b)'}
+    - {id: bti-flag, kind: flag, role: enable, spec: high, pattern: '-mbranch-protection=|ARM64_BTI'}
+
+C2b.1:
+  probes:
+    - {id: scs, kind: regex, role: presence, spec: high, pattern: '(?i)(shadow[-_ ]?call[-_ ]?stack|\bscs_(alloc|free|init|prepare|release|overflow)\b|-fsanitize=shadow-call-stack|\bSCS_SIZE\b|__noscs)'}
+    - {id: retguard, kind: regex, role: presence, spec: high, pattern: '(?i)(ret-?protector|\bRETGUARD_|__retguard_|-mretguard|return[-_ ]guard|-fret-protector|retguard)'}
+    - {id: scs-flag, kind: flag, role: enable, spec: high, pattern: '(?i)(-fsanitize=shadow-call-stack|-ffixed-x18|-fret-protector|-mretguard|shadow-call-stack|SHADOW_CALL_STACK)'}
+
+C2b.2:
+  requires_hw: [x86, cet-ss]
+  probes:
+    - {id: shstk, kind: regex, role: presence, spec: high, pattern: '(\b(X86_(USER_|KERNEL_)?SHADOW_STACK|X86_FEATURE_(USER_)?SHSTK|CET_SHSTK_EN|MSR_IA32_PL[0-3]_SSP|shstk_(alloc|setup|free|enable)|VM_SHADOW_STACK|rdssp|wrss|setssbsy|-fcf-protection=(return|full)|-mshstk|SHSTK\b|map_shadow_stack)\b)'}
+    - {id: shstk-flag, kind: flag, role: enable, spec: high, pattern: '-fcf-protection(=(return|full|none))?|-mshstk|SHADOW_STACK'}
+
+C2b.3:
+  requires_hw: [arm64, pac]
+  probes:
+    - {id: pac, kind: regex, role: presence, spec: high, pattern: '(\b(ARM64_PTR_AUTH(_KERNEL)?|-mbranch-protection=(standard|pac-ret(\+leaf)?(\+bti)?)|-msign-return-address|ptrauth_(keys|strip|thread|enable)|paci[ab]sp|auti[ab]sp|pac[id][ab]|APIAKey|SCTLR_EL1_EN[ID][AB]|HWCAP_PAC[AG]|pointer[- ]authentication|__ptrauth)\b)'}
+    - {id: pac-flag, kind: flag, role: enable, spec: high, pattern: '-mbranch-protection=|-msign-return-address|ARM64_PTR_AUTH|ptrauth'}
+    - {id: pac-path, kind: path, role: presence, spec: medium, pattern: '(?i)(ptrauth|pointer_auth|/pac[._])'}
+
+C2b.4:
+  requires_hw: [arm64, gcs]
+  probes:
+    - {id: gcs, kind: regex, role: presence, spec: high, pattern: '(\b(ARM64_GCS|GCSCR_EL[01]|GCSPR_EL[01]|gcs_(alloc|free|init|enable)|HWCAP_GCS|guarded[- ]control[- ]stack|-mbranch-protection=.*gcs|VM_SHADOW_STACK|PR_SET_SHADOW_STACK_STATUS|gcspushm|gcsss[12])\b)'}
+
+C2c.1:
+  probes:
+    - {id: jit-harden, kind: regex, role: presence, spec: high, pattern: '\b(bpf_jit_harden|BPF_JIT_ALWAYS_ON|bpf_jit_blind_constants|bpf_jit_binary_(lock_ro|pack_alloc)|constant[_ ]blinding|bpf_jit_limit|jit[_ ]?(harden|blind|spray)|bpfjit_.*(protect|w\^x)|net\.bpf\.jit|BPF_UNPRIV_DEFAULT_OFF|unprivileged_bpf_disabled)\b'}
+    - {id: jit-surface, kind: regex, role: surface, spec: medium, pattern: '\b(bpf_int_jit_compile|bpf_jit_compile|bpfjit_generate_code|BPF_JIT|bpf_jit_enable|sljit_|jit_compile|JITCompiler)\b'}
+    - {id: jit-path, kind: path, role: surface, spec: medium, pattern: '(?i)(bpf_jit|bpfjit|sljit|/jit/|_jit\.)'}
+
+C3a.1:
+  probes:
+    - {id: kaslr, kind: regex, role: presence, spec: high, pattern: '\b(KASLR|kaslr_(offset|enabled|init|early_init|get_random)|RANDOMIZE_BASE|RANDOMIZE_MEMORY|randomize_base|nokaslr|kernel[_ ]?(base|image)[_ ]?random(ize|ization)|KARL\b|reorder_kernel|GENERIC_KASLR|prekern|kernel_relocation|relocate_kernel|choose_random_location|aslr_(seed|entropy)|kernel\.aslr|__kaslr|vm_kernel_slide)\b'}
+    - {id: kaslr-knob, kind: regex, role: enable, spec: medium, pattern: '\b(nokaslr|aslr\.disable|kernel\.aslr|kern\.kaslr|CONFIG_RANDOMIZE_BASE|KASLR=|-pie\b|-fPIE\b|-fpie\b|static-pie)\b'}
+    - {id: kaslr-path, kind: path, role: presence, spec: medium, pattern: '(?i)(kaslr|prekern|/karl|reorder_kernel|relocate|physload|kernel_aspace)'}
+
+C3a.2:
+  probes:
+    - {id: fgkaslr, kind: regex, role: presence, spec: high, pattern: '(?i)(\bFG_?KASLR\b|fgkaslr|function[- ]granular|-ffunction-sections.*(shuffle|random)|shuffle[_ ]?(sections|functions|text)|layout[_ ]random(ize|ization)|reorder[_ ]?(kernel|objects)|link[_ ]?order[_ ]?random|\bKARL\b|random(ize)?[_ ](link|object)[_ ]order|section[_ ]?shuffle)'}
+    - {id: fgkaslr-path, kind: path, role: presence, spec: medium, pattern: '(?i)(fgkaslr|reorder_kernel|/karl)'}
+
+C3b.1:
+  requires_hw: [mmu, speculation]
+  probes:
+    - {id: kpti, kind: regex, role: presence, spec: high, pattern: '\b(PAGE_TABLE_ISOLATION|MITIGATION_PAGE_TABLE_ISOLATION|X86_FEATURE_PTI|pti_(init|clone|check_boottime_disable|user_pagetable)|KPTI|kpti|UNMAP_KERNEL_AT_EL0|kaiser|KAISER|svs_(init|enable|pdir)|\bSVS\b|pmap_pti|pti_enable|cpu_meltdown|meltdown[_ ]?(mitig|vuln)|nopti|trampoline[_ ]?(pgd|cr3)|user_pcid|tramp_pg_dir|x86_kpti|page-table-isolation)\b'}
+    - {id: kpti-knob, kind: regex, role: enable, spec: medium, pattern: '\b(nopti|pti=|kpti=|vm\.pmap\.pti|machdep\.svs\.enabled|kernel\.x86\.pti\.enable|mitigations=)\b'}
+    - {id: kpti-path, kind: path, role: presence, spec: medium, pattern: '(?i)(/pti\.|kpti|kaiser|/svs\.|meltdown)'}
+
+C3b.2:
+  requires_hw: [mmu]
+  probes:
+    - {id: smap, kind: regex, role: presence, spec: high, pattern: '(\b(X86_(FEATURE|CR4)_SMAP|CR4_SMAP|SMAP\b|\bstac\b|\bclac\b|ASM_(STAC|CLAC)|smap_(save|restore)|ARM64_(SW_TTBR0_)?PAN|PSTATE_PAN|PSR_PAN_BIT|SCTLR_EL1_SPAN|uaccess_(enable|disable)(_privileged|_not_uao)?|__uaccess_ttbr0|SSTATUS_SUM|CPACR.*PAN|user_access_(begin|end)|x86_user_copy)\b)'}
+    - {id: smap-path, kind: path, role: presence, spec: low, pattern: '(?i)(smap\.h|uaccess|user_copy|copy\.S|cpufeature|identcpu)'}
+
+C3c.1:
+  probes:
+    - {id: zero-free, kind: regex, role: presence, spec: high, pattern: '\b(INIT_ON_FREE(_DEFAULT_ON)?|init_on_free|want_init_on_free|PAGE_POISONING|page_poisoning|kzfree|kfree_sensitive|memzero_explicit|explicit_bzero|explicit_memset|freezero|zero[_ ]on[_ ]free|sanitize[_ ]on[_ ]free|PAX_MEMORY_SANITIZE|secure[_ ]?(erase|zero|wipe)|clear[_ ]on[_ ]free|ZeroOnDrop|zeroize|mbedtls_platform_zeroize)\b'}
+    - {id: zero-free-knob, kind: regex, role: enable, spec: medium, pattern: '\b(init_on_free|INIT_ON_FREE_DEFAULT_ON|page_poison=|vm\.(uma|malloc)\.(zero|junk)|MALLOC_OPTIONS)\b'}
+    - {id: lang-heap, kind: regex, role: surface, spec: low, pattern: '#\[global_allocator\]|\bGlobalAlloc\b|extern crate alloc\b|\balloc::(boxed|vec|rc|sync)::'}
+
+C3c.2:
+  probes:
+    - {id: stackleak, kind: regex, role: presence, spec: high, pattern: '(?i)(\b(STACKLEAK|stackleak_(erase|track_stack|task_init)|KSTACK_ERASE|kstack_erase|GCC_PLUGIN_STACKLEAK|erase[_ ]?(kernel[_ ])?stack|stack[_ ]?(erase|eras|scrub|sanitiz|wipe|clear)\w*|clear[_ ]?stack[_ ]?on[_ ]?(return|exit)|-fzero-call-used-regs|-fsanitize-coverage=stack-depth)\b)'}
+    - {id: stackleak-path, kind: path, role: presence, spec: high, pattern: '(?i)(stackleak|kstack_erase)'}
+
+C3c.3:
+  probes:
+    - {id: zero-regs, kind: regex, role: presence, spec: high, pattern: '(-fzero-call-used-regs(=[a-z-]+)?|\b(ZERO_CALL_USED_REGS|zero[_-]call[_-]used[_-]regs|CC_HAS_ZERO_CALL_USED_REGS|__zero_call_used_regs|CLEAR_REGS|clear[_ ]?(gp[_ ])?regs|scrub[_ ]?regist|zero[_ ]?caller[_ ]?saved|CLEAR_CPU_BUFFERS|register[_ ]?(scrub|clear|zero)\w*)\b)'}
+    - {id: zero-regs-flag, kind: flag, role: enable, spec: high, pattern: '-fzero-call-used-regs|ZERO_CALL_USED_REGS'}
+
+C3d.1:
+  probes:
+    - {id: kptr-restrict, kind: regex, role: presence, spec: high, pattern: '\b(kptr_restrict|dmesg_restrict|SECURITY_DMESG_RESTRICT|restricted_pointer|ptr_to_id|hash_pointers|no_hash_pointers|%pK|%px|KALLSYMS|kallsyms_show_value|security\.bsd\.unprivileged_read_msgbuf|hw\.allowpowerdown|kern\.(msgbuf|hashptr)|machdep\.kptr|pointer[_ ]?(hash|obfusc|mask)\w*|print[_ ]?pointer[_ ]?restrict|redact[_ ]?(ptr|pointer)|curtain)\b'}
+    - {id: kptr-knob, kind: regex, role: enable, spec: medium, pattern: '\b(kptr_restrict|dmesg_restrict|unprivileged_read_msgbuf|SECURITY_DMESG_RESTRICT|security\.curtain|kernel\.enable-serial-syscalls|hash_pointers)\b'}
+    - {id: log-surface, kind: regex, role: surface, spec: low, pattern: '\b(printk|dmesg|msgbuf|log_buf|klog|syslog\(|kernel_log|LOG_(ERR|INF)|printk_ratelimit|debuglog)\b'}
+
+C3d.2:
+  probes:
+    - {id: diag-restrict, kind: regex, role: presence, spec: high, pattern: '\b(perf_event_paranoid|SECURITY_PERF_EVENTS_RESTRICT|hidepid|proc_mem_force|PROC_MEM_|ptrace_scope|yama|SECURITY_YAMA|kexec_load_disabled|sysrq|lockdown|LOCK_DOWN_KERNEL|security_locked_down|bsd\.see_other_(uids|gids)|unprivileged_proc_debug|securelevel|kern\.securelevel|curtain|DEVMEM|STRICT_DEVMEM|IO_STRICT_DEVMEM|kmem.*restrict|allowkmem|debugfs.*(restrict|off|ALLOW_NONE)|tracefs.*restrict|ZX_RSRC_KIND_DEBUG|debug[_ ]resource|kernel\.enable-debugging-syscalls)\b'}
+    - {id: diag-surface, kind: path, role: surface, spec: low, pattern: '(?i)(procfs|sysfs|debugfs|/proc/|kernfs|devmem|/dev/mem|kern_sysctl|sys_debug|debuglog|tracing)'}
+
+C4.2:
+  probes:
+    - {id: caps, kind: regex, role: presence, spec: high, pattern: '\b(capable\(|ns_capable|CAP_SYS_ADMIN|cap_capable|capsicum|cap_rights_(init|limit|check)|CAPABILITY_MODE|cap_enter|kauth_authorize|secmodel|priv_check(_cred)?|PRIV_[A-Z_]+|zx_handle_t|ZX_RIGHT_[A-Z_]+|handle_rights|cap_t\b|cte_t|cnode|CapRights|deriveCap|lookupCap|capability[- ]based|ProcessManagementCapability|unsafe trait .*Capability|Capability\b)'}
+    - {id: caps-path, kind: path, role: presence, spec: medium, pattern: '(?i)(capabilit|capsicum|kern_priv|kauth|secmodel|/cap[._/]|cspace|cnode|handle\.(cc|h)|rights)'}
+    - {id: lang-forbid-unsafe, kind: regex, role: presence, spec: low, pattern: '#!\[forbid\(unsafe_code\)\]'}
+
+C4.3:
+  probes:
+    - {id: syscall-filter, kind: regex, role: presence, spec: high, pattern: '\b(seccomp|SECCOMP_(MODE_FILTER|RET_KILL|FILTER)|__secure_computing|prctl\(PR_SET_SECCOMP|pledge|sys_pledge|pledge_(syscall|fail|namei)|unveil|sys_unveil|capsicum|cap_enter|IN_CAPABILITY_MODE|sysfilter|syscall[_ ]?(filter|allowlist|whitelist|mask|restrict)\w*|landlock|SECURITY_LANDLOCK|SyscallFilter|syscall_driver_lookup|K_SYSCALL_LIMIT|z_syscall_verify|pinsyscall|job[_ ]policy|ZX_POL_[A-Z_]+|JobPolicy)\b'}
+    - {id: syscall-surface, kind: regex, role: surface, spec: low, pattern: '\b(SYSCALL_DEFINE\d|sys_call_table|syscall_table|sysent|SYSCALL_ENTRY|svc_handler|handleSyscall|z_mrsh_|syscall_handler|do_syscall(_64)?|x86_syscall|arm64_syscall)\b'}
+    - {id: filter-path, kind: path, role: presence, spec: high, pattern: '(?i)(seccomp|pledge|unveil|landlock|capsicum|sys_capability|syscall_filter|job_policy|policy_manager)'}
+
+C4.5:
+  probes:
+    - {id: mod-restrict, kind: regex, role: presence, spec: high, pattern: '\b(modules_disabled|MODULE_SIG(_FORCE|_ALL)?|module_sig_check|sig_enforce|SECURITY_LOADPIN|loadpin|LOCKDOWN_MODULE_SIGNATURE|kern\.securelevel|securelevel|kldload.*priv|PRIV_KLD_LOAD|KAUTH_SYSTEM_MODULE|kern\.module\.(autoload|verbose)|module_autoload|modules?[_ ]?(load[_ ])?(restrict|disable|lock)\w*|CONFIG_MODULES\b|MODULE_FORCE_LOAD|veriexec|llext.*(restrict|verify|sign)|no loadable modules|static(ally)?[- ]linked kernel)\b'}
+    - {id: mod-surface, kind: regex, role: surface, spec: medium, pattern: '\b(init_module|finit_module|load_module|kldload|linker_load_file|module_load|modload|sys_modctl|kobj_load|llext_load|dlopen|insmod|loadable[_ ](kernel[_ ])?module)\b'}
+    - {id: mod-path, kind: path, role: surface, spec: low, pattern: '(?i)(kernel/module|kern_module|kern_linker|subr_kobj|loadpin|llext|/modules?/)'}
+
+C4.6:
+  probes:
+    - {id: domains, kind: regex, role: presence, spec: high, pattern: '\b(namespaces?|CLONE_NEW(NS|PID|NET|USER|UTS|IPC|CGROUP)|nsproxy|user_namespace|pid_namespace|cgroup|jail\(|prison|pr_(flags|allow)|sys_jail|zone_enter|zx_job_|JobDispatcher|chroot|pivot_root|k_mem_domain|mem_domain|z_mem_domain|memory[_ ]domain|process[_ ]isolation|ProcessStandard|grant[_ ]region|vspace|VSpace|address[_ ]space[_ ]isolation|protection[_ ]domain|rfork|RFNAMEG|mount[_ ]namespace|task[_ ]group)\b'}
+    - {id: domains-path, kind: path, role: presence, spec: medium, pattern: '(?i)(namespace|nsproxy|cgroup|kern_jail|/jail|mem_domain|job_dispatcher|process_standard|vspace|/process\.(c|rs)|kern_proc|userspace)'}
+
+C4.7:
+  probes:
+    - {id: cred-hard, kind: regex, role: presence, spec: high, pattern: '\b(no_new_privs|PR_SET_NO_NEW_PRIVS|ptrace_scope|yama|ptrace_may_access|__ptrace_may_access|PTRACE_MODE_|cred_guard_mutex|prepare_creds|commit_creds|validate_creds|override_creds|kauth_cred|crhold|crfree|p_candebug|cr_cansee|unprivileged_proc_debug|setuid.*(coredump|dumpable)|dumpable|SUID_DUMP_|issetugid|P_SUGID|nosuid|protected_(hardlinks|symlinks|fifos|regular)|mayfollow|ZX_RIGHT_(MANAGE_PROCESS|INSPECT)|process_vm_(readv|writev)|sticky[_ ]bit|credential[_ ]?(harden|check|valid)\w*)\b'}
+    - {id: cred-path, kind: path, role: presence, spec: medium, pattern: '(?i)(kernel/cred|kern_prot|kern_auth|kauth|ptrace|yama|sys_process|kern_cred|credentials)'}
+
+C4.8:
+  probes:
+    - {id: pinsyscall, kind: regex, role: presence, spec: high, pattern: '\b(pinsyscalls?|sys_pinsyscalls|msyscall|sys_msyscall|ps_pin|pr_pin|uvm_map_inentry|syscall[_ ]?(origin|pin(ning)?|caller[_ ]?(check|valid))\w*|caller[_ ]?PC[_ ]?(check|valid)|\.openbsd\.syscalls|vdso[_ ](only|enforce)|syscall.*must.*vdso|bad_syscall_pc|ValidSyscallPC|syscall-check-user-pc|IsUserPcValid|vdso_code_address)\b'}
+    - {id: sysentry-surface, kind: regex, role: surface, spec: low, pattern: '\b(entry_SYSCALL_64|do_syscall_64|x86_syscall|Xsyscall|fast_syscall|syscall_entry|svc_handler|arm64_syscall|el0_svc|handleSyscall|z_arm_svc|SVC_Handler|trap_dispatch|syscall\()\b'}
+    - {id: pinsyscall-path, kind: path, role: presence, spec: high, pattern: '(?i)(pinsyscall|msyscall)'}
+
+C5a.1:
+  probes:
+    - {id: driver-iso, kind: regex, role: presence, spec: high, pattern: '(?i)\b(user[- ]?(space|mode|level)[- ]?drivers?|driver[_ ]?(host|isolation|sandbox|domain|fault|restart|recover)\w*|devhost|driver_manager|DriverHost|driver[_ ]runtime|\bDFv2\b|uio_|UIO\b|vfio|rump[_ ]?(kernel|server)|microkernel|driver[_ ]?process|out[- ]of[- ]kernel driver|capsule|untrusted (capsule|driver)|translator|device[_ ]server|devmgr|scheme.*driver)\b'}
+    - {id: driver-path, kind: path, role: presence, spec: medium, pattern: '(?i)(driver_host|devhost|driver_manager|/uio/|vfio|/rump/|capsules?/|/translators?/|/drivers?/.*(host|runtime))'}
+    - {id: lang-forbid-unsafe, kind: regex, role: presence, spec: medium, pattern: '#!\[forbid\(unsafe_code\)\]'}
+
+C5a.2:
+  probes:
+    - {id: ext-iso, kind: regex, role: presence, spec: high, pattern: '(?i)\b(module[_ ]?(isolation|sandbox|domain|memory[_ ]protect)\w*|STRICT_MODULE_RWX|module_(enable|disable)_(ro|nx|x)|module_memory|execmem|llext.*(isolat|domain|user)|loadable.*(sandbox|isolat)|wasm|WebAssembly|extension[_ ]?(isolation|sandbox)|capsule.*(isolat|untrusted)|forbid\(unsafe_code\)|LXFI|SFI\b|software fault isolation|module_alloc)\b'}
+    - {id: ext-path, kind: path, role: surface, spec: low, pattern: '(?i)(kernel/module|execmem|llext|/wasm|capsules?/|kern_module|kern_linker)'}
+
+C5a.3:
+  probes:
+    - {id: bpf-verifier, kind: regex, role: presence, spec: high, pattern: '\b(bpf_check|bpf_verifier_(env|ops|log)|check_(mem_access|helper_call|cfg|reg_arg)|do_check\(|bpf_validate|bpf_filter|bpf_validate_ext|ebpf[_ ]?verif\w*|BPF_PROG_LOAD|bpf_prog_(load|run|select_runtime)|___bpf_prog_run|bpf_int_jit_compile|uBPF|ubpf_|rbpf|bpf_mtap|bpfjit_generate_code|interpreter[_ ]?(sandbox|bounds))\b'}
+    - {id: bpf-path, kind: path, role: presence, spec: high, pattern: '(?i)(bpf/verifier|kernel/bpf|bpf_filter|net/bpf|bpfjit|/ebpf|ubpf|/bpf\.c)'}
+
+C5b.1:
+  requires_hw: [virtualization]
+  probes:
+    - {id: heki, kind: regex, role: presence, spec: high, pattern: '(?i)\b(HEKI|heki_|hypervisor[- ]enforced[- ]kernel[- ]integrity|HVCI|\bIKG\b|kvm_.*(protect|cr_pin|ept_.*harden)|pkvm|PROTECTED_KVM|protected[_ ]kvm|__pkvm_|hyp_(pin|protect)|KVM_CAP_.*PROTECT|virtualization[- ]based security|\bVBS\b|hypervisor[_ ]?(protect|guard|integrity)\w*|RKP\b|stage[- ]?2[_ ]?(protect|permission)|nested_page.*protect|hyperv.*(integrity|hvci)|write[_ ]protect.*(ept|stage2))\b'}
+    - {id: heki-path, kind: path, role: presence, spec: medium, pattern: '(?i)(heki|pkvm|/hyp/|nvhe|hvci)'}
+
+C5b.2:
+  probes:
+    - {id: key-enclave, kind: regex, role: presence, spec: high, pattern: '(?i)\b(trusted[_ ]keys?|TRUSTED_KEYS|encrypted[_ ]keys?|TEE\b|tee_(client|shm|invoke)|OP-?TEE|optee|TrustZone|trust[_ ]zone|ARM_TRUSTZONE_M|TF-?M\b|tfm_|PSA[_ ]?(crypto|ITS|PS|attest)|psa_(import|generate|export)_key|secure[_ ]world|secure[_ ]element|SGX|sgx_(encl|epc)|SEV\b|sev_(guest|es)|TDX\b|tdx_|keyring.*(seal|tpm)|tpm2?_(seal|unseal)|key[_ ]?(sealing|wrapping|isolation)|CAAM|DCP\b|hardware[- ]backed key|keystore|non[- ]secure callable|cmse_nonsecure|TZ[_ ]?(secure|nonsecure))\b'}
+    - {id: key-path, kind: path, role: presence, spec: medium, pattern: '(?i)(trusted-keys|keys/trusted|/tee/|optee|trustzone|/tfm|tf-m|psa_crypto|/sgx/|/sev|/tdx|secure_storage|keystore)'}
+
+C5c.1:
+  probes:
+    - {id: iommu, kind: regex, role: presence, spec: high, pattern: '\b(IOMMU|iommu_(domain|attach|map|group|probe|init)|intel_iommu|amd_iommu|DMAR|dmar_|VT-?d\b|vtd_|arm_smmu|SMMU|IOMMU_DEFAULT_DMA_(STRICT|LAZY)|iommu\.strict|iommu\.passthrough|bus_dma_iommu|iommu_gas|BusTransactionInitiator|zx_bti_|\bBTI\b.*(pin|quota)|ZX_RSRC_KIND_(MMIO|IOPORT|IRQ)|thunderbolt.*(security|iommu)|kernel_dma_protection|peripheral[_ ]?(access|isolation|protect)\w*|SAU\b|TZ_?SAU|SPU\b|PPC\b.*periph|MPU.*periph|device[_ ]?(isolation|access[_ ]control)|bus[_ ]?master.*(disable|restrict))\b'}
+    - {id: iommu-knob, kind: regex, role: enable, spec: medium, pattern: '\b(intel_iommu=|iommu=|iommu\.strict|iommu\.passthrough|IOMMU_DEFAULT_|hw\.dmar\.enable|hw\.iommu\.|INTEL_IOMMU_DEFAULT_ON|kernel\.iommu)\b'}
+    - {id: iommu-path, kind: path, role: presence, spec: high, pattern: '(?i)(iommu|/dmar|intel_vtd|/vtd|smmu|/bti|bus_transaction_initiator|/sau|/spu)'}
+
+C5c.2:
+  probes:
+    - {id: intra-kernel, kind: regex, role: presence, spec: high, pattern: '(?i)\b(PKS\b|pks_|protection[_ ]keys?[_ ]supervisor|X86_FEATURE_PKS|pkey_(kernel|alloc)|ARCH_HAS_PKEYS|intra[- ]kernel[_ ]?(isolation|domain|protect)\w*|kernel[_ ]?(compartment|domain)\w*|k_mem_domain|k_mem_partition|mem_domain|MPU[_ ]?(region|domain)|mpu_(configure|program|enable)|xMPU_SETTINGS|portPRIVILEGE_BIT|vTaskAllocateMPURegions|MPU_WRAPPERS|PMP\b|pmp_(set|configure)|ePMP|protection[_ ]domain|DACR|domain_access|mpk|memory protection keys|EPT.*(view|switch)|vmfunc|LVBS|address[_ ]space[_ ]isolation|ASI\b)\b'}
+    - {id: intra-path, kind: path, role: presence, spec: medium, pattern: '(?i)(/pks|pkeys|mem_domain|/mpu|_mpu|mpu_|/pmp|_pmp|/asi[._])'}
+
+C5c.3:
+  requires_hw: [mte]
+  probes:
+    - {id: mte-domain, kind: regex, role: presence, spec: high, pattern: '(?i)\b(mte.*(domain|isolation|compartment|sandbox)|tag[- ]based[_ ]?(isolation|domain|compartment)\w*|memory[_ ]tag.*(isolat|domain)|GCR_EL1|RGSR_EL1|tag[_ ]?(exclude|include)[_ ]mask)\b'}
+
+C5d.1:
+  probes:
+    - {id: microkernel, kind: regex, role: presence, spec: high, pattern: '(?i)\b(microkernel|micro-kernel|user[- ]?(space|mode|level)[_ ]?(server|service|driver|filesystem|component)s?|translators?|component[_ ]?(framework|manager)|IPC[_ ]?(endpoint|port|channel)|zx_channel_|mach_msg|mach_port|endpoint[_ ]cap|seL4_(Call|Send|Recv|ReplyRecv)|scheme|FIDL\b|servers? in user space|out[- ]of[- ]kernel|privilege[_ ]separation|multiserver|capsules?|process[_ ]?(loader|standard)|kernel[- ]bypass)\b'}
+    - {id: micro-path, kind: path, role: presence, spec: low, pattern: '(?i)(/ipc/|/ipc\.|mach_msg|/servers?/|/translators?/|component_manager|/schemes?/|endpoint|/capsules?/|/fidl/|vfs_server|/object/channel)'}
+    - {id: lang-forbid-unsafe, kind: regex, role: presence, spec: low, pattern: '#!\[forbid\(unsafe_code\)\]'}
+
+C5d.2:
+  probes:
+    - {id: compartment, kind: regex, role: presence, spec: high, pattern: '(?i)\b(compartment(alization|alisation|s)?|least[- ]privilege|privilege[_ ]?separation|sandbox(ed|ing)?|lateral[_ ]movement|trust[_ ]?(boundary|domain)|domain[_ ]?(switch|crossing)|capability[_ ]?(restrict|attenuat|deriv)\w*|unsafe[_ ]?(boundary|code[_ ]audit)|forbid\(unsafe_code\)|#!\[forbid|capsule|component[_ ]?isolation|k_mem_domain|mem_domain|protection[_ ]domain|lockdown|LSM|security_hook|mac_(policy|framework)|kauth_listener|secmodel|verified[_ ]?(kernel|isolation)|integrity[_ ]?(proof|theorem)|noninterference)\b'}
+    - {id: compartment-path, kind: path, role: presence, spec: low, pattern: '(?i)(security/|/lsm|/mac/|secmodel|kauth|sandbox|compartment|capsules?/|mem_domain|lockdown)'}
+
+C5e.1:
+  probes:
+    - {id: fault-recover, kind: regex, role: presence, spec: high, pattern: '(?i)\b(watchdog|wdt_|wdog|softlockup|hardlockup|lockup[_ ]detector|hung[_ ]task|NMI[_ ]watchdog|panic[_ ]on[_ ]oops|oops_limit|warn_limit|panic_timeout|k_fatal_halt|z_fatal_error|k_sys_fatal_error_handler|vApplicationStackOverflowHook|configASSERT|fault[_ ]?(handler|policy|recovery|containment|isolation)|FaultPolicy|ProcessFaultPolicy|RestartFaultPolicy|PanicFaultPolicy|StopFaultPolicy|process[_ ]?restart|restart[_ ]?(policy|process|server)|crash[_ ]?(recovery|handler|svc)|exception[_ ]?(channel|handler)|ZX_EXCP_|kernel\.oom\.behavior|machine[_ ]check|mce_|ras_|EDAC|recoverable[_ ]?fault|fault[_ ]tolerance|task_watchdog)\b'}
+    - {id: fault-path, kind: path, role: presence, spec: medium, pattern: '(?i)(watchdog|/wdt|wdog|fatal\.c|fault|lockup|hung_task|panic|exception|crashlog|/oom|mce)'}
+
+C5e.2:
+  probes:
+    - {id: cpu-budget, kind: regex, role: presence, spec: high, pattern: '(?i)\b(SCHED_DEADLINE|sched_dl_|dl_(runtime|deadline|period|bw)|cfs_bandwidth|cpu\.max|cfs_quota_us|rt_runtime_us|sched_rt_(runtime|period)|RLIMIT_(CPU|RTTIME)|scheduling[_ ]context|sched_context|SchedContext|refill|budget|MCS\b|KernelIsMCS|CONFIG_KERNEL_MCS|sporadic[_ ]server|time[_ ]?slic(e|ing)|timeslice|k_thread_deadline_set|SCHED_(EDF|CPU_MASK|DEADLINE)|configUSE_TIME_SLICING|round[_ ]?robin|zx_(profile|deadline)|SchedDeadlineParams|fair[_ ]scheduler|racct|rctl|pcpu limit|cpu[_ ]?(quota|budget|throttl|cap|limit)\w*|temporal[_ ]isolation|priority[_ ]ceiling)\b'}
+    - {id: sched-path, kind: path, role: presence, spec: medium, pattern: '(?i)(sched|schedcontext|/timeslic|deadline|kern_racct|kern_rctl|/mcs|scheduler)'}
+
+C5e.3:
+  probes:
+    - {id: quota, kind: regex, role: presence, spec: high, pattern: '(?i)\b(rlimit|RLIMIT_[A-Z]+|setrlimit|getrlimit|ulimit|cgroup|memcg|mem_cgroup|pids\.max|memory\.max|racct|rctl|RACCT|kern\.maxproc|maxfiles|maxproc|maxvnodes|resource[_ ]?(limit|quota|pool|account|control|exhaust)\w*|k_thread_resource_pool_assign|resource_pool|quota|untyped[_ ]?(memory|cap|retype)|retype|grant[_ ]?(region|alloc)|allocate_grant|job[_ ]?(policy|limit)|ZX_POL_|JobPolicy|ZX_ERR_NO_(MEMORY|RESOURCES)|oom[_ ]?(kill|score|policy|behavior)|out_of_memory|ENOMEM|per[- ](process|user|thread)[_ ]?(limit|quota)|lim_(cur|max)|plimit|pstats)\b'}
+    - {id: quota-path, kind: path, role: presence, spec: medium, pattern: '(?i)(rlimit|resource|cgroup|memcontrol|kern_racct|kern_rctl|/quota|untyped|grant|/oom|job_policy|mempool)'}
+
+C6.1:
+  probes:
+    - {id: secure-boot, kind: regex, role: presence, spec: high, pattern: '(?i)\b(secure[_ -]?boot|verified[_ -]?boot|SECUREBOOT|efi_secure_boot|EFI_SECURE_BOOT|EFI_IMAGE_SECURITY_DATABASE|shim|MokList|mok_|UEFI.*(db|dbx|KEK|PK)\b|lockdown.*(efi|secure)|LOCK_DOWN_IN_EFI_SECURE_BOOT|MCUboot|mcuboot|BOOTLOADER_MCUBOOT|imgtool|boot[_ ]?(signature|verify|verification|chain|attest)\w*|bootutil|image[_ ]?(signature|verify|auth)\w*|AVB\b|avb_|vbmeta|zbi.*(verif|sign)|verified_boot|root[_ ]of[_ ]trust|ROTPK|trusted[_ ]firmware|TF-?M\b|BL[12]\b.*(auth|verif)|chain[_ ]of[_ ]trust|signed[_ ]?(kernel|image|boot)|sbsign|pesign|dm-?verity|fs-?verity|veriexec|kernel\.sig)\b'}
+    - {id: secure-boot-path, kind: path, role: presence, spec: medium, pattern: '(?i)(secure_?boot|verified_?boot|/efi/|efi_|mcuboot|bootutil|/avb|vbmeta|/zbi|verity|veriexec|/boot/.*(sign|verif|auth)|trusted[-_]firmware|/tfm|tf-m|bootloader)'}
+
+C6.2:
+  requires_hw: [tpm]
+  probes:
+    - {id: measured-boot, kind: regex, role: presence, spec: high, pattern: '(?i)\b(measured[_ -]?boot|tpm2?_(pcr_extend|pcr_read|extend|quote|seal)|pcr[_ ]?extend|PCR[0-9]{1,2}\b|IMA\b|ima_(measure|appraise|policy|init)|integrity_measurement|event[_ ]?log.*(tpm|tcg)|tcg_|TCG2?_|EFI_TCG2|attestation|attest(ed)?_|remote[_ ]attest\w*|DICE\b|dice_|quote.*(tpm|attest)|PSA.*attest|initial[_ ]attestation|tfm_initial_attest|measurement[_ ]?(log|register)|RTMR|sev.*attest|tdx.*(quote|attest)|keylime)\b'}
+    - {id: measured-path, kind: path, role: presence, spec: medium, pattern: '(?i)(/tpm|tpm_|/ima/|integrity/|attest|/dice|tcg|measured)'}
+
+C6.3:
+  probes:
+    - {id: code-signing, kind: regex, role: presence, spec: high, pattern: '(?i)\b(MODULE_SIG(_FORCE|_ALL|_HASH|_KEY)?|module_sig_check|mod_verify_sig|verify_pkcs7_signature|sig_enforce|KEXEC_SIG(_FORCE)?|kexec_(image_)?verify_sig|IMA_APPRAISE|ima_appraise|EVM\b|evm_|SYSTEM_TRUSTED_KEYRING|system_trusted_keys|builtin_trusted_keys|secondary_trusted_keys|integrity_keyring|signed[_ ]?(module|kernel|driver|image|firmware)s?|kernel[_ ]module[_ ]sign\w*|code[_ ]?sign(ing|ature)\w*|veriexec|VERIFIED_EXEC|verified[_ ]exec|signify|kernel\.sig|llext.*sign|firmware[_ ]sign\w*|sign-file|x509.*(kernel|module)|blob[_ ]?(verif|merkle)|merkle[_ ]?(root|tree)|verified[_ ]?(blob|package)|fs-?verity|dm-?verity)\b'}
+    - {id: signing-path, kind: path, role: presence, spec: medium, pattern: '(?i)(module_signing|module/signing|sign-file|/certs/|pkcs7|kexec.*sig|veriexec|verified_exec|/ima/|/evm/|verity|merkle|signify)'}
+
+C6.4:
+  probes:
+    - {id: runtime-integrity, kind: regex, role: presence, spec: high, pattern: '(?i)\b(lockdown|LOCK_DOWN_KERNEL(_FORCE_(INTEGRITY|CONFIDENTIALITY))?|security_locked_down|SECURITY_LOCKDOWN_LSM|kernel_is_locked_down|securelevel|kern\.securelevel|secmodel_securelevel|STRICT_DEVMEM|IO_STRICT_DEVMEM|devmem.*restrict|kmem.*(disable|restrict|securelevel)|allowkmem|kexec_load_disabled|LKRG|runtime[_ ]?(integrity|guard|attest)\w*|integrity[_ ]?(monitor|check|verif)\w*|kernel[_ ]?(text|code)[_ ]?(integrity|hash|verify|read[- ]only)|text_poke.*lock|mark_rodata_ro|STRICT_KERNEL_RWX|XIP|execute[- ]in[- ]place|code[_ ]in[_ ]flash|MPU.*(flash|text|code).*(RO|read[- ]only)|self[- ]protect\w*|write[- ]protect(ed)? (kernel|text|flash)|flash[_ ]?(lock|write[_ ]protect)\w*|verified (binary|kernel)|binary[_ ]verification)\b'}
+    - {id: integrity-path, kind: path, role: presence, spec: medium, pattern: '(?i)(lockdown|securelevel|/lkrg|integrity|devmem|/mem\.c|kern_securelevel|flash.*(lock|protect))'}
+
+C6.5:
+  probes:
+    - {id: exec-integrity, kind: regex, role: presence, spec: high, pattern: '(?i)\b(IMA_APPRAISE|ima_(appraise|file_check|bprm_check|measure)|EVM\b|evm_(verify|inode)|fs-?verity|fsverity_|FS_VERITY|dm-?verity|DM_VERITY|verity_(verify|hash)|IPE\b|ipe_|SECURITY_IPE|veriexec|veriexec_(verify|openchk)|VERIFIED_EXEC|mac_veriexec|signed[_ ]?(exec|binar|app|process|elf)\w*|exec.*signature[_ ]?(check|verify)|bprm_.*(verify|integrity)|app[_ ]?(signature|credential|verif|checker|id)\w*|AppCredentialsPolicy|AppUniqueness|AppIdPolicy|credential[_ ]?checking|process_checker|TBF.*(footer|credential|sign)|merkle[_ ]?(root|tree|verif)\w*|blobfs.*verif|verified[_ ]?(exec|blob)|ZX_RIGHT_EXECUTE|vmo_replace_as_executable|VMEX|ambient[_ ]?(mark[_ ])?vmo[_ ]exec|noexec\b.*mount|MNT_NOEXEC|trusted[_ ]path[_ ]exec|llext.*(verify|hash|sign))\b'}
+    - {id: exec-integrity-path, kind: path, role: presence, spec: medium, pattern: '(?i)(/ima/|/evm/|verity|/ipe/|veriexec|verified_exec|process_checker|/checker|credential|merkle|blobfs|app_?id|/tbf)'}
+
+C7a.1:
+  requires_hw: [speculation]
+  probes:
+    - {id: spectre-v1, kind: regex, role: presence, spec: high, pattern: '(?i)\b(array_index_nospec|array_index_mask_nospec|barrier_nospec|nospec\.h|osb\(\)|speculation[_ ]barrier|spec_bar|lfence.*(barrier|swapgs)|swapgs.*(lfence|mitig|nospec)|FENCE_SWAPGS|X86_FEATURE_FENCE_SWAPGS|spectre[_ ]?v?1|SPECTRE_V1|bounds[_ ]?check[_ ]?bypass|user[_ ]access[_ ]begin.*nospec|__uaccess_begin_nospec|mask[_ ]?(user[_ ])?(address|ptr|index)\w*|uaccess_mask_ptr|csdb|CSDB|sb\b.*barrier|load[_ ]?hardening|-mspeculative-load-hardening|array_index_nospec_mask_check|CVE-2017-5753|conditional[_ ]select[_ ]nospec|cpp::?speculat|safe[_ ]array[_ ]index|ArmSpeculationBarrier|k_?array_index_sanitize|z_?array_index_sanitize)\b'}
+    - {id: v1-path, kind: path, role: presence, spec: medium, pattern: '(?i)(nospec|spectre|speculation|barrier)'}
+
+C7a.2:
+  requires_hw: [speculation]
+  probes:
+    - {id: spectre-v2, kind: regex, role: presence, spec: high, pattern: '(?i)\b(retpoline|RETPOLINE|__x86_indirect_thunk|__x86_return_thunk|-mindirect-branch(=thunk(-extern|-inline)?)?|-mretpoline(-external-thunk)?|-mfunction-return=thunk|IBRS|eIBRS|IBPB|ibpb|SPEC_CTRL_(IBRS|STIBP|SSBD)|MSR_IA32_(SPEC_CTRL|PRED_CMD)|spectre[_ ]?v?2|SPECTRE_V2|branch[_ ]target[_ ]injection|retbleed|RETBLEED|RETHUNK|UNRET|untrain_ret|entry_ibpb|call[_ ]depth[_ ]track\w*|CALL_DEPTH_TRACKING|SRSO|srso_|BHI\b|bhi_|clear_bhb|BHB\b|spectre_bhb|X86_FEATURE_(RETPOLINE|IBRS|IBPB|RSB_|BHI_)|RSB[_ ]?(fill|stuff|clear|overwrite)\w*|FILL_RETURN_BUFFER|stuff_rsb|ARM64_(HARDEN_BRANCH_PREDICTOR|SPECTRE_V2|WORKAROUND_.*BHB)|SMCCC_ARCH_WORKAROUND_[13]|hw\.ibrs|machdep\.spectre_v2|cpu_stdext.*IBRS|x86_ras_fill|indirect[_ ]branch[_ ](predict|restrict)\w*|CVE-2017-5715)\b'}
+    - {id: v2-knob, kind: regex, role: enable, spec: medium, pattern: '\b(spectre_v2=|spectre_v2_user=|retbleed=|spec_rstack_overflow=|spectre_bhi=|nospectre_v2|mitigations=|hw\.ibrs_disable|machdep\.spectre_v2\.\w+|kernel\.x86\.disable_spec_mitigations|kernel\.arm64\.disable_spec_mitigations)\b'}
+    - {id: v2-path, kind: path, role: presence, spec: medium, pattern: '(?i)(retpoline|spectre|cpu/bugs|nospec-branch|/bhi|mitigation|speculation)'}
+
+C7a.3:
+  requires_hw: [speculation]
+  probes:
+    - {id: ssb, kind: regex, role: presence, spec: high, pattern: '(?i)\b(SSBD|ssbd|SPEC_CTRL_SSBD|spec_store_bypass|speculative[_ ]store[_ ]bypass|SPEC_STORE_BYPASS_(DISABLE|PRCTL|SECCOMP|NONE)|ssb_(mode|select_mitigation|prctl)|PR_SPEC_STORE_BYPASS|X86_FEATURE_(SSBD|SPEC_STORE_BYPASS_DISABLE|AMD_SSBD|VIRT_SSBD|LS_CFG_SSBD)|MSR_AMD64_(LS_CFG|VIRT_SPEC_CTRL)|ARM64_SSBD|ARM64_SPECTRE_V4|SMCCC_ARCH_WORKAROUND_2|SSBS|PSTATE_SSBS|arm64_ssbs|hw\.spec_store_bypass_disable|machdep\.spectre_v4|spectre[_ ]?v?4|CVE-2018-3639)\b'}
+    - {id: ssb-knob, kind: regex, role: enable, spec: medium, pattern: '\b(spec_store_bypass_disable=|nospec_store_bypass_disable|ssbd=|hw\.spec_store_bypass_disable|machdep\.spectre_v4\.\w+|mitigations=)\b'}
+
+C7a.4:
+  requires_hw: [speculation]
+  probes:
+    - {id: sls, kind: regex, role: presence, spec: high, pattern: '(?i)(-mharden-sls(=(all|return|indirect-jmp|retbr|blr))?|\b(MITIGATION_SLS|CONFIG_SLS|X86_SLS|straight[- ]line[- ]speculation|\bSLS\b|harden[-_]sls|int3 after (ret|jmp)|ret\s*;\s*int3|RET\b.*int3|CVE-2021-26341|-mharden-sls)\b)'}
+    - {id: sls-flag, kind: flag, role: enable, spec: high, pattern: '-mharden-sls|MITIGATION_SLS|\bSLS\b'}
+
+C7b.1:
+  requires_hw: [mmu, speculation]
+  probes:
+    - {id: meltdown, kind: regex, role: presence, spec: high, pattern: '\b(PAGE_TABLE_ISOLATION|X86_FEATURE_PTI|pti_init|KPTI|kpti|UNMAP_KERNEL_AT_EL0|SVS|svs_init|meltdown|X86_BUG_CPU_MELTDOWN|RDCL_NO|CVE-2017-5754)\b'}
+
+C7b.2:
+  requires_hw: [x86, speculation]
+  probes:
+    - {id: l1tf, kind: regex, role: presence, spec: high, pattern: '(?i)\b(l1tf|L1TF|X86_BUG_L1TF|l1tf_(mitigation|select_mitigation|pfn_limit)|L1D[_ ]?FLUSH|l1d_flush|MSR_IA32_FLUSH_CMD|L1D_FLUSH|vmx_l1d_flush|foreshadow|terminal[_ ]fault|PTE inversion|pte[_ ]?invert|protnone_mask|__pte_needs_invert|hw\.vmm\.vmx\.l1d_flush|machdep\.l1tf|CVE-2018-36(15|20|46)|ARCH_CAP_SKIP_VMENTRY_L1DFLUSH|flush_l1d)\b'}
+    - {id: l1tf-knob, kind: regex, role: enable, spec: medium, pattern: '\b(l1tf=|kvm-intel\.vmentry_l1d_flush|l1d_flush=|hw\.vmm\.vmx\.l1d_flush|mitigations=)\b'}
+
+C7c.1:
+  requires_hw: [x86, speculation]
+  probes:
+    - {id: mds, kind: regex, role: presence, spec: high, pattern: '(?i)\b(MDS\b|mds_(mitigation|select_mitigation|user_clear|idle_clear|clear_cpu_buffers)|X86_BUG_(MDS|TAA|MMIO_STALE_DATA|RFDS|GDS|SRBDS)|VERW|verw|CLEAR_CPU_BUFFERS|MD_CLEAR|X86_FEATURE_MD_CLEAR|taa_(mitigation|select_mitigation)|TSX_ASYNC_ABORT|tsx_async_abort|TSX_CTRL|tsx_(disable|init)|mmio_stale_data|MMIO_STALE_DATA|FB_CLEAR|rfds|RFDS|gather[_ ]data[_ ]sampling|\bGDS\b|srbds|microarchitectural[_ ]data[_ ]sampling|zombieload|RIDL|fallout|hw\.mds_disable|machdep\.(mds|taa)|mds_handler|CVE-2018-121(26|27|30)|CVE-2019-11(091|135))\b'}
+    - {id: mds-knob, kind: regex, role: enable, spec: medium, pattern: '\b(mds=|tsx_async_abort=|mmio_stale_data=|reg_file_data_sampling=|gather_data_sampling=|srbds=|tsx=|hw\.mds_disable|machdep\.(mds|taa)\.\w+|mitigations=)\b'}
+
+C7c.2:
+  requires_hw: [smt, speculation]
+  probes:
+    - {id: stibp, kind: regex, role: presence, spec: high, pattern: '(?i)\b(STIBP|stibp|SPEC_CTRL_STIBP|X86_FEATURE_(STIBP|AMD_STIBP(_ALWAYS_ON)?)|spectre_v2_user|cpu_smt_(disable|control|possible)|nosmt|sched_smt|SCHED_CORE|core[_ ]sched\w*|PR_SCHED_CORE|sched_core_(share|cookie)|smt[_ ]?(disable|off|control|mitigat)\w*|hw\.smt|machdep\.hyperthreading_allowed|hyperthread\w*[_ ]?(allow|disab)\w*|kernel\.smp\.ht|cross[- ]thread|sibling[_ ]?(thread|core)[_ ]?(isolat|protect)\w*|L1TF.*SMT|mds.*nosmt)\b'}
+    - {id: smt-knob, kind: regex, role: enable, spec: medium, pattern: '\b(nosmt|spectre_v2_user=|hw\.smt|machdep\.hyperthreading_allowed|kernel\.smp\.ht|mitigations=auto,nosmt|smt=)\b'}
+
+C7d.1:
+  probes:
+    - {id: time-protection, kind: regex, role: presence, spec: high, pattern: '(?i)\b(time[_ ]protection|cache[_ ]?(partition|colou?r|isolation|allocation)\w*|page[_ ]colou?r\w*|cache[_ ]?flush[_ ]on[_ ]?(switch|domain)|flush.*(L1|BTB|TLB|cache).*(domain|context)[_ ]switch|domain[_ ]?(switch|schedule).*(flush|pad)|padd?ing.*(domain|context)[_ ]switch|kernel[_ ]clone|clone[d]?[_ ]kernel|resctrl|RDT\b|rdt_|intel_rdt|X86_CPU_RESCTRL|CAT\b.*cache|MPAM|mpam_|covert[_ ]channel|timing[_ ]channel|constant[- ]time|side[- ]channel.*(mitig|partition|isolat)|L1D_FLUSH.*(switch|prctl)|PR_SPEC_L1D_FLUSH|KernelDomainSchedule|dschedule|ksDomSchedule|domain_scheduler|numDomains|flush_on_context_switch)\b'}
+    - {id: timeprot-path, kind: path, role: presence, spec: medium, pattern: '(?i)(resctrl|/rdt|mpam|cache_colou?r|page_colou?r|domain_?sched|time_?protect)'}

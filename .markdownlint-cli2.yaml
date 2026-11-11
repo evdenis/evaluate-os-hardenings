@@ -1,0 +1,13 @@
+# markdownlint configuration (same relaxations as the research repository)
+config:
+  # Long lines: tables and commands do not wrap.
+  MD013: false
+  # Table column style: mixed in existing documents.
+  MD060: false
+  # Unlabelled fences are used for diagrams.
+  MD040: false
+
+ignores:
+  - ".venv/**"
+  - "catalog/**"
+  - "runs/**"

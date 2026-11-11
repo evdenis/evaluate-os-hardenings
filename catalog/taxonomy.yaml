@@ -1,0 +1,1244 @@
+# yaml-language-server: $schema=schema/taxonomy.schema.json
+# Taxonomy of kernel hardening mechanisms.
+# Read-only reference data — scores live in per-OS evaluation-*.yaml files.
+schema_version: 1
+evaluation_review_date: '2026-07-21'
+
+# ---------------------------------------------------------------------------
+# Dimension weight profiles
+# H(M) = P × (w_d·D + w_s·S + w_a·A + w_t·T)
+# ---------------------------------------------------------------------------
+dimension_weights:
+  balanced:       {w_d: 0.25, w_s: 0.35, w_a: 0.25, w_t: 0.15}
+  security_first: {w_d: 0.20, w_s: 0.45, w_a: 0.25, w_t: 0.10}
+  pragmatic:      {w_d: 0.30, w_s: 0.25, w_a: 0.15, w_t: 0.30}
+  architectural:  {w_d: 0.15, w_s: 0.25, w_a: 0.45, w_t: 0.15}
+
+# ---------------------------------------------------------------------------
+# Category weights per threat model
+# Base weights are renormalized over applicable categories per OS:
+# H_total(OS) = Σ (W'_k(OS) × H(C_k)), W'_k = W_k / Σ W_j for j in K_OS
+# ---------------------------------------------------------------------------
+category_weights:
+  general_purpose_server:
+    C1: 0.20
+    C2: 0.15
+    C3: 0.15
+    C4: 0.20
+    C5: 0.10
+    C6: 0.10
+    C7: 0.10
+  high_security:
+    C1: 0.20
+    C2: 0.20
+    C3: 0.15
+    C4: 0.15
+    C5: 0.15
+    C6: 0.10
+    C7: 0.05
+  embedded_iot:
+    C1: 0.15
+    C2: 0.10
+    C3: 0.10
+    C4: 0.15
+    C5: 0.25
+    C6: 0.15
+    C7: 0.10
+
+# ---------------------------------------------------------------------------
+# Target operating systems
+# ---------------------------------------------------------------------------
+operating_systems:
+  linux:
+    name: "Linux"
+    version: "7.1.4 / Fedora 44 kernel 7.1.4-200.fc44"
+    kernel_type: monolithic
+    # 0.01, 17 September 1991 (1.0 — March 1994)
+    first_release_year: 1991
+    architectural_metrics:
+      tcb_kloc: 11158
+      tcb_kloc_breakdown:
+        builtin: 1883
+        shipped: 11158
+      tcb_kloc_method: >-
+        Config-resolved: SLOC of everything a full build of the pinned
+        Fedora 44 config actually compiles — 16,764
+        C/asm translation units (compile_commands.json of a v7.1.4 build; kmax
+        presence-condition static resolution agrees on 97.6% of the TU union)
+        plus 159 in-tree .rs sources across the 10 in-tree Rust crates, which
+        the upstream compile_commands.json generator cannot express because it
+        matches only `[^ ]*\.[cS]`. Headers excluded; lines behind
+        CONFIG-disabled preprocessor conditionals filtered out (the .rs
+        dependency lists are already config-resolved, so no filter applies).
+        Headline = shipped package (3,445 builtin units = 1,883 KLOC vmlinux +
+        13,478 module units across 4,996 modules); a deployment loads a module
+        subset, so the deployed TCB sits between the builtin and shipped bounds
+        (Kurmus et al., NDSS 2013).
+        Two exclusions are worth naming. (1) A Rust compilation unit is a
+        *crate*, not a file: rust/kernel.o alone is 149 .rs files, so units are
+        counted per source file to stay commensurable with the C side. (2) The
+        Rust `core` library (rust/core.o, 351 files / 211 KLOC) is compiled
+        from rust-src and linked into vmlinux but lives outside the kernel
+        repository, so it is excluded as out-of-tree — the one place where the
+        Rust TCB has an out-of-tree component the C TCB does not.
+        Prior releases of this dataset recorded 11,131/1,858 KLOC with
+        memory_safe_lang_pct 0: that build ran on a host without `bindgen`, so
+        Kconfig silently dropped CONFIG_RUST and its four Rust symbols. The
+        C-only resolution still reproduces those figures to within 0.1%
+        (16,764 TUs = 11,132 KLOC shipped / 1,859 KLOC builtin), the residual
+        being the two C helper TUs that CONFIG_RUST=y itself adds.
+      tcb_kloc_resolution: config-resolved
+      formal_verification_pct: 0
+      # 25,234 of 11,157,644 SLOC shipped; 24,851 of 1,883,398 builtin (1.32%)
+      memory_safe_lang_pct: 0.23
+      sources:
+        - "Kurmus et al., Attack Surface Metrics and Automated Compile-Time OS Kernel Tailoring, NDSS 2013 (TCB config-dependence)"
+    repo_url: "https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git"
+    clone_args: "--branch v7.1.4"
+    evaluated_ref: "7a5cef0db4795d9d453a12e0f61b5b7634fc4d40"
+    web:
+      kind: cgit
+      base_url: "https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git"
+    companion_repos:
+      linux_history:
+        repo_url: "https://git.kernel.org/pub/scm/linux/kernel/git/history/history.git"
+        source_dir: linux-history
+        evaluated_ref: "e7e173af42dbf37b1d946f9ee00219cb3b2bea6a"
+        clone: true
+        web:
+          kind: cgit
+          base_url: "https://git.kernel.org/pub/scm/linux/kernel/git/history/history.git"
+        purpose: "BitKeeper-era pre-1da177e4c3f4 history (1991-2005); resolves SHAs older than 2.6.12-rc2 cited in C1e.2 NX et al."
+  openbsd:
+    name: "OpenBSD"
+    version: "7.9"
+    kernel_type: monolithic
+    # OpenBSD 1.2, July 1996 (forked from NetBSD October 1995)
+    first_release_year: 1996
+    architectural_metrics:
+      tcb_kloc: 1909
+      tcb_kloc_method: >-
+        Config-resolved (2026-07): SLOC of the 2,475 translation units the
+        amd64 GENERIC configuration compiles, statically resolved from the
+        config(8) machinery (sys/conf/files + files.amd64 + GENERIC option/
+        device set with attribute closure and file-alternation handling),
+        .c/.S TUs only. Includes GENERIC's
+        compiled-in drivers (the DRM subsystem alone is 1,288 TUs), which the
+        previous directory-set proxy (419 KLOC, sys/ minus sys/dev) excluded.
+      tcb_kloc_resolution: config-resolved
+      formal_verification_pct: 0
+      memory_safe_lang_pct: 0
+    repo_url: "https://github.com/openbsd/src.git"
+    clone_args: ~
+    evaluated_ref: "c787a87f71a1643c3c1b4dbdf0cb6744927ac4e1"
+    web:
+      kind: github
+      base_url: "https://github.com/openbsd/src"
+  freebsd:
+    name: "FreeBSD"
+    version: "15.1-RELEASE-p1"
+    kernel_type: monolithic
+    # FreeBSD 1.0, November 1993
+    first_release_year: 1993
+    architectural_metrics:
+      tcb_kloc: 3860
+      tcb_kloc_breakdown:
+        static: 1632
+        shipped: 3860
+      tcb_kloc_method: >-
+        Config-resolved (2026-07): SLOC of the 4,170 translation units the
+        shipped amd64 kernel package compiles — the static GENERIC image
+        (2,035 TUs from sys/conf/files + files.amd64 against the
+        DEFAULTS + GENERIC option/device set) plus the sys/modules tree
+        (2,135 additional TUs from the amd64 SUBDIR set incl. ZFS, DTrace,
+        linuxkpi wifi, netgraph, the usb subtree, OpenSSL crypto; mini-bmake
+        evaluation with include-following, SRCS.OPT gating on GENERIC's
+        option set, and MK_* release knobs defaulting to yes),
+        .c/.S TUs only; 71 SRCS
+        entries uncounted (genuinely generated: *_if.c from .m interfaces,
+        rpcgen output). Headline = shipped (mirrors the Linux
+        builtin/shipped convention). Replaces the directory-set proxy
+        (1,745 KLOC).
+      tcb_kloc_resolution: config-resolved
+      formal_verification_pct: 0
+      memory_safe_lang_pct: 0
+    repo_url: "https://github.com/freebsd/freebsd-src.git"
+    clone_args: "--branch releng/15.1"
+    evaluated_ref: "0f691888dc56a068f74c213bc87b32939b6b354e"
+    web:
+      kind: github
+      base_url: "https://github.com/freebsd/freebsd-src"
+  netbsd:
+    name: "NetBSD"
+    version: "11.0"
+    review_date: '2026-08-03'
+    kernel_type: monolithic
+    # NetBSD 0.8, April 1993
+    first_release_year: 1993
+    architectural_metrics:
+      tcb_kloc: 2269
+      tcb_kloc_breakdown:
+        static: 1617
+        shipped: 2269
+      tcb_kloc_method: >-
+        Config-resolved (2026-08): SLOC of the 4,183 translation units the
+        shipped amd64 release compiles — the static GENERIC image (3,140 TUs
+        from the config(8) machinery: sys/conf/files include tree +
+        files.{amd64,x86,xen} per the machine line, file-system/select/options
+        tokens, attribute closure, prefix-directive handling) plus the
+        sys/modules tree (1,043 additional TUs incl. ZFS/DTrace/solaris from
+        external/cddl/osnet, MIT lua, nvmm, compat_linux; mini-bmake
+        evaluation with include-following over the sparse checkout
+        (etc/external/sbin/share/sys)), .c/.S TUs only; 3 generated
+        SRCS entries uncounted. Headline = shipped (mirrors the Linux
+        builtin/shipped convention). Replaces the directory-set proxy
+        (979 KLOC).
+      tcb_kloc_resolution: config-resolved
+      formal_verification_pct: 0
+      memory_safe_lang_pct: 0
+    repo_url: "https://github.com/NetBSD/src.git"
+    clone_args: "--branch netbsd-11 --sparse"
+    sparse_paths: ["etc/", "external/", "sbin/", "share/", "sys/"]
+    evaluated_ref: "7d25f256a2826e0a1945771090aceb98f7d2cf72"
+    web:
+      kind: github
+      base_url: "https://github.com/NetBSD/src"
+  fuchsia:
+    name: "Fuchsia"
+    version: "F30"
+    kernel_type: microkernel
+    # first shipping product (Nest Hub), May 2021; repo public since 2016
+    first_release_year: 2021
+    architectural_metrics:
+      tcb_kloc: 234
+      tcb_kloc_method: >-
+        Directory-set measurement, configuration-unresolved (the sparse
+        zircon/-only checkout cannot run a GN configure): SLOC at
+        evaluated_ref over zircon/kernel; drivers are user-space components
+        outside the privileged TCB.
+      tcb_kloc_resolution: directory-set
+      formal_verification_pct: 0
+      memory_safe_lang_pct: 0
+    repo_url: "https://fuchsia.googlesource.com/fuchsia"
+    clone_args: "--filter=blob:none --sparse --branch releases/f30"
+    evaluated_ref: "18e076df165365da341315cf2bb86b2c1e0eb8a4"
+    web:
+      kind: gitiles
+      base_url: "https://fuchsia.googlesource.com/fuchsia"
+    sparse_paths: ["zircon/"]
+  hurd:
+    name: "GNU/Hurd"
+    version: "GNU Mach snapshot 2026-07-21 / Debian GNU/Hurd 2025 (amd64 + i386)"
+    kernel_type: microkernel
+    # Hurd 0.2, June 1997 (development from 1990)
+    first_release_year: 1997
+    architectural_metrics:
+      tcb_kloc: 54
+      tcb_kloc_method: >-
+        Config-resolved (2026-07): SLOC of the 142 translation units the
+        Debian gnumach amd64 build compiles, resolved from the Automake
+        conditionals in Makefrag*.am (HOST_x86_64, AT platform, APIC on, no
+        Xen, no kdb, kmsg on), .c/.S TUs only;
+        MIG-generated stubs are build artifacts and uncounted. Replaces the
+        directory-set proxy (70 KLOC). Hurd servers run in user space outside
+        the privileged TCB.
+      tcb_kloc_resolution: config-resolved
+      formal_verification_pct: 0
+      memory_safe_lang_pct: 0
+    repo_url: "https://git.savannah.gnu.org/git/hurd/gnumach.git"
+    clone_args: ~
+    evaluated_ref: "5643c894115885d0e8b261bf5e0a6edebbc97fc5"
+    web:
+      kind: cgit
+      base_url: "https://git.savannah.gnu.org/cgit/hurd/gnumach.git"
+    companion_repos:
+      hurd_servers:
+        repo_url: "https://git.savannah.gnu.org/git/hurd/hurd.git"
+        source_dir: hurd-servers
+        evaluated_ref: "8110d3ec482e99b44bd49f895c0aaa4e8fc34e08"
+        clone: true
+        web:
+          kind: cgit
+          base_url: "https://git.savannah.gnu.org/cgit/hurd/hurd.git"
+        purpose: "Hurd servers (auth, proc, exec, fs/*) — user-space half of the kernel that resolves cited commits outside gnumach"
+      hurd_mig:
+        repo_url: "https://git.savannah.gnu.org/git/hurd/mig.git"
+        source_dir: hurd-mig
+        evaluated_ref: "d27138506196f2fba644568d596851208db4abca"
+        clone: true
+        web:
+          kind: cgit
+          base_url: "https://git.savannah.gnu.org/cgit/hurd/mig.git"
+        purpose: "MIG IDL compiler used to generate gnumach RPC stubs"
+  redox:
+    name: "Redox OS"
+    version: "Redox OS 0.9.0 / kernel crate 0.5.12 snapshot 2026-04-16"
+    kernel_type: microkernel
+    # first public release, April 2015
+    first_release_year: 2015
+    architectural_metrics:
+      tcb_kloc: 29
+      tcb_kloc_method: >-
+        SLOC (non-blank, non-comment source lines) at kernel-crate
+        evaluated_ref over src/; drivers/filesystems are user-space schemes
+        outside the privileged TCB. The cargo crate with default features is
+        effectively configuration-resolved (feature gates are few and
+        default-on in the shipped build).
+      tcb_kloc_resolution: config-resolved
+      formal_verification_pct: 0
+      memory_safe_lang_pct: 100
+    repo_url: "https://gitlab.redox-os.org/redox-os/kernel.git"
+    clone_args: ~
+    evaluated_ref: "4531e15ba1f32ef53f126c70ace906f2a850adb7"
+    web:
+      kind: gitlab
+      base_url: "https://gitlab.redox-os.org/redox-os/kernel"
+    companion_repos:
+      redox_book:
+        repo_url: "https://gitlab.redox-os.org/redox-os/book.git"
+        source_dir: redox-book
+        evaluated_ref: "3369933750e6a6f8b0328f47df0310bf1c762e29"
+        clone: true
+        web:
+          kind: gitlab
+          base_url: "https://gitlab.redox-os.org/redox-os/book"
+        purpose: "Redox Book design and security documentation used as design-intent evidence"
+  fiasco:
+    name: "L4Re/Fiasco.OC"
+    version: "retained snapshot 2026-07-21"
+    kernel_type: microkernel
+    family: L4
+    repo_url: "https://github.com/L4Re/fiasco"
+    clone_args: ~
+    evaluated_ref: "ff523d570ff96452698308cdd03ad94658a59b5e"
+    web:
+      kind: github
+      base_url: "https://github.com/L4Re/fiasco"
+    companion_repos:
+      l4re_core:
+        repo_url: "https://github.com/L4Re/l4re-core"
+        source_dir: l4re-core
+        evaluated_ref: "b7583c985820f3c98c4618c4eb472ca8711e1078"
+        clone: true
+        web:
+          kind: github
+          base_url: "https://github.com/L4Re/l4re-core"
+        purpose: "user-space capability/IPC runtime, sigma0/moe/ned loaders, libstdc++ hardening"
+  plan9:
+    name: "Plan 9 (9front)"
+    version: "retained 9front snapshot 2026-07-21; Plan 9 4ed comparator"
+    kernel_type: monolithic
+    repo_url: "https://github.com/9front/9front"
+    clone_args: ~
+    evaluated_ref: "f1c2de2b318c8789d41831b2d4b1d7a69fcac9e3"
+    web:
+      kind: github
+      base_url: "https://github.com/9front/9front"
+    companion_repos:
+      plan9_4ed:
+        repo_url: "https://github.com/0intro/plan9"
+        source_dir: plan9-4ed
+        evaluated_ref: "0aab9506bfc2acb5203a411b917cea62cf3eeb91"
+        clone: true
+        web:
+          kind: github
+          base_url: "https://github.com/0intro/plan9"
+        purpose: "frozen Bell Labs 4th edition kernel; comparator for legacy/canonical baseline"
+  freertos:
+    name: "FreeRTOS"
+    version: "Kernel V11.3.0"
+    kernel_type: microkernel
+    # first public release, 2003
+    first_release_year: 2003
+    family: FreeRTOS
+    repo_url: "https://github.com/FreeRTOS/FreeRTOS-Kernel"
+    clone_args: "--branch V11.3.0"
+    evaluated_ref: "9b777ae5c5b8e9e456065a00294d1e5f5f9facf5"
+    web:
+      kind: github
+      base_url: "https://github.com/FreeRTOS/FreeRTOS-Kernel"
+  zephyr:
+    name: "Zephyr RTOS"
+    version: "v4.4.1"
+    kernel_type: monolithic
+    # Linux Foundation launch, February 2016 (repo history from 2015)
+    first_release_year: 2016
+    architectural_metrics:
+      tcb_kloc: 25
+      tcb_kloc_method: >-
+        Directory-set measurement, configuration-unresolved (a Kconfig/DTS
+        configure needs the Zephyr SDK, absent on the measurement host): SLOC
+        at evaluated_ref over kernel, arch/arm, arch/common; drivers/ and
+        subsys/ excluded, so a deployed image adds the configured
+        driver/subsystem subset.
+      tcb_kloc_resolution: directory-set
+      formal_verification_pct: 0
+      memory_safe_lang_pct: 0
+    family: Zephyr
+    repo_url: "https://github.com/zephyrproject-rtos/zephyr"
+    clone_args: "--branch v4.4.1"
+    evaluated_ref: "1f6485eca25431b5ff27ce9a754218c9e559bbbb"
+    web:
+      kind: github
+      base_url: "https://github.com/zephyrproject-rtos/zephyr"
+  contiking:
+    name: "Contiki-NG"
+    version: "release/v5.1"
+    kernel_type: monolithic
+    family: Contiki
+    repo_url: "https://github.com/contiki-ng/contiki-ng"
+    clone_args: "--branch release/v5.1"
+    evaluated_ref: "2b87baf3ebdde3c8e37ca791d2bc84bfd76c49a4"
+    web:
+      kind: github
+      base_url: "https://github.com/contiki-ng/contiki-ng"
+  nuttx:
+    name: "Apache NuttX"
+    version: "13.0.0"
+    kernel_type: monolithic
+    # 0.1.0, March 2007
+    first_release_year: 2007
+    family: NuttX
+    repo_url: "https://github.com/apache/nuttx"
+    clone_args: "--branch nuttx-13.0.0"
+    evaluated_ref: "273c77128b6698f0c95f0d7cde1d0bb803782021"
+    web:
+      kind: github
+      base_url: "https://github.com/apache/nuttx"
+  tock:
+    name: "Tock OS"
+    version: "2.2"
+    kernel_type: monolithic
+    # Tock 1.0, February 2018 (repo history from 2015)
+    first_release_year: 2018
+    architectural_metrics:
+      tcb_kloc: 33
+      tcb_kloc_method: >-
+        SLOC (non-blank, non-comment source lines) at evaluated_ref over
+        kernel, arch, chips/nrf52, chips/nrf5x (the evaluated nRF52840DK
+        target); capsules/ excluded as the untrusted-by-design driver layer
+        (privileged but sandboxed in safe Rust).
+      tcb_kloc_resolution: directory-set
+      formal_verification_pct: 0
+      memory_safe_lang_pct: 100
+    family: Tock
+    repo_url: "https://github.com/tock/tock"
+    clone_args: "--branch release-2.2"
+    evaluated_ref: "9554639b17501a9f5940cef7a1770a0823e790c3"
+    web:
+      kind: github
+      base_url: "https://github.com/tock/tock"
+  sel4:
+    name: "seL4"
+    version: "15.0.0"
+    review_date: '2026-09-08'
+    kernel_type: microkernel
+    # open-source release, July 2014 (verification published 2009)
+    first_release_year: 2014
+    family: L4
+    architectural_metrics:
+      tcb_kloc: 11
+      tcb_kloc_method: >-
+        Config-resolved (2026-07): SLOC of the 70 translation units (66 C
+        files concatenated into kernel_all.c + 4 assembly files) a CMake
+        configure of the pinned AArch64 verification build compiles
+        (configs/AARCH64_zynqmp_verified.cmake, KernelPlatform=zynqmp),
+        lines behind gen_config-disabled
+        CONFIG conditionals filtered; libsel4 (user-side API) excluded.
+        10,538 SLOC (10.5 KLOC) — consistent with the 8,700 lines of C Klein
+        et al. report for the original verified ARMv7 kernel. Replaces the
+        directory-set proxy (36 KLOC, all ARM platforms + headers).
+        Formal-verification coverage is derived from the same resolved file set:
+        the functional-correctness proof covers the 66 C translation units
+        (10,254 SLOC) but not the 4 hand-written AArch64 assembly units
+        (head.S, traps.S, idle.S, machine_asm.S, ~284 SLOC), which are assumed
+        correct rather than verified — hence 97%, not 100%. Boot code, the
+        compiler and linker (binary translation validation does not cover
+        AArch64) and cache/TLB management are outside the proof as well.
+        Integrity is additionally proved for this configuration;
+        confidentiality/non-interference is not, at the pinned revision.
+      tcb_kloc_resolution: config-resolved
+      formal_verification_pct: 97
+      memory_safe_lang_pct: 0
+      sources:
+        - "Klein et al., seL4: Formal Verification of an OS Kernel, SOSP 2009"
+        - "https://docs.sel4.systems/projects/sel4/verified-configurations.html and the in-tree CAVEATS.md (verification coverage at the pinned revision: functional correctness and integrity are both established for the AArch64-with-hypervisor verification build; confidentiality/non-interference is proved for AArch32-without-hyp and RISC-V RV64 only, and binary translation validation covers AArch32 and RISC-V but not AArch64)"
+    repo_url: "https://github.com/seL4/seL4"
+    clone_args: "--branch 15.0.0"
+    evaluated_ref: "881de507fe528490dc5e570c7810a149bad5880f"
+    web:
+      kind: github
+      base_url: "https://github.com/seL4/seL4"
+    companion_repos:
+      l4v:
+        repo_url: "https://github.com/seL4/l4v"
+        source_dir: l4v
+        clone: false
+        web:
+          kind: github
+          base_url: "https://github.com/seL4/l4v"
+        purpose: "Isabelle/HOL machine-checked proofs (functional correctness, integrity, confidentiality/info-flow, binary translation validation) — documentation-only reference, NOT cloned (multi-GB); cited via the in-tree CAVEATS.md, docs.sel4.systems verified-configurations and the verification papers. Coverage is per architecture AND per configuration: the scored AArch64-with-hypervisor build has functional correctness and integrity; confidentiality and binary-level validation are AArch32/RISC-V results and do not transfer to it"
+
+# ---------------------------------------------------------------------------
+# Mechanism taxonomy — 77 mechanisms across 7 categories
+#
+# Count (active, uncommented): C1:27 + C2:8 + C3:9 + C4:6 + C5:13 + C6:5 + C7:9 = 77
+# (C3e.1, C4.1, C4.4 are commented-out placeholders, excluded from the totals.)
+# C5e (availability/resilience: C5e.1/.2/.3) and C7d.1 (time protection) added 2026-05;
+# C5c.1 broadened from IOMMU-only to general device/peripheral access isolation.
+# C1e.9 (control-register pinning) added 2026-11.
+#
+# Fields:
+#   category          — top-level category (C1–C7)
+#   subcategory       — subcategory ID (C1a, C2b, etc.) or ~ for flat categories
+#   name              — human-readable name
+#   vulnerability_class — primary CWE(s) mitigated
+#   dependencies      — active hard-prerequisite IDs for S_eff capping
+#   os_hints          — per-OS implementation pointers
+# ---------------------------------------------------------------------------
+mechanisms:
+
+  # =========================================================================
+  # C1 — Memory Corruption Prevention (27 mechanisms)
+  # =========================================================================
+
+  # --- C1a — Spatial Safety (7) ---
+
+  C1a.1:
+    category: C1
+    subcategory: C1a
+    name: "Stack buffer overflow detection"
+    vulnerability_class: "CWE-121"
+    os_hints: {}
+
+  C1a.2:
+    category: C1
+    subcategory: C1a
+    name: "Guard pages (stack / heap)"
+    vulnerability_class: "CWE-121, CWE-122"
+    os_hints: {}
+
+  C1a.3:
+    category: C1
+    subcategory: C1a
+    name: "Hardened user-kernel copy"
+    vulnerability_class: "CWE-120"
+    os_hints: {}
+
+  C1a.4:
+    category: C1
+    subcategory: C1a
+    name: "Compile-time buffer overflow detection (FORTIFY_SOURCE)"
+    vulnerability_class: "CWE-120"
+    os_hints: {}
+
+  C1a.5:
+    category: C1
+    subcategory: C1a
+    name: "Runtime memory-safety sanitizers and bounds checking"
+    vulnerability_class: "CWE-787, CWE-125, CWE-416"
+    os_hints: {}
+
+  C1a.6:
+    category: C1
+    subcategory: C1a
+    name: "Hardware memory tagging (spatial mode)"
+    vulnerability_class: "CWE-787"
+    os_hints: {}
+
+  C1a.7:
+    category: C1
+    subcategory: C1a
+    name: "Array index bounds checking (UBSAN_BOUNDS)"
+    vulnerability_class: "CWE-129, CWE-787"
+    os_hints: {}
+
+  # --- C1b — Temporal Safety (5) ---
+
+  C1b.1:
+    category: C1
+    subcategory: C1b
+    name: "Use-after-free mitigation (allocator-level)"
+    vulnerability_class: "CWE-416"
+    os_hints: {}
+
+  C1b.2:
+    category: C1
+    subcategory: C1b
+    name: "Heap metadata and allocator hardening"
+    vulnerability_class: "CWE-122"
+    scoring_notes: >-
+      Cross-OS precedent: type-segregated slab caches with in-band but typed
+      free-lists score P=1 D=2 S=1 (FreeBSD "inherent slab architecture";
+      gnumach matches); a single undifferentiated heap with an intrusive
+      in-band free-list and no segregation scores P=0 (Redox). S=2 requires
+      actual free-list hardening — obfuscation, canaries or poisoning
+      (Linux/NetBSD/OpenBSD).
+    os_hints: {}
+
+  C1b.3:
+    category: C1
+    subcategory: C1b
+    name: "Reference count overflow protection"
+    vulnerability_class: "CWE-190, CWE-416"
+    scoring_notes: >-
+      Cross-OS precedent: an unconditional overflow check on a real
+      attacker-reachable refcount scores P=1 D=3 even when coverage is narrow
+      (Linux refcount_t, FreeBSD refcount(9) saturation). S grades on coverage
+      breadth: S=2 for pervasive checked types, S=1 for a narrow guard on one
+      counter family (OpenBSD debug assertions, Hurd MACH_PORT_UREFS_OVERFLOW).
+    os_hints: {}
+
+  C1b.4:
+    category: C1
+    subcategory: C1b
+    name: "Linked list integrity hardening"
+    vulnerability_class: "CWE-416"
+    os_hints: {}
+
+  C1b.5:
+    category: C1
+    subcategory: C1b
+    name: "Hardware memory tagging (temporal mode)"
+    vulnerability_class: "CWE-416"
+    os_hints: {}
+
+  # --- C1c — Initialization Safety (2) ---
+
+  C1c.1:
+    category: C1
+    subcategory: C1c
+    name: "Automatic variable initialization"
+    vulnerability_class: "CWE-457"
+    os_hints: {}
+
+  C1c.2:
+    category: C1
+    subcategory: C1c
+    name: "Heap zeroing on allocation"
+    vulnerability_class: "CWE-908"
+    os_hints: {}
+
+  # --- C1d — Layout Randomization (3) ---
+
+  C1d.1:
+    category: C1
+    subcategory: C1d
+    name: "Kernel stack randomization"
+    vulnerability_class: "CWE-330 (stack address prediction)"
+    os_hints: {}
+
+  C1d.2:
+    category: C1
+    subcategory: C1d
+    name: "Heap layout and allocation-order randomization"
+    vulnerability_class: "CWE-330 (heap layout prediction)"
+    os_hints: {}
+
+  C1d.3:
+    category: C1
+    subcategory: C1d
+    name: "Randomized structure layout"
+    vulnerability_class: "CWE-330 (known struct member offsets)"
+    os_hints: {}
+
+  # --- C1e — Memory Integrity (9) ---
+
+  C1e.1:
+    category: C1
+    subcategory: C1e
+    name: "W^X / DEP / NX enforcement in kernel space"
+    vulnerability_class: "CWE-94"
+    os_hints: {}
+
+  C1e.2:
+    category: C1
+    subcategory: C1e
+    name: "Read-only after init (__ro_after_init)"
+    vulnerability_class: "CWE-471 (post-boot modification of assumed-immutable data)"
+    os_hints: {}
+
+  C1e.3:
+    category: C1
+    subcategory: C1e
+    name: "Immutable memory regions"
+    vulnerability_class: "CWE-471 (runtime kernel data modification)"
+    os_hints: {}
+
+  C1e.4:
+    category: C1
+    subcategory: C1e
+    name: "Kernel execute-never for userspace mappings (SMEP/PXN)"
+    vulnerability_class: "CWE-269 (ret2usr)"
+    os_hints: {}
+
+  C1e.5:
+    category: C1
+    subcategory: C1e
+    name: "Sensitive control-metadata isolation"
+    vulnerability_class: "CWE-787 (control metadata corruption)"
+    os_hints: {}
+
+  C1e.6:
+    category: C1
+    subcategory: C1e
+    name: "Execute-only memory (xonly) for code segments"
+    vulnerability_class: "ROP gadget enumeration via .text disclosure (CWE-200)"
+    os_hints: {}
+
+  C1e.7:
+    category: C1
+    subcategory: C1e
+    name: "Immutable mappings (per-VMA seal against later mprotect/munmap)"
+    vulnerability_class: "post-init mapping permission tampering (CWE-732)"
+    os_hints: {}
+
+  C1e.8:
+    category: C1
+    subcategory: C1e
+    name: "Executable section trap fills (trapsleds)"
+    vulnerability_class: "CWE-121, CWE-787 (ROP gadget reuse in alignment padding; fall-through into adjacent code)"
+    os_hints: {}
+
+  C1e.9:
+    category: C1
+    subcategory: C1e
+    name: "Control-register pinning (CR0/CR4 security-bit pinning)"
+    vulnerability_class: "CWE-1233, CWE-693 (post-init clearing of control-register security bits)"
+    scoring_notes: >-
+      Scores whether the kernel keeps the security-relevant bits of privileged
+      control/system registers fixed after boot: a later write that would clear
+      them is refused or reverted (x86 CR0.WP, CR4.SMEP/SMAP/UMIP/CET/FSGSBASE;
+      the arm64 analogue is SCTLR_EL1/TCR_EL1/VBAR_EL1, the Armv8-M analogue the
+      MPU/SAU/VTOR configuration locks). Enabling the protection is scored
+      elsewhere — SMEP/PXN at C1e.4, SMAP/PAN at C3b.2, CET at C2a.2/C2b.2 — and
+      pinning evidence must not be the decisive Strength argument in those rows.
+      Pinning enforced from outside the kernel (Hyper-V VBS/HVCI, the HEKI KVM
+      CR-pinning hypercalls, vendor EL2 monitors) is credited at C5b.1;
+      after-the-fact detection of a cleared bit (LKRG CPU-state checks) stays at C6.4.
+      A software check in the register-write accessor stops a ROP chain that
+      calls the accessor, but not a raw mov-to-CR gadget or arbitrary kernel
+      code execution; a hardware lock bit survives both.
+    os_hints: {}
+
+  # --- C1f — Memory-Safe Language (1) ---
+
+  C1f.1:
+    category: C1
+    subcategory: C1f
+    name: "Memory-safe language usage in kernel code"
+    vulnerability_class: "CWE-787, CWE-416, CWE-125 (entire class)"
+    os_hints: {}
+
+  # =========================================================================
+  # C2 — Control Flow Integrity (8 mechanisms)
+  # =========================================================================
+
+  # --- C2a — Forward-Edge CFI (3) ---
+
+  C2a.1:
+    category: C2
+    subcategory: C2a
+    name: "Software forward-edge CFI"
+    vulnerability_class: "CWE-843"
+    dependencies: ["C1e.1", "C1e.2", "C3d.1"]
+    os_hints: {}
+
+  C2a.2:
+    category: C2
+    subcategory: C2a
+    name: "Hardware forward-edge — x86 (indirect branch tracking)"
+    vulnerability_class: "CWE-843"
+    os_hints: {}
+
+  C2a.3:
+    category: C2
+    subcategory: C2a
+    name: "Hardware forward-edge — ARM (branch target identification)"
+    vulnerability_class: "CWE-843"
+    os_hints: {}
+
+  # --- C2b — Backward-Edge CFI (4) ---
+
+  C2b.1:
+    category: C2
+    subcategory: C2b
+    name: "Software backward-edge (shadow call stack / return guard)"
+    vulnerability_class: "CWE-121, CWE-787 (return-address corruption; ROP)"
+    dependencies: ["C1e.1", "C1d.1"]
+    os_hints: {}
+
+  C2b.2:
+    category: C2
+    subcategory: C2b
+    name: "Hardware backward-edge — x86 (shadow stack)"
+    vulnerability_class: "CWE-121, CWE-787 (return-address corruption; ROP)"
+    dependencies: ["C1e.1", "C1d.1"]
+    os_hints: {}
+
+  C2b.3:
+    category: C2
+    subcategory: C2b
+    name: "Hardware pointer authentication (ARM PAC)"
+    vulnerability_class: "CWE-121, CWE-787 (pointer forgery; ROP/JOP)"
+    os_hints: {}
+
+  C2b.4:
+    category: C2
+    subcategory: C2b
+    name: "Hardware backward-edge — ARM (Guarded Control Stack)"
+    vulnerability_class: "CWE-121, CWE-787 (return-address corruption; ROP)"
+    os_hints: {}
+
+  # --- C2c — JIT Code Hardening (1) ---
+
+  C2c.1:
+    category: C2
+    subcategory: C2c
+    name: "JIT code hardening"
+    vulnerability_class: "CWE-94 (JIT spray)"
+    dependencies: ["C5a.3"]
+    os_hints: {}
+
+  # =========================================================================
+  # C3 — Information Leak Prevention (9 active mechanisms)
+  # =========================================================================
+
+  # --- C3a — Address Randomization (2) ---
+
+  C3a.1:
+    category: C3
+    subcategory: C3a
+    name: "Kernel base address randomization (KASLR / KARL)"
+    vulnerability_class: "CWE-200 (kernel address disclosure)"
+    dependencies: ["C3d.1", "C3b.1"]
+    os_hints: {}
+
+  C3a.2:
+    category: C3
+    subcategory: C3a
+    name: "Fine-grained function randomization (FG-KASLR)"
+    vulnerability_class: "CWE-200, CWE-330 (KASLR bypass via known function offsets)"
+    dependencies: ["C3d.1", "C3b.1"]
+    os_hints: {}
+
+  # --- C3b — Kernel/User Memory Isolation (2) ---
+
+  C3b.1:
+    category: C3
+    subcategory: C3b
+    name: "Kernel page table isolation (KPTI)"
+    vulnerability_class: "CWE-200 (Meltdown)"
+    os_hints: {}
+
+  C3b.2:
+    category: C3
+    subcategory: C3b
+    name: "Supervisor-mode access/execute prevention (SMAP/PAN)"
+    vulnerability_class: "CWE-200 (unintended userspace access)"
+    os_hints: {}
+
+  # --- C3c — Memory Sanitization (3) ---
+
+  C3c.1:
+    category: C3
+    subcategory: C3c
+    name: "Memory zeroing on free"
+    vulnerability_class: "CWE-226 (freed memory disclosure)"
+    os_hints: {}
+
+  C3c.2:
+    category: C3
+    subcategory: C3c
+    name: "Stack erasure on syscall return"
+    vulnerability_class: "CWE-200 (stack data leak)"
+    os_hints: {}
+
+  C3c.3:
+    category: C3
+    subcategory: C3c
+    name: "Register scrubbing on function return"
+    vulnerability_class: "CWE-200 (register data leak)"
+    os_hints: {}
+
+  # --- C3d — Interface Restriction (2) ---
+
+  C3d.1:
+    category: C3
+    subcategory: C3d
+    name: "Kernel pointer and log exposure restriction"
+    vulnerability_class: "CWE-200 (kernel address leak)"
+    os_hints: {}
+
+  C3d.2:
+    category: C3
+    subcategory: C3d
+    name: "Kernel diagnostic interface restriction"
+    vulnerability_class: "CWE-200 (procfs/sysfs leak)"
+    scoring_notes: >-
+      Cross-OS precedent: any by-design restriction of kernel diagnostic
+      interfaces counts as presence, even partial or permissive by default —
+      sel4 (capability/config-gated debug syscalls), NetBSD (security.curtain,
+      default off, D=1), FreeBSD (see_other_uids, permissive, D=1), Hurd
+      (device-master-port gate, mandatory for the device layer, D=2). S grades
+      on how much of the diagnostic surface the restriction covers.
+    os_hints: {}
+
+  # --- C3e — Entropy Quality (1) ---
+
+  # C3e.1:
+  #   category: C3
+  #   subcategory: C3e
+  #   name: "Kernel CSPRNG quality"
+  #   vulnerability_class: "CWE-330 (weak randomness)"
+  #   os_hints:
+  #     linux: "ChaCha20-based CSPRNG"
+  #     openbsd: "arc4random (ChaCha20)"
+  #     freebsd: "Fortuna CSPRNG"
+  #     netbsd: "cprng_strong (ChaCha20)"
+  #     fuchsia: "Zircon CSPRNG (ChaCha20)"
+
+  # =========================================================================
+  # C4 — Privilege Boundary Enforcement (6 active mechanisms, flat)
+  # =========================================================================
+
+  # C4.1:
+  #   category: C4
+  #   subcategory: ~
+  #   name: "Mandatory / policy-based access control"
+  #   vulnerability_class: "CWE-269, CWE-732"
+  #   os_hints:
+  #     linux: "SELinux, AppArmor"
+  #     openbsd: "no MAC framework (relies on pledge/unveil)"
+  #     freebsd: "Capsicum, mac(4) framework"
+  #     netbsd: "kauth(9), secmodel"
+  #     fuchsia: "component-based policy via component manager"
+
+  C4.2:
+    category: C4
+    subcategory: ~
+    name: "Capability-based access control"
+    vulnerability_class: "CWE-269"
+    os_hints: {}
+
+  C4.3:
+    category: C4
+    subcategory: ~
+    name: "Syscall attack surface reduction"
+    vulnerability_class: "CWE-269"
+    os_hints: {}
+
+  # C4.4:
+  #   category: C4
+  #   subcategory: ~
+  #   name: "Filesystem access restriction"
+  #   vulnerability_class: "CWE-269"
+  #   os_hints:
+  #     linux: "Landlock LSM"
+  #     openbsd: "unveil(2)"
+  #     freebsd: "Capsicum path restrictions"
+  #     netbsd: "no equivalent"
+  #     fuchsia: "namespace-based FS isolation"
+
+  C4.5:
+    category: C4
+    subcategory: ~
+    name: "Kernel module / extension loading restrictions"
+    vulnerability_class: "CWE-269"
+    os_hints: {}
+
+  C4.6:
+    category: C4
+    subcategory: ~
+    name: "Process / resource isolation domains"
+    vulnerability_class: "CWE-269"
+    os_hints: {}
+
+  C4.7:
+    category: C4
+    subcategory: ~
+    name: "Credential and process relationship hardening"
+    vulnerability_class: "CWE-269"
+    scoring_notes: >-
+      Cross-OS precedent: a uid-based gate on acquiring debug authority over
+      another process, WITHOUT an ancestry/scope filter, scores S=1 (NetBSD
+      uid-match ptrace, Hurd proc-server check_owner); adding a Yama-style
+      ancestry/scope restriction earns S=2 (Linux ptrace_scope, OpenBSD).
+    os_hints: {}
+
+  C4.8:
+    category: C4
+    subcategory: ~
+    name: "Syscall origin pinning (libc-only syscall entry)"
+    vulnerability_class: "ROP/JOP issuing syscalls from gadget chains (CWE-94)"
+    scoring_notes: >-
+      Scored independently for every OS: origin pinning (from WHERE a syscall
+      may be issued) is a distinct property from C4.3 filtering (WHICH
+      syscalls may be issued) — a process that violates no filter can still
+      issue any permitted syscall from a ROP/JOP gadget unless its origin is
+      pinned. Evidence must not be double-counted with C4.3: an
+      implementation credited here must not also be the decisive property
+      behind a C4.3 Strength score. (Restored from cross-reference status by
+      the 2026-07 cross-OS fairness review; the previous fold into C4.3 was
+      lossy for systems whose C4.3 already sat at the S=3 anchor.)
+    os_hints: {}
+
+  # =========================================================================
+  # C5 — Architectural Isolation (13 mechanisms)
+  # =========================================================================
+
+  # --- C5a — Sandbox: protect core from untrusted code (3) ---
+
+  C5a.1:
+    category: C5
+    subcategory: C5a
+    name: "Driver fault isolation"
+    vulnerability_class: "CWE-829, CWE-862 (driver bugs crashing kernel)"
+    scoring_notes: >-
+      Cross-OS precedent: D grades on default driver-class coverage — D=3
+      requires all drivers in userspace by architecture (Fuchsia "all drivers
+      userspace"); default-on for major classes but with some classes still
+      in-kernel (or one arch opt-in) caps at D=2 (Hurd amd64); an opt-in
+      userspace-driver framework scores D=1 (NetBSD rump).
+    os_hints: {}
+
+  C5a.2:
+    category: C5
+    subcategory: C5a
+    name: "Loadable module / extension isolation"
+    vulnerability_class: "CWE-829, CWE-862"
+    os_hints: {}
+
+  C5a.3:
+    category: C5
+    subcategory: C5a
+    name: "In-kernel VM sandbox (eBPF verifier + runtime)"
+    vulnerability_class: "CWE-829, CWE-862"
+    scoring_notes: >-
+      Classic BPF with a
+      registration-time validator (bpf_validate) scores P=1 D=2 S=1 "present,
+      limited" on every OS that ships it (FreeBSD, OpenBSD, NetBSD, Hurd
+      are scored on the same grounds). S>=2 requires an eBPF-class verifier
+      (program types, maps, register-state tracking).
+    os_hints: {}
+
+  # --- C5b — Safebox: protect trusted from compromised kernel (2) ---
+
+  C5b.1:
+    category: C5
+    subcategory: C5b
+    name: "Hypervisor-enforced kernel integrity (HEKI / IKG)"
+    vulnerability_class: "CWE-693, CWE-732 (post-compromise kernel modification)"
+    os_hints: {}
+
+  C5b.2:
+    category: C5
+    subcategory: C5b
+    name: "Enclave-style protection of kernel key material"
+    vulnerability_class: "CWE-693, CWE-732 (key exposure)"
+    os_hints: {}
+
+  # --- C5c — Compartmentalization Primitives (3) ---
+
+  C5c.1:
+    category: C5
+    subcategory: C5c
+    name: "DMA / device / peripheral access isolation"
+    vulnerability_class: "CWE-269, CWE-284 (DMA attacks, unauthorized peripheral access)"
+    # Broadened from "IOMMU enforcement" to the abstract property "device/DMA/peripheral
+    # access is bounded to authorized regions/masters" so that non-IOMMU functional
+    # equivalents (Cortex-M MPU bus-master attributes + ARMv8-M TrustZone peripheral
+    # firewalls such as STM32 GTZC / nRF SPU) score under the functional-equivalence rule instead of N/A.
+    # C5c.1 vs C5b.2 (no double-count): the SAME hardware (a TrustZone peripheral firewall)
+    # is scored on two DIFFERENT properties, exactly as the taxonomy scores C5c (primitive) vs
+    # C5d (its application). C5c.1 scores the *primitive* — "is device/peripheral access
+    # bounded to authorized masters?". C5b.2 scores the *application* — "is kernel key
+    # material held in a protected secure-world enclave?". An OS can have the primitive
+    # (C5c.1 P=1) without using it to build a key-material enclave (C5b.2 P=0), and vice
+    # versa, so the two are independent and non-overlapping. Cortex-M systems with the
+    # peripheral surface are P=1 when their evaluated tree enforces attribution and P=0
+    # otherwise; they are not N/A merely because they lack an IOMMU.
+    os_hints: {}
+
+  C5c.2:
+    category: C5
+    subcategory: C5c
+    name: "Intra-kernel memory-protection domains"
+    vulnerability_class: "CWE-269, CWE-284 (lateral movement)"
+    os_hints: {}
+
+  C5c.3:
+    category: C5
+    subcategory: C5c
+    name: "Memory tagging for isolation (ARM MTE domain separation)"
+    vulnerability_class: "CWE-269, CWE-284"
+    os_hints: {}
+
+  # --- C5d — Privilege Separation of Kernel Services (2) ---
+
+  C5d.1:
+    category: C5
+    subcategory: C5d
+    name: "Architectural separation of kernel services"
+    vulnerability_class: "CWE-250 (monolithic attack surface)"
+    os_hints: {}
+
+  C5d.2:
+    category: C5
+    subcategory: C5d
+    name: "Internal compartmentalization (limiting lateral movement)"
+    vulnerability_class: "CWE-250"
+    os_hints: {}
+
+  # --- C5e — Availability / Resilience (3) ---
+  # Defends the threat-model adversary "Denial of service" goal (crash the kernel, exhaust a
+  # shared resource, livelock an ISR path). The cgroup/RCTL *isolation/visibility*
+  # facet is scored under C4.6; C5e credits only the availability facet — fault
+  # recovery, CPU-time budget, and resource-exhaustion quota (xref C4.6, no double-count).
+
+  C5e.1:
+    category: C5
+    subcategory: C5e
+    name: "Fault detection, containment and recovery"
+    vulnerability_class: "DoS via crash / hang / livelock (CWE-755, availability)"
+    os_hints: {}
+
+  C5e.2:
+    category: C5
+    subcategory: C5e
+    name: "Temporal isolation / CPU-budget enforcement"
+    vulnerability_class: "CPU starvation / DoS (CWE-400 uncontrolled resource consumption)"
+    os_hints: {}
+
+  C5e.3:
+    category: C5
+    subcategory: C5e
+    name: "Resource-exhaustion / quota enforcement"
+    vulnerability_class: "resource exhaustion / DoS (CWE-400, CWE-770 allocation without limits)"
+    os_hints: {}
+
+  # =========================================================================
+  # C6 — Integrity and Trust Chain (5 mechanisms, flat)
+  # =========================================================================
+
+  C6.1:
+    category: C6
+    subcategory: ~
+    name: "Verified / secure boot chain"
+    vulnerability_class: "CWE-494 (untrusted code execution)"
+    os_hints: {}
+
+  C6.2:
+    category: C6
+    subcategory: ~
+    name: "Measured boot and remote attestation"
+    vulnerability_class: "CWE-494"
+    os_hints: {}
+
+  C6.3:
+    category: C6
+    subcategory: ~
+    name: "Kernel code signing enforcement"
+    vulnerability_class: "CWE-494"
+    os_hints: {}
+
+  C6.4:
+    category: C6
+    subcategory: ~
+    name: "Runtime kernel integrity protection"
+    vulnerability_class: "CWE-829"
+    os_hints: {}
+
+  C6.5:
+    category: C6
+    subcategory: ~
+    name: "Executable and object integrity verification"
+    vulnerability_class: "CWE-494"
+    # C6.1 only. Measured boot (C6.2) anchors the *IMA/EVM* variant, whose
+    # reference measurements live in TPM PCRs, but C6.5 is the generalized
+    # executable/object verification row: Fuchsia's BlobFS Merkle roots and
+    # NetBSD's Veriexec fingerprint database chain to the verified boot image,
+    # not to a PCR. Keeping C6.2 here capped every kernel except Linux.
+    dependencies: ["C6.1"]
+    os_hints: {}
+
+  # =========================================================================
+  # C7 — Transient Execution Defenses (9 mechanisms)
+  # =========================================================================
+
+  # --- C7a — Spectre-Class: misprediction (4) ---
+
+  C7a.1:
+    category: C7
+    subcategory: C7a
+    name: "Bounds check bypass mitigation (Spectre v1)"
+    vulnerability_class: "CWE-1420 (Spectre v1, CVE-2017-5753)"
+    os_hints: {}
+
+  C7a.2:
+    category: C7
+    subcategory: C7a
+    name: "Branch target injection mitigation (Spectre v2 / BTI / Retbleed / BHI)"
+    vulnerability_class: "CWE-1423 (Spectre v2 / BTI, CVE-2017-5715; Retbleed, BHI)"
+    os_hints: {}
+
+  C7a.3:
+    category: C7
+    subcategory: C7a
+    name: "Speculative store bypass mitigation (Spectre v4 / SSB)"
+    vulnerability_class: "CWE-1422 (Spectre v4 / SSB, CVE-2018-3639)"
+    os_hints: {}
+
+  C7a.4:
+    category: C7
+    subcategory: C7a
+    name: "Straight-line speculation mitigation (SLS)"
+    vulnerability_class: "CWE-1420 (SLS, CVE-2021-26341)"
+    os_hints: {}
+
+  # --- C7b — Meltdown-Class: exception (2) ---
+
+  C7b.1:
+    category: C7
+    subcategory: C7b
+    name: "Kernel memory read mitigation (Meltdown)"
+    vulnerability_class: "CWE-1421 (Meltdown, CVE-2017-5754)"
+    xref_target: C3b.1
+    os_hints: {}
+
+  C7b.2:
+    category: C7
+    subcategory: C7b
+    name: "L1 terminal fault mitigation (L1TF / Foreshadow)"
+    vulnerability_class: "CWE-1421 (L1TF / Foreshadow, CVE-2018-3615)"
+    os_hints: {}
+
+  # --- C7c — Microarchitectural Buffer Defenses (2) ---
+
+  C7c.1:
+    category: C7
+    subcategory: C7c
+    name: "Microarchitectural data sampling mitigation (MDS / TAA / MMIO)"
+    vulnerability_class: "CWE-1342, CWE-1421 (MDS, CVE-2018-12130; TAA; MMIO stale data)"
+    os_hints: {}
+
+  C7c.2:
+    category: C7
+    subcategory: C7c
+    name: "Cross-thread speculation isolation (STIBP / SMT disable)"
+    vulnerability_class: "CWE-1423 (cross-thread speculative leaks via shared SMT predictor state)"
+    os_hints: {}
+
+  # --- C7d — Timing-channel partitioning (1) ---
+  # Non-speculative microarchitectural timing channels. Distinct from C7a–C7c
+  # (speculation CVEs): C7d covers deliberate partitioning of shared micro-arch
+  # state (cache colouring + flush-on-domain-switch) so that one security domain
+  # cannot infer another's activity via timing. N/A on targets with no shared
+  # multi-level cache across isolation domains (single-core cacheless MCUs).
+
+  C7d.1:
+    category: C7
+    subcategory: C7d
+    name: "Time protection / cache partitioning"
+    vulnerability_class: "covert/side timing channel (CWE-385, CWE-1303 non-transparent sharing of micro-arch resources)"
+    os_hints: {}

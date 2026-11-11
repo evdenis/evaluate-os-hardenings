@@ -1,0 +1,231 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/evdenis/os-hardening-evaluation/evaluation/schema/taxonomy.schema.json",
+  "title": "OS Hardening Taxonomy",
+  "description": "Structural schema for evaluation/taxonomy.yaml. Cross-field invariants (weights summing to 1.0, mechanism and per-category counts) are enforced separately by scripts/scoring_lib.py.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "evaluation_review_date", "dimension_weights", "category_weights", "operating_systems", "mechanisms"],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "evaluation_review_date": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+      "description": "Date of the repository-wide evidence and scoring review. Every completed evaluation row and explicit architecture overlay must carry this last_updated value, unless the OS declares a later per-OS re-review via operating_systems.<os>.review_date, which then applies to that OS's rows instead."
+    },
+    "dimension_weights": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "$ref": "#/$defs/dimensionWeightProfile"
+      }
+    },
+    "category_weights": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "$ref": "#/$defs/categoryWeightProfile"
+      }
+    },
+    "operating_systems": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "$ref": "#/$defs/operatingSystem"
+      }
+    },
+    "mechanisms": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/mechanismId"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/taxonomyMechanism"
+      }
+    }
+  },
+  "$defs": {
+    "mechanismId": {
+      "type": "string",
+      "pattern": "^C[1-7][a-z]?\\.[0-9]+$"
+    },
+    "category": {
+      "type": "string",
+      "enum": ["C1", "C2", "C3", "C4", "C5", "C6", "C7"]
+    },
+    "dimensionWeightProfile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["w_d", "w_s", "w_a", "w_t"],
+      "properties": {
+        "w_d": { "type": "number", "minimum": 0, "maximum": 1 },
+        "w_s": { "type": "number", "minimum": 0, "maximum": 1 },
+        "w_a": { "type": "number", "minimum": 0, "maximum": 1 },
+        "w_t": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "categoryWeightProfile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["C1", "C2", "C3", "C4", "C5", "C6", "C7"],
+      "properties": {
+        "C1": { "type": "number", "minimum": 0, "maximum": 1 },
+        "C2": { "type": "number", "minimum": 0, "maximum": 1 },
+        "C3": { "type": "number", "minimum": 0, "maximum": 1 },
+        "C4": { "type": "number", "minimum": 0, "maximum": 1 },
+        "C5": { "type": "number", "minimum": 0, "maximum": 1 },
+        "C6": { "type": "number", "minimum": 0, "maximum": 1 },
+        "C7": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "operatingSystem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version", "kernel_type", "repo_url", "evaluated_ref", "web"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "version": { "type": "string", "minLength": 1 },
+        "review_date": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Per-OS re-review date; overrides the repository-wide evaluation_review_date for this OS and its derived columns"
+        },
+        "kernel_type": {
+          "type": "string",
+          "enum": ["monolithic", "microkernel", "hybrid", "exokernel", "unikernel"]
+        },
+        "family": { "type": "string" },
+        "first_release_year": {
+          "type": "integer",
+          "minimum": 1970,
+          "maximum": 2100,
+          "description": "Year of the system's first official release; the hardening timeline draws each lane solid from this year and dashed for cited pre-release commits"
+        },
+        "repo_url": {
+          "type": "string",
+          "format": "uri",
+          "minLength": 1
+        },
+        "evaluated_ref": { "$ref": "#/$defs/fullGitSha" },
+        "web": { "$ref": "#/$defs/repositoryWeb" },
+        "clone_args": {
+          "type": ["string", "null"]
+        },
+        "sparse_paths": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "architectural_metrics": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "tcb_kloc",
+            "tcb_kloc_method",
+            "tcb_kloc_resolution",
+            "formal_verification_pct",
+            "memory_safe_lang_pct"
+          ],
+          "properties": {
+            "tcb_kloc": { "type": "number", "exclusiveMinimum": 0 },
+            "tcb_kloc_breakdown": {
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": { "type": "number", "exclusiveMinimum": 0 },
+              "description": "Named sub-measurements of the TCB (e.g. builtin vs shipped for Linux); tcb_kloc is the headline entry"
+            },
+            "tcb_kloc_method": { "type": "string", "minLength": 1 },
+            "tcb_kloc_resolution": {
+              "enum": ["config-resolved", "directory-set"],
+              "description": "How tcb_kloc was measured: 'config-resolved' counts only the translation units the pinned configuration compiles; 'directory-set' is the coarser kernel-tree estimate. The two are only approximately comparable (research spec §4.8), and tcb_kloc_method is prose that cannot be classified reliably by pattern matching."
+            },
+            "formal_verification_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+            "memory_safe_lang_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+            "sources": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "companion_repos": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["repo_url", "source_dir", "clone", "web", "purpose"],
+            "properties": {
+              "repo_url": { "type": "string", "format": "uri" },
+              "source_dir": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9-]*$"
+              },
+              "evaluated_ref": { "$ref": "#/$defs/fullGitSha" },
+              "clone": { "type": "boolean" },
+              "web": { "$ref": "#/$defs/repositoryWeb" },
+              "purpose": { "type": "string", "minLength": 1 }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": { "clone": { "const": true } },
+                  "required": ["clone"]
+                },
+                "then": { "required": ["evaluated_ref"] }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "fullGitSha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "repositoryWeb": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "base_url"],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["github", "gitlab", "gitiles", "cgit"]
+        },
+        "base_url": {
+          "type": "string",
+          "format": "uri",
+          "minLength": 1
+        }
+      }
+    },
+    "taxonomyMechanism": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["category", "name", "vulnerability_class", "os_hints"],
+      "properties": {
+        "category": { "$ref": "#/$defs/category" },
+        "subcategory": {
+          "anyOf": [
+            { "type": "string", "pattern": "^C[1-7][a-z]$" },
+            { "type": "null" }
+          ]
+        },
+        "name": { "type": "string", "minLength": 1 },
+        "vulnerability_class": { "type": "string", "minLength": 1 },
+        "scoring_notes": { "type": "string", "minLength": 1 },
+        "dependencies": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/mechanismId" },
+          "uniqueItems": true
+        },
+        "os_hints": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        },
+        "xref_target": { "$ref": "#/$defs/mechanismId" }
+      }
+    }
+  }
+}

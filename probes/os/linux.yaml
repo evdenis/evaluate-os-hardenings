@@ -1,0 +1,1109 @@
+# Probes mined from this system's reference evaluation by `evalos mine`.
+# They name what the reference already cites, so they are never used in a
+# blind run. Hand-written probes belong here too, tagged origin: curated.
+C1a.1:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_STACKPROTECTOR|CONFIG_STACKPROTECTOR_STRONG)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(stackprotector)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(arch/Kconfig|arch/x86/include/asm/stackprotector\.h|include/linux/stackprotector\.h)(/|$)
+    role: presence
+    spec: high
+C1a.2:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_VMAP_STACK)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(fork|vmalloc)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(arch/Kconfig|kernel/fork\.c|mm/vmalloc\.c)(/|$)
+    role: presence
+    spec: high
+C1a.3:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_HARDENED_USERCOPY|CONFIG_HARDENED_USERCOPY_DEFAULT_ON)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(usercopy)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(mm/usercopy\.c|security/Kconfig\.hardening)(/|$)
+    role: presence
+    spec: high
+C1a.4:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_FORTIFY_SOURCE)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(fortify\-string)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(include/linux/fortify\-string\.h|security/Kconfig\.hardening)(/|$)
+    role: presence
+    spec: high
+C1a.5:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_KASAN|CONFIG_KFENCE)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(report)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(mm/kasan/common\.c|mm/kasan/generic\.c|mm/kfence/core\.c|mm/kfence/report\.c)(/|$)
+    role: presence
+    spec: high
+C1a.7:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_UBSAN|CONFIG_UBSAN_BOUNDS|CONFIG_UBSAN_TRAP)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(compiler_types|ubsan)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(include/linux/compiler_types\.h|lib/Kconfig\.ubsan|lib/ubsan\.c)(/|$)
+    role: presence
+    spec: high
+C1b.1:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_SHUFFLE_PAGE_ALLOCATOR|CONFIG_SLAB_FREELIST_RANDOM)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(shuffle)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(mm/shuffle\.c|mm/slub\.c)(/|$)
+    role: presence
+    spec: high
+C1b.2:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_SLAB_BUCKETS|CONFIG_SLAB_FREELIST_HARDENED)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(slab)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(mm/slab\.h|mm/slub\.c)(/|$)
+    role: presence
+    spec: high
+C1b.3:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(refcount)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(include/linux/refcount\.h|lib/refcount\.c)(/|$)
+    role: presence
+    spec: high
+C1b.4:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_DEBUG_LIST|CONFIG_LIST_HARDENED)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(list|list_debug)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(include/linux/list\.h|lib/list_debug\.c|security/Kconfig\.hardening)(/|$)
+    role: presence
+    spec: high
+C1c.1:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_CC_HAS_AUTO_VAR_INIT_ZERO|CONFIG_INIT_STACK_ALL_ZERO)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(stackinit_kunit)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(Makefile|lib/tests/stackinit_kunit\.c|security/Kconfig\.hardening)(/|$)
+    role: presence
+    spec: high
+C1c.2:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_INIT_ON_ALLOC_DEFAULT_ON)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(page_alloc)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(include/linux/mm\.h|mm/page_alloc\.c|mm/slub\.c|security/Kconfig\.hardening)(/|$)
+    role: presence
+    spec: high
+C1d.1:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_RANDOMIZE_KSTACK_OFFSET|CONFIG_RANDOMIZE_KSTACK_OFFSET_DEFAULT)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(randomize_kstack)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(arch/Kconfig|include/linux/randomize_kstack\.h|init/main\.c)(/|$)
+    role: presence
+    spec: high
+C1d.2:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_RANDOM_KMALLOC_CACHES|CONFIG_SLAB_FREELIST_RANDOM)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(slab|slab_common)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(include/linux/slab\.h|mm/slab_common\.c|mm/slub\.c)(/|$)
+    role: presence
+    spec: high
+C1d.3:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_RANDSTRUCT_FULL|CONFIG_RANDSTRUCT_PERFORMANCE)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(compiler_types|randomize_layout_plugin)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(include/linux/compiler_types\.h|scripts/gcc\-plugins/randomize_layout_plugin\.c|security/Kconfig\.hardening)(/|$)
+    role: presence
+    spec: high
+C1e.1:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_DEBUG_WX|CONFIG_STRICT_KERNEL_RWX|CONFIG_STRICT_MODULE_RWX)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(strict_rwx)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(arch/Kconfig|init/main\.c|kernel/module/strict_rwx\.c)(/|$)
+    role: presence
+    spec: high
+C1e.2:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_STRICT_KERNEL_RWX)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(cache|vmlinux)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(include/asm\-generic/vmlinux\.lds\.h|include/linux/cache\.h|init/main\.c)(/|$)
+    role: presence
+    spec: high
+C1e.3:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_SECURITY_LOCKDOWN_LSM_EARLY)\b
+    role: presence
+    spec: medium
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(security/lockdown/Kconfig|security/lockdown/lockdown\.c)(/|$)
+    role: presence
+    spec: high
+C1e.4:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(cpufeatures)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(arch/x86/include/asm/cpufeatures\.h|arch/x86/kernel/cpu/common\.c|arch/x86/mm/fault\.c)(/|$)
+    role: presence
+    spec: high
+C1e.5:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_THREAD_INFO_IN_TASK)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(thread_info)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(arch/x86/Kconfig|include/linux/sched\.h|include/linux/thread_info\.h|init/Kconfig)(/|$)
+    role: presence
+    spec: high
+C1e.6:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_X86_INTEL_MEMORY_PROTECTION_KEYS)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(mmap|mprotect|pkeys)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(arch/x86/mm/pkeys\.c|mm/mmap\.c|mm/mprotect\.c)(/|$)
+    role: presence
+    spec: high
+C1e.7:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_64BIT)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(mseal|unistd)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(include/uapi/asm\-generic/unistd\.h|mm/mseal\.c)(/|$)
+    role: presence
+    spec: high
+C1e.9:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(special_insns)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(arch/x86/include/asm/special_insns\.h|arch/x86/kernel/cpu/common\.c|drivers/misc/lkdtm/bugs\.c)(/|$)
+    role: presence
+    spec: high
+C1f.1:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_RUST)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(quick\-start)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(Documentation/rust/quick\-start\.rst|init/Kconfig|rust/Makefile|rust/kernel/lib\.rs)(/|$)
+    role: presence
+    spec: high
+C2a.1:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_CFI)\b
+    role: presence
+    spec: medium
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(arch/x86/Kconfig|arch/x86/kernel/cfi\.c|kernel/cfi\.c)(/|$)
+    role: presence
+    spec: high
+C2a.2:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_X86_KERNEL_IBT)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(alternative)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(arch/x86/include/asm/ibt\.h|arch/x86/kernel/alternative\.c|arch/x86/kernel/cet\.c)(/|$)
+    role: presence
+    spec: high
+C2c.1:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_BPF_JIT|CONFIG_BPF_JIT_ALWAYS_ON)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(bpf_jit_comp)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(arch/x86/net/bpf_jit_comp\.c|kernel/bpf/core\.c)(/|$)
+    role: presence
+    spec: high
+C3a.1:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_RANDOMIZE_BASE)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(kaslr)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(arch/x86/boot/compressed/kaslr\.c|arch/x86/mm/kaslr\.c)(/|$)
+    role: presence
+    spec: high
+C3b.1:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_MITIGATION_PAGE_TABLE_ISOLATION)\b
+    role: presence
+    spec: medium
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(arch/x86/include/asm/pti\.h|arch/x86/mm/pti\.c)(/|$)
+    role: presence
+    spec: high
+C3b.2:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(smap)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(arch/x86/include/asm/smap\.h|arch/x86/kernel/cpu/common\.c|arch/x86/mm/fault\.c)(/|$)
+    role: presence
+    spec: high
+C3c.1:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_INIT_ON_FREE_DEFAULT_ON)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(page_alloc)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(mm/page_alloc\.c|mm/slub\.c|security/Kconfig\.hardening)(/|$)
+    role: presence
+    spec: high
+C3c.2:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_GCC_PLUGIN_STACKLEAK|CONFIG_KSTACK_ERASE)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(calling|kstack_erase)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(arch/x86/entry/calling\.h|kernel/kstack_erase\.c)(/|$)
+    role: presence
+    spec: high
+C3c.3:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_CC_HAS_ZERO_CALL_USED_REGS|CONFIG_ZERO_CALL_USED_REGS)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(paravirt_types)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(Makefile|arch/x86/include/asm/paravirt_types\.h|security/Kconfig\.hardening)(/|$)
+    role: presence
+    spec: high
+C3d.1:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_KALLSYMS)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(printk|sysctl|vsprintf)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(kernel/printk/printk\.c|kernel/printk/sysctl\.c|lib/vsprintf\.c)(/|$)
+    role: presence
+    spec: high
+C3d.2:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_PROC_FS|CONFIG_SYSFS)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(base|root)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(fs/proc/base\.c|fs/proc/root\.c)(/|$)
+    role: presence
+    spec: high
+C4.2:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(capability|commoncap)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(include/uapi/linux/capability\.h|kernel/capability\.c|security/commoncap\.c)(/|$)
+    role: presence
+    spec: high
+C4.3:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_SECCOMP|CONFIG_SECCOMP_FILTER)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(seccomp)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(kernel/seccomp\.c)(/|$)
+    role: presence
+    spec: high
+C4.5:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_LOCK_DOWN_IN_EFI_SECURE_BOOT|CONFIG_MODULE_SIG)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(signing)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(kernel/module/main\.c|kernel/module/signing\.c|security/lockdown/lockdown\.c)(/|$)
+    role: presence
+    spec: high
+C4.6:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_CGROUPS|CONFIG_CGROUP_BPF|CONFIG_CGROUP_DEVICE|CONFIG_CGROUP_FREEZER|CONFIG_CGROUP_HUGETLB|CONFIG_CGROUP_PIDS|CONFIG_CGROUP_SCHED|CONFIG_NAMESPACES|CONFIG_USER_NS)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(net_namespace|nsproxy|pid_namespace|user_namespace)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(kernel/nsproxy\.c|kernel/pid_namespace\.c|kernel/user_namespace\.c|net/core/net_namespace\.c)(/|$)
+    role: presence
+    spec: high
+C4.7:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_SECURITY_YAMA)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(yama_lsm)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(security/yama/yama_lsm\.c)(/|$)
+    role: presence
+    spec: high
+C5a.3:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_BPF_JIT|CONFIG_BPF_JIT_ALWAYS_ON|CONFIG_BPF_SYSCALL|CONFIG_BPF_UNPRIV_DEFAULT_OFF)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(verifier)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(kernel/bpf/Kconfig|kernel/bpf/syscall\.c|kernel/bpf/verifier\.c)(/|$)
+    role: presence
+    spec: high
+C5c.1:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_AMD_IOMMU|CONFIG_INTEL_IOMMU|CONFIG_INTEL_IOMMU_SCALABLE_MODE_DEFAULT_ON|CONFIG_INTEL_IOMMU_SVM|CONFIG_IOMMU_DEFAULT_DMA_LAZY|CONFIG_IOMMU_DMA|CONFIG_IOMMU_SUPPORT|CONFIG_IOMMU_SVA)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(iommu)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(drivers/iommu/Kconfig|drivers/iommu/amd/init\.c|drivers/iommu/intel/iommu\.c|drivers/iommu/iommu\.c)(/|$)
+    role: presence
+    spec: high
+C5e.1:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_CRASH_DUMP|CONFIG_DETECT_HUNG_TASK|CONFIG_HARDLOCKUP_DETECTOR|CONFIG_HARDLOCKUP_DETECTOR_PERF|CONFIG_KEXEC|CONFIG_PANIC_ON_OOPS|CONFIG_PANIC_TIMEOUT|CONFIG_SOFTLOCKUP_DETECTOR|CONFIG_WATCHDOG|CONFIG_WATCHDOG_CORE|aarch64|softlockup_panic)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(hung_task|panic|watchdog|watchdog_core|watchdog_perf)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(drivers/watchdog/watchdog_core\.c|kernel/hung_task\.c|kernel/panic\.c|kernel/watchdog\.c|kernel/watchdog_perf\.c)(/|$)
+    role: presence
+    spec: high
+C5e.2:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_CFS_BANDWIDTH|CONFIG_CGROUP_SCHED|CONFIG_FAIR_GROUP_SCHED|CONFIG_RT_GROUP_SCHED|RLIMIT_CPU|SCHED_DEADLINE|sched_rt_runtime_us)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(deadline|fair)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(kernel/sched/core\.c|kernel/sched/deadline\.c|kernel/sched/fair\.c|kernel/sched/rt\.c)(/|$)
+    role: presence
+    spec: high
+C5e.3:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_CGROUPS|CONFIG_CGROUP_PIDS|CONFIG_MEMCG|MEMLOCK|NOFILE|RLIMIT_NPROC)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(memcontrol|pids|ucount)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(kernel/cgroup/pids\.c|kernel/sys\.c|kernel/ucount\.c|mm/memcontrol\.c)(/|$)
+    role: presence
+    spec: high
+C6.1:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_EFI_STUB|CONFIG_KEXEC_SIG|CONFIG_LOCK_DOWN_IN_EFI_SECURE_BOOT|CONFIG_SECURITY_LOCKDOWN_LSM_EARLY|CONFIG_SIGNED_PE_FILE_VERIFICATION)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(secureboot|x86\-stub)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(drivers/firmware/efi/libstub/secureboot\.c|drivers/firmware/efi/libstub/x86\-stub\.c|security/lockdown/Kconfig|security/lockdown/lockdown\.c)(/|$)
+    role: presence
+    spec: high
+C6.2:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_IMA|CONFIG_IMA_ARCH_POLICY|CONFIG_IMA_DEFAULT_HASH_SHA256|CONFIG_IMA_KEXEC|CONFIG_IMA_MEASURE_PCR_IDX|CONFIG_IMA_NG_TEMPLATE|CONFIG_INTEGRITY|CONFIG_INTEGRITY_AUDIT)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(ima_crypto|ima_efi|ima_main|ima_policy)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(security/integrity/ima/Kconfig|security/integrity/ima/ima_crypto\.c|security/integrity/ima/ima_efi\.c|security/integrity/ima/ima_main\.c|security/integrity/ima/ima_policy\.c)(/|$)
+    role: presence
+    spec: high
+C6.3:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_KEXEC_BZIMAGE_VERIFY_SIG|CONFIG_KEXEC_SIG|CONFIG_MODULE_SIG|CONFIG_MODULE_SIG_ALL|CONFIG_MODULE_SIG_FORCE)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(kexec\-bzimage64|kexec_file|signing)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(arch/x86/kernel/kexec\-bzimage64\.c|kernel/kexec_file\.c|kernel/module/Kconfig|kernel/module/signing\.c)(/|$)
+    role: presence
+    spec: high
+C6.4:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_LOCK_DOWN_IN_EFI_SECURE_BOOT|CONFIG_LOCK_DOWN_KERNEL_FORCE_NONE|CONFIG_SECURITY_LOCKDOWN_LSM_EARLY)\b
+    role: presence
+    spec: medium
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(include/linux/security\.h|security/lockdown/Kconfig|security/lockdown/lockdown\.c)(/|$)
+    role: presence
+    spec: high
+C6.5:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_EVM|CONFIG_EVM_ATTR_FSUUID|CONFIG_IMA|CONFIG_IMA_APPRAISE|CONFIG_IMA_APPRAISE_BOOTPARAM|CONFIG_IMA_APPRAISE_MODSIG|CONFIG_IMA_ARCH_POLICY|CONFIG_INTEGRITY|CONFIG_INTEGRITY_ASYMMETRIC_KEYS|CONFIG_INTEGRITY_SIGNATURE|CONFIG_SECURITY_IPE)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(eval|evm_main|hooks|ima_appraise|ima_main|ima_policy)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(security/integrity/evm/evm_main\.c|security/integrity/ima/ima_appraise\.c|security/integrity/ima/ima_main\.c|security/integrity/ima/ima_policy\.c|security/ipe/eval\.c|security/ipe/hooks\.c)(/|$)
+    role: presence
+    spec: high
+C7a.1:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_MITIGATION_SPECTRE_V1)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(barrier|nospec)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(arch/x86/include/asm/barrier\.h|arch/x86/kernel/cpu/bugs\.c|include/linux/nospec\.h)(/|$)
+    role: presence
+    spec: high
+C7a.2:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_MITIGATION_CALL_DEPTH_TRACKING|CONFIG_MITIGATION_IBPB_ENTRY|CONFIG_MITIGATION_IBRS_ENTRY|CONFIG_MITIGATION_ITS|CONFIG_MITIGATION_RETBLEED|CONFIG_MITIGATION_RETHUNK|CONFIG_MITIGATION_RETPOLINE|CONFIG_MITIGATION_SPECTRE_BHI|CONFIG_MITIGATION_SPECTRE_V2|CONFIG_MITIGATION_SRSO|CONFIG_MITIGATION_UNRET_ENTRY|CONFIG_MITIGATION_VMSCAPE)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(nospec\-branch|retpoline)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(arch/x86/include/asm/nospec\-branch\.h|arch/x86/kernel/cpu/bugs\.c|arch/x86/lib/retpoline\.S)(/|$)
+    role: presence
+    spec: high
+C7a.3:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_MITIGATION_SSB)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(spec\-ctrl)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(arch/x86/include/asm/spec\-ctrl\.h|arch/x86/kernel/cpu/bugs\.c)(/|$)
+    role: presence
+    spec: high
+C7a.4:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_CC_HAS_SLS|CONFIG_MITIGATION_SLS)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(ftrace|linkage)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(arch/x86/Kconfig|arch/x86/Makefile|arch/x86/include/asm/linkage\.h|arch/x86/kernel/ftrace\.c)(/|$)
+    role: presence
+    spec: high
+C7b.2:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_MITIGATION_L1TF)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(pgtable|pgtable\-invert)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(arch/x86/include/asm/pgtable\-invert\.h|arch/x86/include/asm/pgtable\.h|arch/x86/kernel/cpu/bugs\.c)(/|$)
+    role: presence
+    spec: high
+C7c.1:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_MITIGATION_GDS|CONFIG_MITIGATION_MDS|CONFIG_MITIGATION_MMIO_STALE_DATA|CONFIG_MITIGATION_RFDS|CONFIG_MITIGATION_SRBDS|CONFIG_MITIGATION_TAA|CONFIG_MITIGATION_TSA|CONFIG_X86_INTEL_TSX_MODE_OFF)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(entry_64|nospec\-branch)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(arch/x86/entry/entry_64\.S|arch/x86/include/asm/nospec\-branch\.h|arch/x86/kernel/cpu/bugs\.c|arch/x86/kernel/cpu/tsx\.c)(/|$)
+    role: presence
+    spec: high
+C7c.2:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_MITIGATION_SPECTRE_V2)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(spec\-ctrl)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(arch/x86/include/asm/spec\-ctrl\.h|arch/x86/kernel/cpu/bugs\.c|arch/x86/kernel/process\.c)(/|$)
+    role: presence
+    spec: high
+C7d.1:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_ARCH_HAS_CPU_RESCTRL|CONFIG_RESCTRL_FS|CONFIG_X86_CPU_RESCTRL|PQOS)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(rdtgroup)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(arch/x86/kernel/cpu/resctrl/core\.c|fs/resctrl/rdtgroup\.c)(/|$)
+    role: presence
+    spec: high

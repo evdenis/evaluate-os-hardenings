@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+.ruff_cache/
+
+# Pipeline output and caches: evidence packets, decisions, candidate evaluations.
+runs/
+
+# Search indices built during benchmarks.
+.index/

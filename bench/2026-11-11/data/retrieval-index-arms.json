@@ -1,0 +1,727 @@
+{
+ "fuchsia": {
+  "arms": {
+   "cbm": {
+    "all": {
+     "median_returned": 16,
+     "mrr": 0.198,
+     "recall@10": 12.3,
+     "recall@20": 14.9,
+     "recall@5": 10.6,
+     "rows": 45,
+     "success@10": 35.6,
+     "success@20": 42.2,
+     "success@5": 28.9
+    },
+    "non_hub": {
+     "median_returned": 16,
+     "mrr": 0.141,
+     "recall@10": 9.8,
+     "recall@20": 12.5,
+     "recall@5": 9.8,
+     "rows": 44,
+     "success@10": 20.5,
+     "success@20": 27.3,
+     "success@5": 20.5
+    }
+   },
+   "ccc": {
+    "all": {
+     "median_returned": 33,
+     "mrr": 0.338,
+     "recall@10": 25.3,
+     "recall@20": 30.9,
+     "recall@5": 18.5,
+     "rows": 45,
+     "success@10": 55.6,
+     "success@20": 66.7,
+     "success@5": 44.4
+    },
+    "non_hub": {
+     "median_returned": 33,
+     "mrr": 0.198,
+     "recall@10": 19.7,
+     "recall@20": 23.9,
+     "recall@5": 11.9,
+     "rows": 44,
+     "success@10": 40.9,
+     "success@20": 47.7,
+     "success@5": 25.0
+    }
+   },
+   "fts": {
+    "all": {
+     "median_returned": 50,
+     "mrr": 0.251,
+     "recall@10": 20.6,
+     "recall@20": 32.8,
+     "recall@5": 15.0,
+     "rows": 45,
+     "success@10": 46.7,
+     "success@20": 60.0,
+     "success@5": 35.6
+    },
+    "non_hub": {
+     "median_returned": 50,
+     "mrr": 0.173,
+     "recall@10": 17.8,
+     "recall@20": 32.8,
+     "recall@5": 13.3,
+     "rows": 44,
+     "success@10": 36.4,
+     "success@20": 50.0,
+     "success@5": 29.5
+    }
+   }
+  },
+  "external": {
+   "cbm": {
+    "build_seconds": 8.8,
+    "index_mb": 402.0,
+    "notes": [
+     "index exit 0: 81814 nodes, 268611 edges, 1 files not indexed, 1303 parsed partially"
+    ],
+    "queries": 77,
+    "query_p50_s": 1.03,
+    "query_p95_s": 1.285
+   },
+   "ccc": {
+    "build_seconds": 49.1,
+    "index_mb": 261.3,
+    "notes": [
+     "init exit 0",
+     "index exit 0",
+     "modifies the indexed tree: adds .cocoindex_code/ and edits .gitignore"
+    ],
+    "queries": 77,
+    "query_p50_s": 0.129,
+    "query_p95_s": 0.143
+   },
+   "fts": {
+    "build_seconds": 1.1,
+    "index_mb": 33.4,
+    "notes": [
+     "sqlite 3.53.4, whole-file documents"
+    ],
+    "queries": 77,
+    "query_p50_s": 0.004,
+    "query_p95_s": 0.006
+   }
+  }
+ },
+ "linux": {
+  "arms": {
+   "cbm": {
+    "all": {
+     "median_returned": 26,
+     "mrr": 0.215,
+     "recall@10": 18.7,
+     "recall@20": 23.7,
+     "recall@5": 12.5,
+     "rows": 58,
+     "success@10": 37.9,
+     "success@20": 48.3,
+     "success@5": 31.0
+    },
+    "non_hub": {
+     "median_returned": 25,
+     "mrr": 0.102,
+     "recall@10": 14.9,
+     "recall@20": 22.2,
+     "recall@5": 8.0,
+     "rows": 56,
+     "success@10": 23.2,
+     "success@20": 33.9,
+     "success@5": 14.3
+    }
+   },
+   "fts": {
+    "all": {
+     "median_returned": 50,
+     "mrr": 0.29,
+     "recall@10": 22.6,
+     "recall@20": 31.3,
+     "recall@5": 17.8,
+     "rows": 58,
+     "success@10": 41.4,
+     "success@20": 50.0,
+     "success@5": 39.7
+    },
+    "non_hub": {
+     "median_returned": 50,
+     "mrr": 0.17,
+     "recall@10": 19.0,
+     "recall@20": 29.0,
+     "recall@5": 13.7,
+     "rows": 56,
+     "success@10": 28.6,
+     "success@20": 39.3,
+     "success@5": 23.2
+    }
+   }
+  },
+  "external": {
+   "cbm": {
+    "build_seconds": 330.9,
+    "index_mb": 27856.4,
+    "notes": [
+     "index exit 0: 8335681 nodes, 17933218 edges, 201 files not indexed, 31569 parsed partially"
+    ],
+    "queries": 77,
+    "query_p50_s": 3.68,
+    "query_p95_s": 10.931
+   },
+   "fts": {
+    "build_seconds": 74.1,
+    "index_mb": 1864.9,
+    "notes": [
+     "sqlite 3.53.4, whole-file documents"
+    ],
+    "queries": 77,
+    "query_p50_s": 0.126,
+    "query_p95_s": 0.216
+   }
+  }
+ },
+ "netbsd": {
+  "arms": {
+   "cbm": {
+    "all": {
+     "median_returned": 24,
+     "mrr": 0.212,
+     "recall@10": 14.5,
+     "recall@20": 15.9,
+     "recall@5": 12.5,
+     "rows": 37,
+     "success@10": 27.0,
+     "success@20": 27.0,
+     "success@5": 21.6
+    },
+    "non_hub": {
+     "median_returned": 25,
+     "mrr": 0.1,
+     "recall@10": 6.5,
+     "recall@20": 10.1,
+     "recall@5": 5.4,
+     "rows": 28,
+     "success@10": 14.3,
+     "success@20": 17.9,
+     "success@5": 10.7
+    }
+   },
+   "ccc": {
+    "all": {
+     "median_returned": 46,
+     "mrr": 0.135,
+     "recall@10": 11.7,
+     "recall@20": 13.0,
+     "recall@5": 11.0,
+     "rows": 37,
+     "success@10": 21.6,
+     "success@20": 24.3,
+     "success@5": 18.9
+    },
+    "non_hub": {
+     "median_returned": 46,
+     "mrr": 0.049,
+     "recall@10": 6.1,
+     "recall@20": 6.1,
+     "recall@5": 5.2,
+     "rows": 28,
+     "success@10": 14.3,
+     "success@20": 14.3,
+     "success@5": 10.7
+    }
+   },
+   "fts": {
+    "all": {
+     "median_returned": 50,
+     "mrr": 0.112,
+     "recall@10": 10.5,
+     "recall@20": 16.6,
+     "recall@5": 10.0,
+     "rows": 37,
+     "success@10": 13.5,
+     "success@20": 24.3,
+     "success@5": 13.5
+    },
+    "non_hub": {
+     "median_returned": 50,
+     "mrr": 0.023,
+     "recall@10": 1.8,
+     "recall@20": 8.0,
+     "recall@5": 1.8,
+     "rows": 28,
+     "success@10": 3.6,
+     "success@20": 14.3,
+     "success@5": 3.6
+    }
+   }
+  },
+  "external": {
+   "cbm": {
+    "build_seconds": 46.2,
+    "index_mb": 5462.6,
+    "notes": [
+     "index exit 0: 1596762 nodes, 3429556 edges, 182 files not indexed, 9724 parsed partially"
+    ],
+    "queries": 77,
+    "query_p50_s": 1.476,
+    "query_p95_s": 2.944
+   },
+   "ccc": {
+    "build_seconds": 599.5,
+    "index_mb": 2762.4,
+    "notes": [
+     "init exit 0",
+     "index exit 0",
+     "modifies the indexed tree: adds .cocoindex_code/ and edits .gitignore"
+    ],
+    "queries": 77,
+    "query_p50_s": 0.25,
+    "query_p95_s": 0.513
+   },
+   "fts": {
+    "build_seconds": 16.7,
+    "index_mb": 393.2,
+    "notes": [
+     "sqlite 3.53.4, whole-file documents"
+    ],
+    "queries": 77,
+    "query_p50_s": 0.028,
+    "query_p95_s": 0.112
+   }
+  }
+ },
+ "sel4": {
+  "arms": {
+   "cbm": {
+    "all": {
+     "median_returned": 31,
+     "mrr": 0.298,
+     "recall@10": 15.4,
+     "recall@20": 28.8,
+     "recall@5": 15.4,
+     "rows": 15,
+     "success@10": 40.0,
+     "success@20": 60.0,
+     "success@5": 40.0
+    },
+    "non_hub": {
+     "median_returned": 32,
+     "mrr": 0.337,
+     "recall@10": 25.9,
+     "recall@20": 29.6,
+     "recall@5": 25.9,
+     "rows": 9,
+     "success@10": 44.4,
+     "success@20": 44.4,
+     "success@5": 44.4
+    }
+   },
+   "cbm-sem": {
+    "all": {
+     "median_returned": 28,
+     "mrr": 0.078,
+     "recall@10": 3.3,
+     "recall@20": 7.2,
+     "recall@5": 3.3,
+     "rows": 15,
+     "success@10": 6.7,
+     "success@20": 20.0,
+     "success@5": 6.7
+    },
+    "non_hub": {
+     "median_returned": 24,
+     "mrr": 0.111,
+     "recall@10": 5.6,
+     "recall@20": 5.6,
+     "recall@5": 5.6,
+     "rows": 9,
+     "success@10": 11.1,
+     "success@20": 11.1,
+     "success@5": 11.1
+    }
+   },
+   "ccc": {
+    "all": {
+     "median_returned": 45,
+     "mrr": 0.142,
+     "recall@10": 19.3,
+     "recall@20": 27.1,
+     "recall@5": 18.0,
+     "rows": 15,
+     "success@10": 26.7,
+     "success@20": 40.0,
+     "success@5": 26.7
+    },
+    "non_hub": {
+     "median_returned": 45,
+     "mrr": 0.077,
+     "recall@10": 11.1,
+     "recall@20": 18.5,
+     "recall@5": 8.3,
+     "rows": 9,
+     "success@10": 22.2,
+     "success@20": 33.3,
+     "success@5": 22.2
+    }
+   },
+   "fts": {
+    "all": {
+     "median_returned": 50,
+     "mrr": 0.289,
+     "recall@10": 20.3,
+     "recall@20": 23.7,
+     "recall@5": 15.4,
+     "rows": 15,
+     "success@10": 46.7,
+     "success@20": 53.3,
+     "success@5": 40.0
+    },
+    "non_hub": {
+     "median_returned": 50,
+     "mrr": 0.396,
+     "recall@10": 33.3,
+     "recall@20": 38.9,
+     "recall@5": 27.8,
+     "rows": 9,
+     "success@10": 44.4,
+     "success@20": 55.6,
+     "success@5": 44.4
+    }
+   }
+  },
+  "external": {
+   "cbm": {
+    "build_seconds": 2.9,
+    "index_mb": 57.9,
+    "notes": [
+     "index exit 0: 12274 nodes, 34084 edges, 33 files not indexed, 185 parsed partially"
+    ],
+    "queries": 77,
+    "query_p50_s": 1.922,
+    "query_p95_s": 1.926
+   },
+   "cbm-sem": {
+    "build_seconds": 1.7,
+    "index_mb": 116.3,
+    "notes": [
+     "index exit 0: 12274 nodes, 34095 edges, 33 files not indexed, 185 parsed partially"
+    ],
+    "queries": 77,
+    "query_p50_s": 1.922,
+    "query_p95_s": 1.927
+   },
+   "ccc": {
+    "build_seconds": 7.6,
+    "index_mb": 51.1,
+    "notes": [
+     "init exit 0",
+     "index exit 0"
+    ],
+    "queries": 77,
+    "query_p50_s": 0.125,
+    "query_p95_s": 0.134
+   },
+   "fts": {
+    "build_seconds": 0.5,
+    "index_mb": 13.0,
+    "notes": [
+     "sqlite 3.53.4, whole-file documents"
+    ],
+    "queries": 77,
+    "query_p50_s": 0.002,
+    "query_p95_s": 0.003
+   }
+  }
+ },
+ "tock": {
+  "arms": {
+   "cbm": {
+    "all": {
+     "median_returned": 27,
+     "mrr": 0.261,
+     "recall@10": 23.2,
+     "recall@20": 29.4,
+     "recall@5": 18.5,
+     "rows": 26,
+     "success@10": 57.7,
+     "success@20": 61.5,
+     "success@5": 42.3
+    },
+    "non_hub": {
+     "median_returned": 28,
+     "mrr": 0.118,
+     "recall@10": 13.8,
+     "recall@20": 26.2,
+     "recall@5": 12.5,
+     "rows": 16,
+     "success@10": 25.0,
+     "success@20": 37.5,
+     "success@5": 18.8
+    }
+   },
+   "cbm-sem": {
+    "all": {
+     "median_returned": 25,
+     "mrr": 0.029,
+     "recall@10": 5.1,
+     "recall@20": 10.3,
+     "recall@5": 3.2,
+     "rows": 26,
+     "success@10": 11.5,
+     "success@20": 15.4,
+     "success@5": 7.7
+    },
+    "non_hub": {
+     "median_returned": 25,
+     "mrr": 0.036,
+     "recall@10": 9.4,
+     "recall@20": 15.6,
+     "recall@5": 9.4,
+     "rows": 16,
+     "success@10": 12.5,
+     "success@20": 18.8,
+     "success@5": 12.5
+    }
+   },
+   "ccc": {
+    "all": {
+     "median_returned": 44,
+     "mrr": 0.143,
+     "recall@10": 12.0,
+     "recall@20": 24.9,
+     "recall@5": 10.7,
+     "rows": 26,
+     "success@10": 30.8,
+     "success@20": 53.8,
+     "success@5": 26.9
+    },
+    "non_hub": {
+     "median_returned": 44,
+     "mrr": 0.129,
+     "recall@10": 6.5,
+     "recall@20": 21.0,
+     "recall@5": 6.5,
+     "rows": 16,
+     "success@10": 18.8,
+     "success@20": 37.5,
+     "success@5": 18.8
+    }
+   },
+   "fts": {
+    "all": {
+     "median_returned": 50,
+     "mrr": 0.138,
+     "recall@10": 16.6,
+     "recall@20": 22.0,
+     "recall@5": 13.1,
+     "rows": 26,
+     "success@10": 34.6,
+     "success@20": 38.5,
+     "success@5": 26.9
+    },
+    "non_hub": {
+     "median_returned": 50,
+     "mrr": 0.087,
+     "recall@10": 11.9,
+     "recall@20": 33.8,
+     "recall@5": 11.9,
+     "rows": 16,
+     "success@10": 18.8,
+     "success@20": 43.8,
+     "success@5": 18.8
+    }
+   },
+   "graphify": {
+    "all": {
+     "median_returned": 29,
+     "mrr": 0.196,
+     "recall@10": 24.0,
+     "recall@20": 32.3,
+     "recall@5": 14.1,
+     "rows": 26,
+     "success@10": 50.0,
+     "success@20": 65.4,
+     "success@5": 34.6
+    },
+    "non_hub": {
+     "median_returned": 40,
+     "mrr": 0.164,
+     "recall@10": 17.7,
+     "recall@20": 28.1,
+     "recall@5": 12.5,
+     "rows": 16,
+     "success@10": 31.2,
+     "success@20": 43.8,
+     "success@5": 18.8
+    }
+   }
+  },
+  "external": {
+   "cbm": {
+    "build_seconds": 0.9,
+    "index_mb": 151.5,
+    "notes": [
+     "index exit 0: 31420 nodes, 103897 edges, 19 files not indexed, 56 parsed partially"
+    ],
+    "queries": 77,
+    "query_p50_s": 1.92,
+    "query_p95_s": 1.927
+   },
+   "cbm-sem": {
+    "build_seconds": 2.4,
+    "index_mb": 307.6,
+    "notes": [
+     "index exit 0: 31420 nodes, 103907 edges, 19 files not indexed, 56 parsed partially"
+    ],
+    "queries": 77,
+    "query_p50_s": 1.922,
+    "query_p95_s": 1.927
+   },
+   "ccc": {
+    "build_seconds": 22.9,
+    "index_mb": 137.6,
+    "notes": [
+     "init exit 0",
+     "index exit 0"
+    ],
+    "queries": 77,
+    "query_p50_s": 0.131,
+    "query_p95_s": 0.142
+   },
+   "fts": {
+    "build_seconds": 0.8,
+    "index_mb": 19.9,
+    "notes": [
+     "sqlite 3.53.4, whole-file documents"
+    ],
+    "queries": 77,
+    "query_p50_s": 0.002,
+    "query_p95_s": 0.004
+   },
+   "graphify": {
+    "build_seconds": 15.1,
+    "index_mb": 56.8,
+    "notes": [
+     "update exit 0",
+     "[graphify watch] Rebuilt: 29714 nodes, 55104 edges, 1360 communities"
+    ],
+    "queries": 77,
+    "query_p50_s": 0.86,
+    "query_p95_s": 1.059
+   }
+  }
+ },
+ "zephyr": {
+  "arms": {
+   "cbm": {
+    "all": {
+     "median_returned": 20,
+     "mrr": 0.023,
+     "recall@10": 4.2,
+     "recall@20": 4.2,
+     "recall@5": 3.1,
+     "rows": 32,
+     "success@10": 9.4,
+     "success@20": 9.4,
+     "success@5": 6.2
+    },
+    "non_hub": {
+     "median_returned": 20,
+     "mrr": 0.019,
+     "recall@10": 7.4,
+     "recall@20": 7.4,
+     "recall@5": 3.7,
+     "rows": 27,
+     "success@10": 7.4,
+     "success@20": 7.4,
+     "success@5": 3.7
+    }
+   },
+   "ccc": {
+    "all": {
+     "median_returned": 34,
+     "mrr": 0.141,
+     "recall@10": 13.8,
+     "recall@20": 15.9,
+     "recall@5": 13.8,
+     "rows": 32,
+     "success@10": 21.9,
+     "success@20": 28.1,
+     "success@5": 21.9
+    },
+    "non_hub": {
+     "median_returned": 31,
+     "mrr": 0.105,
+     "recall@10": 13.9,
+     "recall@20": 15.1,
+     "recall@5": 13.9,
+     "rows": 27,
+     "success@10": 18.5,
+     "success@20": 22.2,
+     "success@5": 18.5
+    }
+   },
+   "fts": {
+    "all": {
+     "median_returned": 50,
+     "mrr": 0.192,
+     "recall@10": 18.7,
+     "recall@20": 20.9,
+     "recall@5": 16.4,
+     "rows": 32,
+     "success@10": 31.2,
+     "success@20": 37.5,
+     "success@5": 25.0
+    },
+    "non_hub": {
+     "median_returned": 50,
+     "mrr": 0.148,
+     "recall@10": 18.8,
+     "recall@20": 20.1,
+     "recall@5": 17.9,
+     "rows": 27,
+     "success@10": 25.9,
+     "success@20": 29.6,
+     "success@5": 22.2
+    }
+   }
+  },
+  "external": {
+   "cbm": {
+    "build_seconds": 27.5,
+    "index_mb": 2299.4,
+    "notes": [
+     "index exit 0: 651561 nodes, 1485623 edges, 1573 files not indexed, 6038 parsed partially"
+    ],
+    "queries": 77,
+    "query_p50_s": 1.177,
+    "query_p95_s": 1.675
+   },
+   "ccc": {
+    "build_seconds": 304.6,
+    "index_mb": 1384.5,
+    "notes": [
+     "init exit 0",
+     "index exit 0",
+     "modifies the indexed tree: adds .cocoindex_code/ and edits .gitignore"
+    ],
+    "queries": 77,
+    "query_p50_s": 0.179,
+    "query_p95_s": 0.189
+   },
+   "fts": {
+    "build_seconds": 8.4,
+    "index_mb": 221.6,
+    "notes": [
+     "sqlite 3.53.4, whole-file documents"
+    ],
+    "queries": 77,
+    "query_p50_s": 0.016,
+    "query_p95_s": 0.03
+   }
+  }
+ }
+}

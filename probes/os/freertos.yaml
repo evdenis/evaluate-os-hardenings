@@ -1,0 +1,315 @@
+# Probes mined from this system's reference evaluation by `evalos mine`.
+# They name what the reference already cites, so they are never used in a
+# blind run. Hand-written probes belong here too, tagged origin: curated.
+C1a.1:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(configCHECK_FOR_STACK_OVERFLOW)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(stack_macros)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(include/FreeRTOS\.h|include/stack_macros\.h|tasks\.c)(/|$)
+    role: presence
+    spec: high
+C1a.2:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(configTOTAL_MPU_REGIONS)\b
+    role: presence
+    spec: medium
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(portable/Common/mpu_wrappers_v2\.c|portable/GCC/ARM_CM33/non_secure/port\.c)(/|$)
+    role: presence
+    spec: high
+C1a.3:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(mpu_wrappers|portUSING_MPU_WRAPPERS)\b
+    role: presence
+    spec: medium
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(portable/Common/mpu_wrappers_v2\.c|portable/GCC/ARM_CM33/non_secure/port\.c|portable/GCC/ARM_CM4_MPU/port\.c)(/|$)
+    role: presence
+    spec: high
+C1b.2:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(configENABLE_HEAP_PROTECTOR|pxNextFreeBlock)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(heap_5)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(include/FreeRTOS\.h|portable/MemMang/heap_4\.c|portable/MemMang/heap_5\.c)(/|$)
+    role: presence
+    spec: high
+C1e.1:
+  probes:
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(portable/GCC/ARM_CM33/non_secure/port\.c|portable/GCC/ARM_CM4F/port\.c)(/|$)
+    role: presence
+    spec: high
+C1e.3:
+  probes:
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(portable/Common/mpu_wrappers_v2\.c|tasks\.c)(/|$)
+    role: presence
+    spec: high
+C1e.5:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(list)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(list\.c|portable/GCC/ARM_CM33/non_secure/port\.c|tasks\.c)(/|$)
+    role: presence
+    spec: high
+C3c.1:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(configHEAP_CLEAR_MEMORY_ON_FREE|heap_2|heap_4|heap_5)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(heap_2|heap_5)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(portable/MemMang/heap_2\.c|portable/MemMang/heap_4\.c|portable/MemMang/heap_5\.c)(/|$)
+    role: presence
+    spec: high
+C4.2:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(configPROTECTED_KERNEL_OBJECT_POOL_SIZE|pdTRUE|xPortIsAuthorizedToAccessKernelObject)\b
+    role: presence
+    spec: medium
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(portable/Common/mpu_wrappers_v2\.c|portable/GCC/ARM_CM33/non_secure/port\.c)(/|$)
+    role: presence
+    spec: high
+C4.3:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(NUM_SYSTEM_CALLS|SVC_Handler)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(mpu_syscall_numbers|portasm)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(include/mpu_syscall_numbers\.h|portable/Common/mpu_wrappers_v2\.c|portable/GCC/ARM_CM33/non_secure/port\.c|portable/GCC/ARM_CM33/non_secure/portasm\.c)(/|$)
+    role: presence
+    spec: high
+C4.6:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(Armv8|MemoryRegion_t|TaskParameters_t|portNUM_CONFIGURABLE_REGIONS)\b
+    role: presence
+    spec: medium
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(include/task\.h|portable/Common/mpu_wrappers_v2\.c|portable/GCC/ARM_CM33/non_secure/port\.c|tasks\.c)(/|$)
+    role: presence
+    spec: high
+C4.8:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(vPortSVCHandler_C|vSystemCallEnter)\b
+    role: presence
+    spec: medium
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(portable/Common/mpu_wrappers_v2\.c|portable/GCC/ARM_CM33/non_secure/port\.c)(/|$)
+    role: presence
+    spec: high
+C5a.1:
+  probes:
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(include/FreeRTOS\.h|portable/Common/mpu_wrappers_v2\.c|portable/GCC/ARM_CM33/non_secure/port\.c|tasks\.c)(/|$)
+    role: presence
+    spec: high
+C5b.2:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(ARM_CM33|TrustZone|configENABLE_TRUSTZONE|configRUN_FREERTOS_SECURE_ONLY|secure_context|secureconfigMAX_SECURE_CONTEXTS)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(portasm|secure_context|secure_heap|secure_init|secure_port_macros)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(portable/GCC/ARM_CM33/non_secure/port\.c|portable/GCC/ARM_CM33/non_secure/portasm\.c|portable/GCC/ARM_CM33/secure/secure_context\.c|portable/GCC/ARM_CM33/secure/secure_heap\.c|portable/GCC/ARM_CM33/secure/secure_init\.c|portable/GCC/ARM_CM33/secure/secure_port_macros\.h)(/|$)
+    role: presence
+    spec: high
+C5c.2:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(Armv8|portNUM_CONFIGURABLE_REGIONS|ulAccessControlList)\b
+    role: presence
+    spec: medium
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(include/task\.h|portable/Common/mpu_wrappers_v2\.c|portable/GCC/ARM_CM33/non_secure/port\.c|tasks\.c)(/|$)
+    role: presence
+    spec: high
+C5d.1:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(event_groups|list|queue|stream_buffer|timers)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(event_groups\.c|list\.c|portable/Common/mpu_wrappers_v2\.c|queue\.c|stream_buffer\.c|tasks\.c|timers\.c)(/|$)
+    role: presence
+    spec: high
+C5d.2:
+  probes:
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(include/FreeRTOS\.h|portable/Common/mpu_wrappers_v2\.c|portable/GCC/ARM_CM33/non_secure/port\.c|tasks\.c)(/|$)
+    role: presence
+    spec: high
+C5e.1:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(INCLUDE_vTaskDelete|NULL|configCHECK_FOR_STACK_OVERFLOW|configUSE_MALLOC_FAILED_HOOK|pvPortMalloc|vTaskDelete)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(stack_macros)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(include/stack_macros\.h|portable/GCC/ARM_CM33/non_secure/port\.c|portable/MemMang/heap_4\.c|tasks\.c)(/|$)
+    role: presence
+    spec: high
+C5e.2:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(INCLUDE_vTaskPrioritySet|configUSE_PREEMPTION|configUSE_TIME_SLICING)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(mpu_syscall_numbers)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(include/FreeRTOS\.h|include/mpu_syscall_numbers\.h|portable/Common/mpu_wrappers_v2\.c|tasks\.c)(/|$)
+    role: presence
+    spec: high
+C5e.3:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(APIs|configSUPPORT_DYNAMIC_ALLOCATION|configSUPPORT_STATIC_ALLOCATION|configTOTAL_HEAP_SIZE|heap_4|heap_5|pvPortMalloc)\b
+    role: presence
+    spec: medium
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(include/FreeRTOS\.h|portable/MemMang/heap_4\.c|tasks\.c)(/|$)
+    role: presence
+    spec: high
+C6.4:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(configTOTAL_MPU_REGIONS)\b
+    role: presence
+    spec: medium
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(portable/GCC/ARM_CM33/non_secure/port\.c)(/|$)
+    role: presence
+    spec: high

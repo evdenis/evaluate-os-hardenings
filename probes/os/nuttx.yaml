@@ -1,0 +1,425 @@
+# Probes mined from this system's reference evaluation by `evalos mine`.
+# They name what the reference already cites, so they are never used in a
+# blind run. Hand-written probes belong here too, tagged origin: curated.
+C1a.1:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(ARCH_HAVE_STACKCHECK|CONFIG_ARMV8M_STACKCHECK|CONFIG_ARMV8M_STACKCHECK_HARDWARE|CONFIG_DEBUG_FEATURES|CONFIG_STACK_CANARIES|CONFIG_STACK_CANARIES_LEVEL|CONFIG_STACK_COLORATION|MSPLIM|PSPLIM)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(arm_exception|arm_initialstate|arm_stackcheck)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(Kconfig|arch/arm/src/armv8\-m/Kconfig|arch/arm/src/armv8\-m/arm_exception\.S|arch/arm/src/armv8\-m/arm_initialstate\.c|arch/arm/src/armv8\-m/arm_stackcheck\.c)(/|$)
+    role: presence
+    spec: high
+C1a.2:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_ARMV8M_STACKCHECK_BREAKPOINT|CONFIG_ARMV8M_STACKCHECK_HARDWARE|MSPLIM|PSPLIM)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(arm_initialstate)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(arch/arm/src/armv8\-m/Kconfig|arch/arm/src/armv8\-m/arm_initialstate\.c)(/|$)
+    role: presence
+    spec: high
+C1a.4:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_FORTIFY_SOURCE)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(compiler)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(Kconfig|include/nuttx/compiler\.h)(/|$)
+    role: presence
+    spec: high
+C1a.5:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_MM_KASAN|CONFIG_MM_KASAN_GENERIC|CONFIG_MM_KASAN_INSTRUMENT_ALL|CONFIG_MM_KASAN_SW_TAGS|CONFIG_MM_UBSAN|CONFIG_MM_UBSAN_ALL)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(hook|sw_tags|ubsan)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(mm/kasan/Kconfig|mm/kasan/generic\.c|mm/kasan/hook\.c|mm/kasan/sw_tags\.c|mm/ubsan/ubsan\.c)(/|$)
+    role: presence
+    spec: high
+C1a.7:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_MM_UBSAN|CONFIG_MM_UBSAN_ALL|CONFIG_MM_UBSAN_OPTION|CONFIG_MM_UBSAN_TRAP_ON_ERROR|MM_UBSAN|UBSAN)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(toolchain|ubsan)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(arch/arm/src/common/Toolchain\.defs|mm/Kconfig|mm/ubsan/ubsan\.c)(/|$)
+    role: presence
+    spec: high
+C1b.1:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_MM_FILL_ALLOCATIONS|CONFIG_MM_KASAN|MM_FREE_MAGIC)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(hook|mm_heap)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(mm/kasan/generic\.c|mm/kasan/hook\.c|mm/mm_heap)(/|$)
+    role: presence
+    spec: high
+C1b.2:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_MM_BACKTRACE|CONFIG_MM_FILL_ALLOCATIONS|CONFIG_MM_KASAN|DEBUG_MM|mm_checkcorruption)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(hook|mm_heap|tlsf)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(mm/kasan/generic\.c|mm/kasan/hook\.c|mm/mm_heap|mm/tlsf)(/|$)
+    role: presence
+    spec: high
+C1e.1:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(BUILD_PROTECTED|CONFIG_ARCH_USE_MPU|MPU_RBAR_XN)\b
+    role: presence
+    spec: medium
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(arch/arm/src/armv8\-m/arm_mpu\.c|arch/arm/src/armv8\-m/mpu\.h)(/|$)
+    role: presence
+    spec: high
+C1e.3:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_ARCH_USE_MPU|mpu_priv_flash)\b
+    role: presence
+    spec: medium
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(arch/arm/src/armv8\-m/mpu\.h)(/|$)
+    role: presence
+    spec: high
+C1e.5:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(BUILD_PROTECTED|CONFIG_ARM_MPU)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(pthread_create|stm32_allocateheap|task_create)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(arch/arm/src/armv8\-m/mpu\.h|arch/arm/src/stm32u5/stm32_allocateheap\.c|mm/Kconfig|sched/pthread/pthread_create\.c|sched/task/task_create\.c)(/|$)
+    role: presence
+    spec: high
+C3d.1:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_DEBUG_|CONFIG_DEBUG_FEATURES|_INFO)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(assert|sched_backtrace)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(sched/misc/assert\.c|sched/sched/sched_backtrace\.c)(/|$)
+    role: presence
+    spec: high
+C3d.2:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_FS_PROCFS|CONFIG_FS_PROCFS_EXCLUDE_)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(fs_procfs|fs_procfsmeminfo|fs_procfsproc)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(fs/procfs/fs_procfs\.c|fs/procfs/fs_procfsmeminfo\.c|fs/procfs/fs_procfsproc\.c)(/|$)
+    role: presence
+    spec: high
+C4.3:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_|CONFIG_SYS_RESERVED|arm_svcall)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(arm_svcall)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(arch/arm/src/armv8\-m/arm_svcall\.c|syscall/syscall\.csv)(/|$)
+    role: presence
+    spec: high
+C4.6:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(BUILD_KERNEL|CONFIG_ARCH_ADDRENV|PROTECTED)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(group)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(arch/arm/src/armv8\-m/arm_mpu\.c|sched/group)(/|$)
+    role: presence
+    spec: high
+C5a.2:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_ELF|CONFIG_NXFLAT)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(nxflat)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(arch/arm/src/armv8\-m/arm_mpu\.c|binfmt/elf\.c|binfmt/nxflat\.c)(/|$)
+    role: presence
+    spec: high
+C5b.2:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_ARCH_TRUSTZONE_SECURE|_NONSECURE)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(arm_secure_irq|arm_securefault)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(arch/arm/src/armv8\-m/arm_secure_irq\.c|arch/arm/src/armv8\-m/arm_securefault\.c)(/|$)
+    role: presence
+    spec: high
+C5d.1:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_ARCH_TRUSTZONE_SECURE|_NONSECURE)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(arm_securefault)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(arch/arm/src/armv8\-m/arm_securefault\.c)(/|$)
+    role: presence
+    spec: high
+C5d.2:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(PROTECTED)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(kmm_heap|umm_heap)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(arch/arm/src/armv8\-m/arm_mpu\.c|mm/kmm_heap|mm/umm_heap)(/|$)
+    role: presence
+    spec: high
+C5e.1:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_SIG_DEFAULT|CONFIG_SIG_SIGKILL_ACTION|CONFIG_WATCHDOG|CONFIG_WATCHDOG_AUTOMONITOR|POSIX|SIGBUS|SIGSEGV|SIG_DEFAULT)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(arm_hardfault|arm_memfault|sig_default|task_terminate|watchdog)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(arch/arm/src/armv8\-m/arm_hardfault\.c|arch/arm/src/armv8\-m/arm_memfault\.c|drivers/timers/watchdog\.c|sched/signal/sig_default\.c|sched/task/task_terminate\.c)(/|$)
+    role: presence
+    spec: high
+C5e.2:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_RR_INTERVAL|CONFIG_SCHED_SPORADIC|CONFIG_SCHED_SPORADIC_MAXREPL|POSIX)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(defconfig|sched_setscheduler|sched_sporadic)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(boards/arm/stm32l5/nucleo\-l552ze/configs/nsh/defconfig|boards/arm/stm32u5/b\-u585i\-iot02a/configs/nsh/defconfig|sched/sched/sched_setscheduler\.c|sched/sched/sched_sporadic\.c|syscall/syscall\.csv)(/|$)
+    role: presence
+    spec: high
+C5e.3:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(BUILD_PROTECTED|CONFIG_LIBC_OPEN_MAX|CONFIG_NFILE_DESCRIPTORS_PER_BLOCK|CONFIG_PREALLOC_TIMERS|PREALLOC_IRQCHAIN|PREALLOC_MQ_MSGS)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(fs_files|lib_getrlimit|lib_setrlimit|umm_initialize)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(fs/inode/fs_files\.c|libs/libc/unistd/lib_getrlimit\.c|libs/libc/unistd/lib_setrlimit\.c|mm/umm_heap/umm_initialize\.c|sched/Kconfig)(/|$)
+    role: presence
+    spec: high
+C6.4:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(PROTECTED|mpu_priv_flash)\b
+    role: presence
+    spec: medium
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(arch/arm/src/armv8\-m/mpu\.h)(/|$)
+    role: presence
+    spec: high

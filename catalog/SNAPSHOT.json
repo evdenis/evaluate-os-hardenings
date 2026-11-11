@@ -1,0 +1,45 @@
+{
+  "schema": "evalos.catalog-snapshot/1",
+  "evaluation_review_date": "2026-07-21",
+  "mechanisms": 77,
+  "category_counts": {
+    "C1": 27,
+    "C2": 8,
+    "C3": 9,
+    "C4": 6,
+    "C5": 13,
+    "C6": 5,
+    "C7": 9
+  },
+  "operating_systems": [
+    "linux",
+    "openbsd",
+    "freebsd",
+    "netbsd",
+    "fuchsia",
+    "hurd",
+    "redox",
+    "fiasco",
+    "plan9",
+    "freertos",
+    "zephyr",
+    "contiking",
+    "nuttx",
+    "tock",
+    "sel4"
+  ],
+  "inputs_sha256": {
+    "evaluation/schema/evaluation.schema.json": "7c1bcd9a5edc3e854666804355aeb6c8b60de0fff6179224697516fc68f79fe6",
+    "evaluation/schema/taxonomy.schema.json": "79346b2c5afd92ef1a3a33b39a9205228f9767b68511bf4e9ec2fcd6859d6455",
+    "evaluation/taxonomy.yaml": "34dcb55942789559cee27355c3f35d183a149e56e85a4ea8d2fe68bf40ce9538",
+    "os-hardening-research-spec.md": "981a3112f8f156a8d59dfde53c09642d4455310e85619092ef6cb23323a36358",
+    "strength.md": "ce0809203c09e2d75bd8aea64a29ee0a490ed714f5d8261eb2c78801a81e02da"
+  },
+  "files_sha256": {
+    "rubric.md": "9bc947868ab7099106db7f15effb4818d867ca352068c8bcb8c66c72f922cc1a",
+    "schema/evaluation.schema.json": "737299cfbaf7e8bcec31fda6804d2638e82fe23fa3a875e6b89f8e47616b78e8",
+    "schema/taxonomy.schema.json": "79346b2c5afd92ef1a3a33b39a9205228f9767b68511bf4e9ec2fcd6859d6455",
+    "strength.md": "3adb1548936a09af7ab56680147e2acf2335939644620dc18b20a4a478356853",
+    "taxonomy.yaml": "1a3d2c5c596efebd79d170e9ad23e9f272d6d2696ad8c7c37b30b5342c714878"
+  }
+}

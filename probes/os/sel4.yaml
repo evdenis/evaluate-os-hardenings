@@ -1,0 +1,225 @@
+# Probes mined from this system's reference evaluation by `evalos mine`.
+# They name what the reference already cites, so they are never used in a
+# blind run. Hand-written probes belong here too, tagged origin: curated.
+C1a.3:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(constants|vspace)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(libsel4/include/sel4/constants\.h|src/arch/arm/64/kernel/vspace\.c|src/arch/x86/kernel/boot\.c|src/object/tcb\.c)(/|$)
+    role: presence
+    spec: high
+C1c.2:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(untyped)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(src/kernel/boot\.c|src/object/untyped\.c)(/|$)
+    role: presence
+    spec: high
+C1e.5:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(vspace)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(src/arch/arm/64/kernel/vspace\.c|src/object/cnode\.c|src/object/tcb\.c)(/|$)
+    role: presence
+    spec: high
+C3d.1:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(DEFAULT|KernelDebugBuild|KernelPrinting|PRINTING)\b
+    role: presence
+    spec: medium
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(config\.cmake)(/|$)
+    role: presence
+    spec: high
+C3d.2:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_DEBUG_BUILD|CONFIG_PRINTING|DEFAULT|DEPENDS|HardwareDebugAPI|KernelVerificationBuild|seL4_Debug)\b
+    role: presence
+    spec: medium
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(config\.cmake|libsel4/include/sel4/syscalls\.h)(/|$)
+    role: presence
+    spec: high
+C4.2:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(cspace|objects|objecttype)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(manual/parts/cspace\.tex|manual/parts/objects\.tex|src/object/cnode\.c|src/object/objecttype\.c)(/|$)
+    role: presence
+    spec: high
+C4.3:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(KernelIsMCS|NBSendRecv|NBSendWait|NBWait|ReplyRecv)\b
+    role: presence
+    spec: medium
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(libsel4/include/api/syscall\.xml|src/api/syscall\.c)(/|$)
+    role: presence
+    spec: high
+C4.6:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(vspace)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(src/arch/arm/64/kernel/vspace\.c|src/object/cnode\.c|src/object/tcb\.c)(/|$)
+    role: presence
+    spec: high
+C4.7:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(endpoint)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(src/object/cnode\.c|src/object/endpoint\.c)(/|$)
+    role: presence
+    spec: high
+C5a.1:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(iospace)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(src/arch/arm/object/iospace\.c|src/object/tcb\.c)(/|$)
+    role: presence
+    spec: high
+C5d.1:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(intro)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(manual/parts/intro\.tex|src)(/|$)
+    role: presence
+    spec: high
+C5d.2:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(endpoint)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(src/object/cnode\.c|src/object/endpoint\.c)(/|$)
+    role: presence
+    spec: high
+C5e.1:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(KernelIsMCS)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(faulthandler|threads)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(manual/parts/threads\.tex|src/kernel/faulthandler\.c|src/kernel/thread\.c)(/|$)
+    role: presence
+    spec: high
+C5e.2:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(DEFAULT|KernelIsMCS|KernelStaticMaxPeriodUs|sel4)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(sporadic|threads)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(config\.cmake|include/kernel/sporadic\.h|manual/parts/threads\.tex|src/kernel/sporadic\.c|src/kernel/thread\.c)(/|$)
+    role: presence
+    spec: high
+C5e.3:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(objects|untyped)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(manual/parts/objects\.tex|src/object/cnode\.c|src/object/untyped\.c)(/|$)
+    role: presence
+    spec: high

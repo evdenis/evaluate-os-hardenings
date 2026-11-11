@@ -1,0 +1,368 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/evdenis/os-hardening-evaluation/evaluation/schema/evaluation.schema.json",
+  "title": "Per-OS Hardening Evaluation",
+  "description": "Structural schema for evaluation/evaluation-{os}.yaml. Cross-field invariants (T = min(T_age, T_maintained), every taxonomy mechanism present, H(M) range, xref_target points to a real mechanism) are enforced separately by scripts/scoring_lib.py.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "os",
+    "schema_version",
+    "default_config",
+    "baseline_class",
+    "mechanisms"
+  ],
+  "properties": {
+    "os": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_]*(-arm64)?$"
+    },
+    "schema_version": {
+      "const": 1
+    },
+    "default_config": {
+      "type": "string",
+      "minLength": 1
+    },
+    "baseline_class": {
+      "type": "string",
+      "enum": [
+        "shipped-default",
+        "distribution",
+        "board-representative",
+        "hardened-opt-in",
+        "assurance-build"
+      ],
+      "description": "Production-representativeness class of default_config (spec §5.2): shipped-default = the upstream out-of-box kernel/config; distribution = a distro's deployed config; board-representative = a representative board/port where the project has no single default; hardened-opt-in = a posture more hardened than the upstream default (opt-in features pinned on); assurance-build = a restricting build chosen for its assurance properties. D is scored under the declared pinned baseline (§4.1 pinned-baseline convention); this field makes non-default pins visible."
+    },
+    "comparator_configs": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "arm64_default_config": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Supplementary AArch64 baseline config. Used as default_config when the file is loaded as a derived '-arm64' os (the {base}-arm64 ids in scoring_lib.DERIVED_OS, e.g. linux-arm64)."
+    },
+    "arm64_comparator_configs": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "mechanisms": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/mechanismId"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/evaluationMechanism"
+      }
+    }
+  },
+  "$defs": {
+    "mechanismId": {
+      "type": "string",
+      "pattern": "^C[1-7][a-z]?\\.[0-9]+$"
+    },
+    "score03": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3
+    },
+    "score03Nullable": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 3
+    },
+    "isoDate": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "isoDateOrPartial": {
+      "type": "string",
+      "description": "ISO date (YYYY-MM-DD) or a justified partial date (YYYY-MM or YYYY).",
+      "pattern": "^[0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?$"
+    },
+    "implementation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "config_options": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "source_files": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "default_state": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "commit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hash",
+        "date",
+        "description"
+      ],
+      "properties": {
+        "hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "repo": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_]*$",
+          "description": "Repository ID from taxonomy.yaml companion_repos; omitted for the canonical OS repository."
+        },
+        "date": {
+          "$ref": "#/$defs/isoDateOrPartial"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "evaluationMechanism": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "scored",
+            "na",
+            "xref",
+            "needs_evidence",
+            "not_started"
+          ]
+        },
+        "P": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "enum": [
+            0,
+            1,
+            null
+          ]
+        },
+        "D": {
+          "$ref": "#/$defs/score03"
+        },
+        "S": {
+          "$ref": "#/$defs/score03"
+        },
+        "A": {
+          "$ref": "#/$defs/score03"
+        },
+        "T": {
+          "$ref": "#/$defs/score03"
+        },
+        "T_age": {
+          "$ref": "#/$defs/score03Nullable"
+        },
+        "T_maintained": {
+          "$ref": "#/$defs/score03Nullable"
+        },
+        "implementation": {
+          "$ref": "#/$defs/implementation"
+        },
+        "commits": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/commit"
+          }
+        },
+        "discussions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https?://"
+          }
+        },
+        "references": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "bypass_references": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "fork_notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "rationale": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "last_updated": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/isoDate"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "arm64": {
+          "$ref": "#/$defs/arm64Overlay"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "scored"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "P",
+              "D",
+              "S",
+              "A",
+              "T"
+            ],
+            "properties": {
+              "P": {
+                "type": "integer",
+                "enum": [
+                  0,
+                  1
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "na"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "P": {
+                "type": "null"
+              },
+              "D": {
+                "const": 0
+              },
+              "S": {
+                "const": 0
+              },
+              "A": {
+                "const": 0
+              },
+              "T": {
+                "const": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "xref"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "D": {
+                "const": 0
+              },
+              "S": {
+                "const": 0
+              },
+              "A": {
+                "const": 0
+              },
+              "T": {
+                "const": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    "arm64Overlay": {
+      "description": "Per-mechanism AArch64 re-score, deep-merged over the x86 base when the file is loaded as a derived '-arm64' os (the {base}-arm64 ids in scoring_lib.DERIVED_OS, e.g. linux-arm64). Reuses evaluationMechanism's structure and cross-field conditionals; the only difference is that a nested arm64 key is forbidden.",
+      "allOf": [
+        {
+          "$ref": "#/$defs/evaluationMechanism"
+        },
+        {
+          "properties": {
+            "arm64": false
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,349 @@
+# Probes mined from this system's reference evaluation by `evalos mine`.
+# They name what the reference already cites, so they are never used in a
+# blind run. Hand-written probes belong here too, tagged origin: curated.
+C1a.1:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(x86_64\-unknown\-kernel)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(Cargo\.toml|Makefile|targets/x86_64\-unknown\-kernel\.json)(/|$)
+    role: presence
+    spec: high
+C1a.3:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CLAC|SMAP|STAC)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(consts|usercopy)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(src/arch/x86_64/consts\.rs|src/arch/x86_64/mod\.rs|src/memory/mod\.rs|src/syscall/usercopy\.rs)(/|$)
+    role: presence
+    spec: high
+C1a.5:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(arithmetic_side_effects)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(linked_list)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(Cargo\.toml|src/allocator/linked_list\.rs)(/|$)
+    role: presence
+    spec: high
+C1a.7:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(TODO|indexing_slicing)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(rust\-toolchain)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(Cargo\.toml|rust\-toolchain\.toml|src/main\.rs)(/|$)
+    role: presence
+    spec: high
+C1b.1:
+  probes:
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(src/context/context\.rs|src/context/memory\.rs|src/memory/mod\.rs|src/scheme/mod\.rs)(/|$)
+    role: presence
+    spec: high
+C1b.3:
+  probes:
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(src/memory/mod\.rs)(/|$)
+    role: presence
+    spec: high
+C1b.4:
+  probes:
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(src/context/context\.rs|src/context/mod\.rs|src/memory/mod\.rs|src/scheme/mod\.rs)(/|$)
+    role: presence
+    spec: high
+C1c.1:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(usercopy)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(src/syscall/usercopy\.rs)(/|$)
+    role: presence
+    spec: high
+C1c.2:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(linked_list)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(src/allocator/linked_list\.rs|src/memory/mod\.rs)(/|$)
+    role: presence
+    spec: high
+C1e.1:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(alternative|trampoline|x86_64)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(linkers/x86_64\.ld|src/arch/x86_64/alternative\.rs|src/asm/x86_64/trampoline\.asm|src/startup/memory\.rs)(/|$)
+    role: presence
+    spec: high
+C1e.3:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(alternative)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(src/arch/x86_64/alternative\.rs|src/startup/memory\.rs)(/|$)
+    role: presence
+    spec: high
+C1e.4:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(misc)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(src/arch/x86_64/misc\.rs|src/arch/x86_shared/device/cpu\.rs)(/|$)
+    role: presence
+    spec: high
+C1e.5:
+  probes:
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(src/arch/x86_shared/gdt\.rs|src/context/context\.rs)(/|$)
+    role: presence
+    spec: high
+C1f.1:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(rust\-toolchain)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(Cargo\.toml|rust\-toolchain\.toml|src/asm|src/main\.rs)(/|$)
+    role: presence
+    spec: high
+C3b.1:
+  probes:
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(Cargo\.toml|src/arch/x86_shared/gdt\.rs|src/arch/x86_shared/pti\.rs|src/startup/memory\.rs)(/|$)
+    role: presence
+    spec: high
+C3b.2:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CPUID)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(alternative|debugger)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(src/arch/x86_64/alternative\.rs|src/arch/x86_64/mod\.rs|src/arch/x86_shared/interrupt/exception\.rs|src/debugger\.rs)(/|$)
+    role: presence
+    spec: high
+C3d.1:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(debug|schemes)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(src/scheme/debug\.rs)(/|$)
+    role: presence
+    spec: high
+C3d.2:
+  probes:
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(Cargo\.toml|src/scheme/memory\.rs|src/scheme/proc\.rs|src/scheme/sys/mod\.rs)(/|$)
+    role: presence
+    spec: high
+C4.2:
+  probes:
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(src/context/context\.rs|src/scheme/mod\.rs)(/|$)
+    role: presence
+    spec: high
+C4.3:
+  probes:
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(src/scheme/mod\.rs|src/syscall/mod\.rs)(/|$)
+    role: presence
+    spec: high
+C4.6:
+  probes:
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(src/context/context\.rs|src/context/memory\.rs|src/scheme/mod\.rs|src/syscall/process\.rs)(/|$)
+    role: presence
+    spec: high
+C4.7:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(ptrace)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(src/ptrace\.rs|src/scheme/proc\.rs)(/|$)
+    role: presence
+    spec: high
+C5a.1:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(drivers|schemes)[._/-]
+    role: presence
+    spec: low
+C5d.1:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(schemes)[._/-]
+    role: presence
+    spec: low
+C5d.2:
+  probes:
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(src/context/context\.rs|src/scheme/mod\.rs|src/syscall/process\.rs)(/|$)
+    role: presence
+    spec: high
+C5e.1:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(panic|user)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(src/arch/x86_shared/idt\.rs|src/panic\.rs|src/scheme/user\.rs)(/|$)
+    role: presence
+    spec: high
+C5e.2:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(clint|switch)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(src/arch/aarch64/interrupt/irq\.rs|src/arch/riscv64/device/irqchip/clint\.rs|src/arch/x86_shared/interrupt/irq\.rs|src/context/context\.rs|src/context/switch\.rs)(/|$)
+    role: presence
+    spec: high
+C5e.3:
+  probes:
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(src/context/context\.rs|src/context/mod\.rs|src/memory/mod\.rs)(/|$)
+    role: presence
+    spec: high
+C6.4:
+  probes:
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(src/scheme/memory\.rs|src/startup/memory\.rs)(/|$)
+    role: presence
+    spec: high

@@ -1,0 +1,251 @@
+{
+ "agreement": {
+  "A": {
+   "compared": 27,
+   "exact_pct": 96.3,
+   "kappa": 0.867
+  },
+  "D": {
+   "compared": 27,
+   "exact_pct": 96.3,
+   "kappa": 0.934
+  },
+  "S": {
+   "compared": 27,
+   "exact_pct": 81.5,
+   "kappa": 0.237
+  },
+  "T_age": {
+   "compared": 27,
+   "exact_pct": 96.3,
+   "kappa": 0.481
+  },
+  "T_maintained": {
+   "compared": 27,
+   "exact_pct": 96.3,
+   "kappa": 0.867
+  },
+  "presence": {
+   "compared": 76,
+   "exact_pct": 100.0,
+   "kappa": 1.0
+  }
+ },
+ "conflicts": [
+  {
+   "A": {
+    "A": 3,
+    "D": 3,
+    "S": 2,
+    "T_age": 3,
+    "T_maintained": 2,
+    "presence": "present"
+   },
+   "B": {
+    "A": 3,
+    "D": 3,
+    "S": 3,
+    "T_age": 3,
+    "T_maintained": 2,
+    "presence": "present"
+   },
+   "C": {
+    "A": 3,
+    "D": 3,
+    "S": 3,
+    "T_age": 3,
+    "T_maintained": 2,
+    "presence": "present"
+   },
+   "cells": [
+    "S"
+   ],
+   "mechanism": "C1a.3"
+  },
+  {
+   "A": {
+    "A": 3,
+    "D": 3,
+    "S": 2,
+    "T_age": 3,
+    "T_maintained": 3,
+    "presence": "present"
+   },
+   "B": {
+    "A": 3,
+    "D": 3,
+    "S": 3,
+    "T_age": 3,
+    "T_maintained": 3,
+    "presence": "present"
+   },
+   "C": {
+    "A": 3,
+    "D": 3,
+    "S": 3,
+    "T_age": 3,
+    "T_maintained": 3,
+    "presence": "present"
+   },
+   "cells": [
+    "S"
+   ],
+   "mechanism": "C1b.1"
+  },
+  {
+   "A": {
+    "A": 3,
+    "D": 3,
+    "S": 2,
+    "T_age": 3,
+    "T_maintained": 3,
+    "presence": "present"
+   },
+   "B": {
+    "A": 3,
+    "D": 3,
+    "S": 1,
+    "T_age": 3,
+    "T_maintained": 3,
+    "presence": "present"
+   },
+   "C": {
+    "A": 3,
+    "D": 3,
+    "S": 1,
+    "T_age": 3,
+    "T_maintained": 3,
+    "presence": "present"
+   },
+   "cells": [
+    "S"
+   ],
+   "mechanism": "C1b.2"
+  },
+  {
+   "A": {
+    "A": 2,
+    "D": 2,
+    "S": 2,
+    "T_age": 3,
+    "T_maintained": 2,
+    "presence": "present"
+   },
+   "B": {
+    "A": 2,
+    "D": 2,
+    "S": 2,
+    "T_age": 3,
+    "T_maintained": 3,
+    "presence": "present"
+   },
+   "C": {
+    "A": 2,
+    "D": 2,
+    "S": 2,
+    "T_age": 3,
+    "T_maintained": 3,
+    "presence": "present"
+   },
+   "cells": [
+    "T_maintained"
+   ],
+   "mechanism": "C1e.3"
+  },
+  {
+   "A": {
+    "A": 3,
+    "D": 3,
+    "S": 2,
+    "T_age": 3,
+    "T_maintained": 3,
+    "presence": "present"
+   },
+   "B": {
+    "A": 3,
+    "D": 2,
+    "S": 1,
+    "T_age": 3,
+    "T_maintained": 3,
+    "presence": "present"
+   },
+   "C": {
+    "A": 3,
+    "D": 2,
+    "S": 2,
+    "T_age": 3,
+    "T_maintained": 3,
+    "presence": "present"
+   },
+   "cells": [
+    "D",
+    "S"
+   ],
+   "mechanism": "C3d.2"
+  },
+  {
+   "A": {
+    "A": 2,
+    "D": 1,
+    "S": 2,
+    "T_age": 3,
+    "T_maintained": 3,
+    "presence": "present"
+   },
+   "B": {
+    "A": 2,
+    "D": 1,
+    "S": 2,
+    "T_age": 1,
+    "T_maintained": 3,
+    "presence": "present"
+   },
+   "C": {
+    "A": 2,
+    "D": 1,
+    "S": 2,
+    "T_age": 1,
+    "T_maintained": 3,
+    "presence": "present"
+   },
+   "cells": [
+    "T_age"
+   ],
+   "mechanism": "C4.3"
+  },
+  {
+   "A": {
+    "A": 2,
+    "D": 2,
+    "S": 1,
+    "T_age": 3,
+    "T_maintained": 3,
+    "presence": "present"
+   },
+   "B": {
+    "A": 3,
+    "D": 2,
+    "S": 2,
+    "T_age": 3,
+    "T_maintained": 3,
+    "presence": "present"
+   },
+   "C": {
+    "A": 2,
+    "D": 2,
+    "S": 2,
+    "T_age": 3,
+    "T_maintained": 3,
+    "presence": "present"
+   },
+   "cells": [
+    "A",
+    "S"
+   ],
+   "mechanism": "C5e.2"
+  }
+ ],
+ "needs_human": [],
+ "settled": 76,
+ "unresolved": []
+}

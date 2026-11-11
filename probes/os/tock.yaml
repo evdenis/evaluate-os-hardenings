@@ -1,0 +1,343 @@
+# Probes mined from this system's reference evaluation by `evalos mine`.
+# They name what the reference already cites, so they are never used in a
+# blind run. Hand-written probes belong here too, tagged origin: curated.
+C1a.1:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(ReadWriteOnly)\b
+    role: presence
+    spec: medium
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(arch/cortex\-m/src/mpu\.rs|kernel/src/process\.rs|kernel/src/process_standard\.rs)(/|$)
+    role: presence
+    spec: high
+C1a.2:
+  probes:
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(arch/cortex\-m/src/mpu\.rs|kernel/src/platform/mpu\.rs|kernel/src/process_standard\.rs)(/|$)
+    role: presence
+    spec: high
+C1a.3:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(grant|processbuffer)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(kernel/src/grant\.rs|kernel/src/processbuffer\.rs|kernel/src/syscall\.rs)(/|$)
+    role: presence
+    spec: high
+C1a.5:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(codereview)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(arch/cortex\-m/src/syscall\.rs|doc/CodeReview\.md)(/|$)
+    role: presence
+    spec: high
+C1a.7:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(codereview|processbuffer)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(doc/CodeReview\.md|kernel/src/capabilities\.rs|kernel/src/processbuffer\.rs)(/|$)
+    role: presence
+    spec: high
+C1b.4:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(deferred_call|list)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(kernel/src/collections/list\.rs|kernel/src/deferred_call\.rs)(/|$)
+    role: presence
+    spec: high
+C1c.1:
+  probes:
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(kernel/src)(/|$)
+    role: presence
+    spec: high
+C1e.1:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(ReadExecuteOnly|ReadWriteOnly)\b
+    role: presence
+    spec: medium
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(arch/cortex\-m/src/mpu\.rs|kernel/src/platform/mpu\.rs|kernel/src/process_standard\.rs)(/|$)
+    role: presence
+    spec: high
+C1e.3:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(boards)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(arch/cortex\-m/src/mpu\.rs|boards)(/|$)
+    role: presence
+    spec: high
+C1e.5:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(grant)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(kernel/src/grant\.rs|kernel/src/process_standard\.rs)(/|$)
+    role: presence
+    spec: high
+C1f.1:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(codereview|externaldependencies)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(capsules/core/src/lib\.rs|doc/CodeReview\.md|doc/ExternalDependencies\.md|kernel/src/capabilities\.rs|kernel/src/lib\.rs)(/|$)
+    role: presence
+    spec: high
+C3d.1:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(debug_load_processes|debug_panics|trace_syscalls)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(debug|process_printer)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(kernel/src/config\.rs|kernel/src/debug\.rs|kernel/src/process_printer\.rs)(/|$)
+    role: presence
+    spec: high
+C3d.2:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(introspection)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(kernel/src/capabilities\.rs|kernel/src/introspection\.rs)(/|$)
+    role: presence
+    spec: high
+C4.2:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(process_checker|storage_permissions)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(kernel/src/capabilities\.rs|kernel/src/process_checker\.rs|kernel/src/storage_permissions\.rs)(/|$)
+    role: presence
+    spec: high
+C4.3:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(scheduler|trd104\-syscalls)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(doc/reference/trd104\-syscalls\.md|kernel/src/kernel\.rs|kernel/src/scheduler\.rs|kernel/src/syscall\.rs)(/|$)
+    role: presence
+    spec: high
+C4.5:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(process_checker|process_loading|trd\-appid)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(boards/nordic/nrf52840dk/src/main\.rs|doc/reference/trd\-appid\.md|kernel/src/process_checker\.rs|kernel/src/process_loading\.rs)(/|$)
+    role: presence
+    spec: high
+C4.6:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(process_policies|storage_permissions)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(kernel/src/ipc\.rs|kernel/src/process_policies\.rs|kernel/src/process_standard\.rs|kernel/src/storage_permissions\.rs)(/|$)
+    role: presence
+    spec: high
+C5a.1:
+  probes:
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(capsules|kernel/src/capabilities\.rs)(/|$)
+    role: presence
+    spec: high
+C5c.2:
+  probes:
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(capsules|kernel/src/capabilities\.rs)(/|$)
+    role: presence
+    spec: high
+C5d.1:
+  probes:
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(README\.md|capsules|kernel)(/|$)
+    role: presence
+    spec: high
+C5d.2:
+  probes:
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(kernel/src/capabilities\.rs|kernel/src/ipc\.rs|kernel/src/process_standard\.rs)(/|$)
+    role: presence
+    spec: high
+C5e.1:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(PanicFaultPolicy|ProcessFaultPolicy|WatchDog|nRF52840DK|process_policies)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(process_policies|watchdog)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(boards/nordic/nrf52840dk/src/main\.rs|capsules/system/src/process_policies\.rs|kernel/src/platform/watchdog\.rs|kernel/src/process\.rs)(/|$)
+    role: presence
+    spec: high
+C5e.2:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(DEFAULT_TIMESLICE_US|RoundRobinSched|SchedulerTimer|SysTick|cortexm4|nRF52840DK)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(round_robin)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(boards/nordic/nrf52840dk/src/lib\.rs|kernel/src/kernel\.rs|kernel/src/scheduler/round_robin\.rs|kernel/src/syscall\.rs)(/|$)
+    role: presence
+    spec: high
+C5e.3:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(grant)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(kernel/src/grant\.rs|kernel/src/ipc\.rs|kernel/src/process_standard\.rs)(/|$)
+    role: presence
+    spec: high
+C6.4:
+  probes:
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(arch/cortex\-m/src/mpu\.rs|capsules)(/|$)
+    role: presence
+    spec: high
+C6.5:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(process_checker|process_loading|signature|trd\-appid|trd\-digest|trd\-public\-private\-keys)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(boards/nordic/nrf52840dk/src/main\.rs|capsules/system/src/process_checker/signature\.rs|doc/reference/trd\-appid\.md|doc/reference/trd\-digest\.md|doc/reference/trd\-public\-private\-keys\.md|kernel/src/process_checker\.rs|kernel/src/process_loading\.rs|libraries/tock\-tbf/src/types\.rs)(/|$)
+    role: presence
+    spec: high

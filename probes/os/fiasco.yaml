@@ -1,0 +1,393 @@
+# Probes mined from this system's reference evaluation by `evalos mine`.
+# They name what the reference already cites, so they are never used in a
+# blind run. Hand-written probes belong here too, tagged origin: curated.
+C1a.3:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(entry_frame|mem_space\-ia32|thread\-ipc|utcb_support)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(src/kern/entry_frame\.cpp|src/kern/ia32/mem_space\-ia32\.cpp|src/kern/thread\-ipc\.cpp|src/kern/utcb_support\.cpp)(/|$)
+    role: presence
+    spec: high
+C1b.1:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(kobject|mapdb|slab_cache)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(src/kern/context\.cpp|src/kern/kobject\.cpp|src/kern/mapdb\.cpp|src/lib/libk/slab_cache\.cpp)(/|$)
+    role: presence
+    spec: high
+C1c.1:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(kmem_slab|slab_cache)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(src/kern/context\.cpp|src/kern/kmem_slab\.cpp|src/lib/libk/slab_cache\.cpp)(/|$)
+    role: presence
+    spec: high
+C1e.1:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(AMD64|BIT64|CONFIG_KERNEL_NX|amd64)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(kmem\-ia32|paging\-ia32)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(src/kern/ia32/kmem\-ia32\.cpp|src/kern/ia32/paging\-ia32\.cpp|src/kernel\.amd64\.ld)(/|$)
+    role: presence
+    spec: high
+C1e.4:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(cpu\-ia32|regdefs)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(src/kern/ia32/cpu\-ia32\.cpp|src/kern/ia32/regdefs\.h)(/|$)
+    role: presence
+    spec: high
+C1e.5:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(cpu\-ia32|kmem\-ia32)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(src/kern/context\.cpp|src/kern/ia32/cpu\-ia32\.cpp|src/kern/ia32/kmem\-ia32\.cpp|src/kernel\.amd64\.ld)(/|$)
+    role: presence
+    spec: high
+C3b.1:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_INTEL_IA32_BRANCH_BARRIERS|CONFIG_INTEL_ITS_MITIGATION|CONFIG_INTEL_MDS_MITIGATION|CONFIG_KERNEL_ISOLATION|CPU_LOCAL_MAP|INTEL_IA32_BRANCH_BARRIERS|KERNEL_ISOLATION|NO_IO_PAGEFAULT|NO_LDT|amd64)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(cpu\-64|thread\-ia32\-64)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(src/Kconfig|src/kern/ia32/64/cpu\-64\.cpp|src/kern/ia32/64/low_level\.h|src/kern/ia32/64/thread\-ia32\-64\.cpp)(/|$)
+    role: presence
+    spec: high
+C3b.2:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(cpu\-ia32|regdefs)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(src/kern/ia32/cpu\-ia32\.cpp|src/kern/ia32/regdefs\.h)(/|$)
+    role: presence
+    spec: high
+C3d.1:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_JDB)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(printf)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(src/jdb|src/lib/libc/glue/printf\.c)(/|$)
+    role: presence
+    spec: high
+C4.2:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(capability|kobject|obj_space|obj_space_types)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(src/kern/kobject\.cpp|src/kern/obj_space\.cpp|src/kern/obj_space_types\.cpp|src/kern/syscalls\.cpp)(/|$)
+    role: presence
+    spec: high
+C4.3:
+  probes:
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(src/kern/syscalls\.cpp)(/|$)
+    role: presence
+    spec: high
+C4.6:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(app_task|mem_space|obj_space|space)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(src/kern/mem_space\.cpp|src/kern/obj_space\.cpp|src/kern/space\.cpp|src/kern/task\.cpp)(/|$)
+    role: presence
+    spec: high
+C4.7:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(thread_object)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(src/kern/context\.cpp|src/kern/syscalls\.cpp|src/kern/thread\.cpp|src/kern/thread_object\.cpp)(/|$)
+    role: presence
+    spec: high
+C5a.1:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(intel_iommu|sigma0)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(src/kern/ia32/intel_iommu\.cpp|src/kern/task\.cpp)(/|$)
+    role: presence
+    spec: high
+C5c.1:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_IOMMU|HAS_IOMMU_OPTION|IOMMU|SMMU)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(acpi_dmar|dmar_space|dmar_space\-smmuv2|dmar_space\-smmuv3|intel_iommu|iommu\-arm)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(src/kern/acpi_dmar\.cpp|src/kern/arm/dmar_space\-smmuv2\.cpp|src/kern/arm/dmar_space\-smmuv3\.cpp|src/kern/arm/iommu\-arm\.cpp|src/kern/ia32/dmar_space\.cpp|src/kern/ia32/intel_iommu\.cpp)(/|$)
+    role: presence
+    spec: high
+C5d.1:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(sigma0)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(src/kern/task\.cpp|src/kern/thread\.cpp)(/|$)
+    role: presence
+    spec: high
+C5d.2:
+  probes:
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(capability|factory|kobject)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(src/kern/factory\.cpp|src/kern/kobject\.cpp|src/kern/task\.cpp)(/|$)
+    role: presence
+    spec: high
+C5e.1:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_WATCHDOG|HAS_WATCHDOG_OPTION|amd64|exit_handler)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(app_task|lua_exec|thread\-ia32|thread\-ipc|watchdog\-ia32)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(src/Kconfig|src/kern/ia32/thread\-ia32\.cpp|src/kern/ia32/watchdog\-ia32\.cpp|src/kern/thread\-ipc\.cpp)(/|$)
+    role: presence
+    spec: high
+C5e.2:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_SCHED_DEF_TIME_SLICE|CONFIG_SCHED_FIXED_PRIO)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(sched_context|sched_context\-fixed_prio|sched_proxy)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(src/Kconfig|src/kern/sched_context\-fixed_prio\.cpp|src/kern/sched_context\.cpp)(/|$)
+    role: presence
+    spec: high
+C5e.3:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(App_env|create_factory|quota_bytes)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(alloc|factory|quota|ram_quota)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(src/kern/factory\.cpp|src/kern/ram_quota\.cpp)(/|$)
+    role: presence
+    spec: high
+C6.4:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_KERNEL_NX)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(kmem\-arm|paging\-ia32)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(src/kern/arm/kmem\-arm\.cpp|src/kern/ia32/paging\-ia32\.cpp)(/|$)
+    role: presence
+    spec: high
+C7a.2:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(AMD64|CONFIG_INTEL_IA32_BRANCH_BARRIERS|CONFIG_INTEL_ITS_MITIGATION|CONFIG_KERNEL_ISOLATION|IBPB|IBRS|INTEL_IA32_BRANCH_BARRIERS|KERNEL_ISOLATION|MSRs|STIBP)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(entry\-native|makeconf)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(src/Kconfig|src/Makeconf\.amd64|src/kern/ia32/64/entry\-native\.S|src/kern/ia32/64/low_level\.h)(/|$)
+    role: presence
+    spec: high
+C7c.1:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_INTEL_MDS_MITIGATION|CONFIG_KERNEL_ISOLATION|KERNEL_ISOLATION)\b
+    role: presence
+    spec: medium
+  - id: files
+    kind: path
+    origin: mined
+    pattern: (?i)(^|/)(entry\-native)[._/-]
+    role: presence
+    spec: low
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(src/Kconfig|src/kern/ia32/64/entry\-native\.S|src/kern/ia32/64/low_level\.h)(/|$)
+    role: presence
+    spec: high
+C7c.2:
+  probes:
+  - id: terms
+    kind: regex
+    origin: mined
+    pattern: \b(CONFIG_INTEL_IA32_BRANCH_BARRIERS|STIBP)\b
+    role: presence
+    spec: medium
+  - id: cited
+    kind: path
+    origin: mined
+    pattern: ^(src/Kconfig|src/kern/ia32/64/low_level\.h)(/|$)
+    role: presence
+    spec: high
