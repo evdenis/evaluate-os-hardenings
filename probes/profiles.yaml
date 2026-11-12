@@ -28,7 +28,10 @@ ignore:
   - '(^|/)\.git/'
   - '(^|/)(tests?|testing|testsuite|unittests?|unit_tests|selftests|kunit|regress|fuzz|benchmarks?)/'
   - '(^|/)(samples?|examples?|demos?|snippets)/'
-  - '(^|/)(third_party|thirdparty|vendor|external|contrib|prebuilt)/'
+  - '(^|/)(third_party|thirdparty|vendor|external|contrib|prebuilt|gnu)/'
+  # Sources of a compiler or debugger bundled with the system: a toolchain that
+  # implements a hardening feature is not a kernel that uses it.
+  - '(^|/)(llvm|llvm-project|compiler-rt|libcxx|libcxxabi|lld|lldb|binutils[^/]*|gdb)/'
   - '(^|/)(translations|LICENSES)/'
 
 scopes:

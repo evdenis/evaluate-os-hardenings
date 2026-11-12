@@ -220,6 +220,7 @@ def submit(
 
 def import_answers(
     source_root: Path,
+    source_items: dict[str, dict],
     run_root: Path,
     os_id: str,
     items: dict[str, dict],
@@ -228,22 +229,30 @@ def import_answers(
 ) -> dict[str, int]:
     """Carry over answers of another run that were given on identical evidence.
 
-    An answer applies when its packet hash and the hash of the arbiters'
-    instructions are both unchanged: the arbiter was shown exactly what a new
-    one would be shown. Everything else stays pending. This is what makes a
-    change to one mechanism's probes or definition cost only that mechanism's
-    votes.
+    An answer applies when the arbiter was shown exactly what a new one would
+    be shown: the packet's evidence (everything but its pins) and the
+    arbiters' instructions are both unchanged, and the answer was valid for
+    the packet it was given on. Everything else stays pending. This is what
+    makes a change to one probe, one definition or the profile cost only the
+    votes on the packets it actually changes.
     """
     out = {"imported": 0, "stale": 0}
-    for slot in slots:
-        for item, pkt in items.items():
+    for item, pkt in items.items():
+        old = source_items.get(item)
+        same = old is not None and packet.evidence_digest(old) == packet.evidence_digest(pkt)
+        for slot in slots:
             if not needs_decision(pkt) or load(run_root, os_id, slot, item) is not None:
                 continue
             found = load(source_root, os_id, slot, item)
             if found is None:
                 continue
-            if found.get("brief_sha256") == brief_sha256 and usable(found, pkt):
-                write(run_root, found)
+            if same and found.get("brief_sha256") == brief_sha256 and usable(found, old):
+                carried = {
+                    **found,
+                    "packet_sha256": pkt["sha256"],
+                    "carried_from": found.get("carried_from") or found["packet_sha256"],
+                }
+                write(run_root, carried)
                 out["imported"] += 1
             else:
                 out["stale"] += 1

@@ -345,6 +345,17 @@ def build_fact(
     return body
 
 
+def evidence_digest(packet: dict) -> str:
+    """Hash of what a packet shows, without the pins of how it was produced.
+
+    Two packets with the same evidence digest put the same text in front of an
+    arbiter even if the profile, the catalogue or the tree's commit changed
+    elsewhere, so an answer given on one applies to the other.
+    """
+    body = {key: value for key, value in packet.items() if key not in ("pins", "sha256")}
+    return digest(body)
+
+
 def verify(packet: dict) -> bool:
     """Whether a packet still hashes to the digest it carries."""
     body = {key: value for key, value in packet.items() if key != "sha256"}

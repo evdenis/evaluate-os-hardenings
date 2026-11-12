@@ -456,6 +456,27 @@ class PipelineTests(unittest.TestCase):
             ),
         )
 
+        # Answers carry over to another run when the evidence shown is the
+        # same, and not when the arbiters' instructions changed.
+        self._collect("r7")
+        _, later = pipeline.load_items(self.space, "r7", "toy")
+        later["C1a.1"]["pins"]["review_date"] = "2026-02-02"
+        later["C1a.1"]["sha256"] = packet.digest(
+            {k: v for k, v in later["C1a.1"].items() if k != "sha256"}
+        )
+        self.assertNotEqual(later["C1a.1"]["sha256"], items["C1a.1"]["sha256"])
+        other = self.tmp / "runs" / "r7"
+        for slot, answer in zip(slots, answers, strict=True):
+            decide.submit(root, "toy", slot, items, [answer], "brief-1")
+        outcome = decide.import_answers(root, items, other, "toy", later, slots, "brief-2")
+        self.assertEqual(outcome, {"imported": 0, "stale": 3})
+        outcome = decide.import_answers(root, items, other, "toy", later, slots, "brief-1")
+        self.assertEqual(outcome, {"imported": 3, "stale": 0})
+        self.assertEqual(decide.reconcile(other, "toy", later, slots)["cells"]["C1a.1"]["D"], 2)
+        carried = decide.load(other, "toy", "v1", "C1a.1")
+        assert carried is not None
+        self.assertEqual(carried["carried_from"], items["C1a.1"]["sha256"])
+
         # Two runs of one vote each: they differ exactly where the votes do.
         report = stability.measure(self.taxonomy, root, "toy", items, manifest, 1, slots)
         self.assertEqual(report["pairs_compared"], 3)

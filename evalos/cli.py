@@ -466,8 +466,10 @@ def cmd_decide(args: argparse.Namespace, space: ws.Workspace) -> int:
     if args.action == "import":
         if args.source is None:
             raise SystemExit("decide import needs --from <run id>")
+        _, source_items = _items(space, args.source, args.os_id)
         outcome = decide.import_answers(
             pipeline.run_dir(space, args.source),
+            source_items,
             root,
             args.os_id,
             packets,
