@@ -107,17 +107,22 @@ Findings:
   −4 on Fuchsia. Curated generic probes carry most of the retrieval.
 - **Determinism**: probe rankings were byte-identical across runs (same
   digests). graphify was identical across two rebuilds with
-  `PYTHONHASHSEED=0`. SocratiCode returned a different result set for one of
-  five repeated queries.
+  `PYTHONHASHSEED=0`. SocratiCode returned a different result for one of five
+  immediately repeated queries in one run and three of five in a second run
+  over a fresh index; raged for one of three.
 
-Notes on the four tools named in the request:
+Notes on the four tools named in the request. SocratiCode and raged were each
+run twice; the first attempts with their own container setup failed for
+reasons that belong to the test host, not to the tools (kernel module
+autoloading disabled, no iptables DNAT target, a firewall dropping forwarded
+traffic, a kernel without `CONFIG_NF_CONNTRACK_MARK`).
 
 | Tool | Outcome |
 |---|---|
 | cocoindex-code 0.2.43 | Runs locally with a CLI and JSON output. Writes its index into the indexed tree and appends to the tracked `.gitignore`, so it must be pointed at a copy, never at the clone evidence comes from. Did not finish Linux within the 30-minute / 5 GB budget. |
-| SocratiCode 1.16.2 | MCP only, no CLI. Its managed Docker containers failed on this host (no bridge networking); with hand-started Qdrant and Ollama it indexed Tock in 768 s (CPU embeddings) and returned plausible chunks, one of five queries not repeatable. Smoke test only. |
+| SocratiCode 1.16.2 | MCP only, no CLI. Starts its own Qdrant and Ollama containers with published ports. Indexed Tock in 715 s with those and in 768 s against hand-started services, on CPU both times (its Ollama container requests no GPU); 2.5 GB Qdrant volume for 12,405 chunks; queries answer in 0.1–0.2 s and return plausible chunks, but not repeatably (above). Smoke test only. |
 | graphify 0.9.106 | Code-only graph of Tock in 15 s, no services. The query seeds on label words of the question, so results centre on core files. Measured on Tock only. |
-| raged (commit dbf64d4) | Needs Neo4j and Qdrant; ships only a compose file (unavailable on this host), started by hand. Indexed 817 of Tock's 1,880 files in 886 s using 4.8 GB of memory; ranked test-harness functions first; its full-text half failed on a query containing `^`. Smoke test only. |
+| raged (commit dbf64d4) | Needs Neo4j and Qdrant and ships only a compose file. Indexed 817 of Tock's 1,880 files in 713 s (podman-compose) and 886 s (hand-started services) using 4.8 GB of memory; each CLI query takes about 7.5 s; ranked test-harness functions first; its full-text half failed on a query containing `^`. Smoke test only. |
 
 ## 3. End to end: a blind run on Tock
 
