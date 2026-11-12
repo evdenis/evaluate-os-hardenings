@@ -43,8 +43,8 @@ GAPS = ("none", "implementation-not-shown", "default-not-shown")
 # A batch is what one arbiter reads in one go.
 # Measured cost is per arbiter far more than per packet, so batches are as
 # large as an arbiter can read with care.
-BATCH_MAX_PACKETS = 25
-BATCH_MAX_BYTES = 250_000
+BATCH_MAX_PACKETS = 30
+BATCH_MAX_BYTES = 300_000
 
 
 def decision_path(run_root: Path, os_id: str, slot: str, item: str) -> Path:
