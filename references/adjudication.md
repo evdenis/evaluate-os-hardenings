@@ -52,7 +52,10 @@ stability again afterwards.
 - **Fact** — the surface is absent only if every vote says `no`.
 - **Presence** — the majority. An even split falls back on the rule's proposal.
 - **D** — the median of the values the present-votes' answers give (the lower
-  one of two).
+  one of two). A cited switch counts only when the hit comes from an option
+  probe or lies in a build or configuration file; a switch cited in ordinary
+  source is read as "no switch". Arbiters disagree about those, and they were
+  every remaining difference in D between runs.
 - **S** — the catalogue's nominal value. **A** — from D. **T** — from history.
 - **N/A** — a mechanism is not applicable when its surface fact is `no`,
   whatever was voted on it.

@@ -185,6 +185,13 @@ def profile_data(probes_dir: Path) -> dict:
     return yaml.safe_load((probes_dir / "profiles.yaml").read_text(encoding="utf-8"))
 
 
+def scope_matcher(probes_dir: Path, scope: str):
+    """A predicate telling whether a path belongs to a named file set."""
+    globs = tuple(profile_data(probes_dir)["scopes"].get(scope, ()))
+    probe = Profile(arch="", hw_class="", hw=(), ignore=(), scopes={scope: globs})
+    return lambda path: probe.in_scope(path, scope)
+
+
 def architectures(probes_dir: Path) -> list[str]:
     return sorted(profile_data(probes_dir)["architectures"])
 

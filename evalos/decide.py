@@ -24,10 +24,12 @@ of each arbiter's task are all computed (see ``brief``).
 from __future__ import annotations
 
 import json
+from functools import cache
 from itertools import combinations
 from pathlib import Path
 
-from . import diff, packet, rules
+from . import diff, packet, probes, rules
+from .workspace import PROBES_DIR
 
 SCHEMA = "evalos.decision/3"
 SLOTS = tuple(f"v{index}" for index in range(1, 7))
@@ -125,6 +127,27 @@ def validate(decision: dict, pkt: dict) -> list[str]:
     return errors
 
 
+@cache
+def _build_file():
+    return probes.scope_matcher(PROBES_DIR, "build")
+
+
+def shows_switch(pkt: dict, hid: str | None) -> bool:
+    """Whether a cited hit can show a switch at all.
+
+    Only a hit of an option probe (role ``enable``) or a hit in a build or
+    configuration file can. Arbiters also cite ordinary source lines as
+    switches — a board choosing one implementation, an optional argument — and
+    disagree with each other about those: over three kernels that was every
+    remaining difference in D between two runs, and counting them changed
+    agreement with reference evaluations by two cells in 37.
+    """
+    if hid is None:
+        return False
+    hit = next(item for item in pkt["hits"] if item["hid"] == hid)
+    return hit["role"] == "enable" or _build_file()(hit["path"])
+
+
 def resolved_cells(decision: dict, pkt: dict) -> dict:
     """The cell values one answer amounts to."""
     if pkt["kind"] == "fact":
@@ -133,7 +156,9 @@ def resolved_cells(decision: dict, pkt: dict) -> dict:
         return {"presence": rules.ABSENT}
     return {
         "presence": rules.PRESENT,
-        "D": rules.default_state(decision["switch"] is not None, bool(decision["baseline_on"])),
+        "D": rules.default_state(
+            shows_switch(pkt, decision["switch"]), bool(decision["baseline_on"])
+        ),
     }
 
 

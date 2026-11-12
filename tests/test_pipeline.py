@@ -375,6 +375,12 @@ class PipelineTests(unittest.TestCase):
         )
         cells = decide.settle_mechanism(pkt, [always, always, usual], None)
         self.assertEqual((cells["D"], cells["A"]), (3, 3))
+        # A switch cited in ordinary source is not a switch.
+        in_source = next(h for h in pkt["hits"] if h["path"] == "kernel/guard.c")["hid"]
+        self.assertFalse(decide.shows_switch(pkt, in_source))
+        self.assertTrue(decide.shows_switch(pkt, usual["switch"]))
+        loose = self._answer(pkt, "v1", switch=in_source)
+        self.assertEqual(decide.resolved_cells(loose, pkt)["D"], 3)
         cells = decide.settle_mechanism(pkt, [usual, gone, gone], None)
         self.assertEqual((cells["presence"], cells["rule"]), ("absent", "R-P0-VOTE"))
         self.assertNotIn("D", cells)
