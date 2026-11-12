@@ -1,11 +1,11 @@
-"""Turn packets and settled decisions into evaluation rows.
+"""Turn packets and settled cells into evaluation rows.
 
 Nothing here reads the source tree or asks a model: a row is a pure function of
-its packet and its decision. The arbiter contributes the values and a sentence
-per value; the script writes everything else — status, zeros, T, citations with
-line ranges taken from the packet's hits, introducing commits, the review date —
-and assembles the rationale so the phrases the validator requires ("P=0",
-"S=2", "N/A", the capping prerequisite) are present by construction.
+its packet and its settled cells. Every sentence is assembled by this script
+from the scores and the rule that produced them, and citations are the packet's
+own ranking of hits — so two runs that settle the same cells write the same
+bytes, and the phrases the validator requires ("P=0", "S=2", "N/A", the capping
+prerequisite) are present by construction.
 """
 
 from __future__ import annotations
@@ -44,7 +44,9 @@ def _citations(
     chosen = [hits[hid] for hid in hit_ids if hid in hits]
     if not chosen:
         for role in fallback_roles:
-            chosen += [hits[hid] for hid in pkt["hits_by_role"].get(role, [])]
+            chosen += [
+                hits[hid] for hid in pkt["hits_by_role"].get(role, []) if hits[hid]["in_target"]
+            ]
     out: list[str] = []
     for hit in chosen:
         text = _citation(hit)
@@ -76,9 +78,28 @@ def _zero(status: str, presence: int | None, t: int | None) -> dict:
     }
 
 
-def row_for(pkt: dict, decision: dict | None, review_date: str) -> dict:
-    """Build the evaluation row of one mechanism."""
-    proposal = pkt["proposals"]["presence"]
+D_TEXT = {
+    3: "always on; the evidence shows no supported way to turn it off",
+    2: "on in the evaluated baseline; a supported switch exists",
+    1: "a supported switch exists and the evaluated baseline leaves it off",
+}
+S_TEXT = {
+    3: "stops the attack before it has effect, across the whole surface it protects",
+    2: "stops the attack before it has effect on the principal surface, with gaps",
+    1: "narrow, detect-only or advisory protection",
+}
+A_TEXT = {3: "part of the core design", 2: "an in-tree option or subsystem"}
+ABSENT_TEXT = {
+    "R-P0-NONE": "no probe for this mechanism matches anything in the tree",
+    "R-P0-OOT": "matches exist only in code for other architectures or boards",
+    "R-P0-VOTE": (
+        "the matches in the evaluated target were examined and do not implement this mechanism"
+    ),
+}
+
+
+def row_for(pkt: dict, cells: dict | None, review_date: str, tree: dict) -> dict:
+    """Build the evaluation row of one mechanism from its settled cells."""
     mech = pkt["mechanism"]
     base_impl = {"status": None, "config_options": [], "source_files": [], "default_state": None}
     tail = {
@@ -88,8 +109,11 @@ def row_for(pkt: dict, decision: dict | None, review_date: str) -> dict:
         "bypass_references": [],
         "fork_notes": None,
     }
+    if cells is None:
+        return {"status": "needs_evidence"}
+    presence, rule = cells["presence"], cells["rule"]
 
-    if proposal["value"] == rules.XREF:
+    if presence == rules.XREF:
         return {
             **_zero("xref", 0, 0),
             "implementation": base_impl,
@@ -98,36 +122,28 @@ def row_for(pkt: dict, decision: dict | None, review_date: str) -> dict:
             "last_updated": review_date,
         }
 
-    if decision is None and proposal["rule"] == "R-NA-HW":
-        missing = ", ".join(proposal.get("missing_hw", []))
-        return {
-            **_zero("na", None, None),
-            "implementation": base_impl,
-            **tail,
-            "rationale": (
-                f"N/A: the mechanism requires {missing}, which the evaluated target "
-                f"({pkt['target']['arch']}) does not have; the threat surface it addresses "
-                "does not exist on this platform."
-            ),
-            "last_updated": review_date,
-        }
-
-    if decision is None:
-        return {"status": "needs_evidence"}
-
-    reasons = decision.get("reasons") or {}
-    presence = decision["presence"]
     if presence == rules.NA:
+        if rule == "R-NA-HW":
+            missing = ", ".join(pkt["proposals"]["presence"].get("missing_hw", []))
+            why = (
+                f"the mechanism requires {missing}, which the evaluated target "
+                f"({pkt['target']['arch']}) does not provide"
+            )
+        else:
+            why = (
+                f"the surface this mechanism hardens ({cells['fact']}) does not exist in the "
+                "evaluated kernel"
+            )
         return {
             **_zero("na", None, None),
-            "implementation": {**base_impl, "status": _sentence(reasons.get("presence")) or None},
+            "implementation": {**base_impl, "status": "not applicable"},
             **tail,
-            "rationale": "N/A: " + _sentence(reasons.get("presence")),
+            "rationale": f"N/A: {why}.",
             "last_updated": review_date,
         }
 
     if presence == rules.ABSENT:
-        sources = _citations(pkt, decision.get("evidence") or [], ("surface", "presence"), 3)
+        sources = _citations(pkt, [], ("presence", "enable"), 3) if rule == "R-P0-VOTE" else []
         return {
             **_zero("scored", 0, 0),
             "implementation": {
@@ -137,14 +153,12 @@ def row_for(pkt: dict, decision: dict | None, review_date: str) -> dict:
                 "source_files": sources,
             },
             **tail,
-            "rationale": f"P=0: {_sentence(reasons.get('presence'))} ({_searched(pkt)}.)",
+            "rationale": f"P=0: {ABSENT_TEXT[rule]} ({_searched(pkt)}).",
             "last_updated": review_date,
         }
 
-    t_values = {}
-    for dim in ("T_age", "T_maintained"):
-        t_values[dim] = decision.get(dim, (pkt["proposals"].get(dim) or {}).get("value"))
-    t_age, t_maintained = t_values["T_age"], t_values["T_maintained"]
+    d, s, a = cells["D"], cells["S"], cells["A"]
+    t_age, t_maintained = cells["T_age"], cells["T_maintained"]
     history = pkt.get("history") or {}
     commits = []
     for intro in history.get("introductions") or []:
@@ -158,7 +172,6 @@ def row_for(pkt: dict, decision: dict | None, review_date: str) -> dict:
                 commits.append(entry)
     commits.sort(key=lambda item: (item["date"], item["hash"]))
 
-    overrides = decision.get("overrides") or {}
     maintenance = history.get("maintenance") or {}
     window = history.get("window") or {}
     t_text = f"T_age={t_age}, T_maintained={t_maintained}"
@@ -167,35 +180,39 @@ def row_for(pkt: dict, decision: dict | None, review_date: str) -> dict:
             f" ({maintenance['commits']} substantive commits on the cited files between "
             f"{window.get('since')} and {window.get('until')})"
         )
-    for dim in ("T_age", "T_maintained"):
-        if overrides.get(dim):
-            t_text += f"; {dim} set by review: {_sentence(overrides[dim]).rstrip('.')}"
-    rationale = " ".join(
-        part
-        for part in (
-            f"P=1: {_sentence(reasons.get('presence'))}",
-            f"D={decision['D']}: {_sentence(reasons.get('D'))}",
-            f"S={decision['S']}; decisive property: {_sentence(decision.get('decisive_property'))}",
-            _sentence(reasons.get("S")),
-            f"A={decision['A']}: {_sentence(reasons.get('A'))}",
-            t_text + ".",
+    else:
+        t_text += " (from the history of the tree as a whole)"
+    sources = _citations(pkt, [], ("presence", "enable"), 8)
+    options: list[str] = []
+    if rule == "R-P1-LANG":
+        share = tree["memory-safe-language"]["share_bp"] / 100
+        how = (
+            "provided by construction by the kernel's memory-safe implementation language "
+            f"({share:.1f}% of its core code)"
         )
-        if part
+        if not sources:
+            options = [f"memory-safe implementation language: {share:.1f}% of core code bytes"]
+    else:
+        how = "implemented in the evaluated target (see source_files)"
+    rationale = (
+        f"P=1: {how}. D={d}: {D_TEXT[d]}. S={s}; decisive property: {S_TEXT[s]}. "
+        f"A={a}: {A_TEXT[a]}. {t_text}."
     )
     return {
         "status": "scored",
         "P": 1,
-        "D": decision["D"],
-        "S": decision["S"],
-        "A": decision["A"],
+        "D": d,
+        "S": s,
+        "A": a,
         "T": min(t_age, t_maintained),
         "T_age": t_age,
         "T_maintained": t_maintained,
         "implementation": {
             **base_impl,
-            "status": _sentence(reasons.get("presence")) or None,
-            "source_files": _citations(pkt, decision.get("evidence") or [], ("presence",), 8),
-            "default_state": _sentence(reasons.get("D")) or None,
+            "status": "present",
+            "config_options": options,
+            "source_files": sources,
+            "default_state": D_TEXT[d],
         },
         **tail,
         "commits": commits,
@@ -232,32 +249,39 @@ def explain_caps(taxonomy: dict, evaluation: dict) -> None:
         )
 
 
-def build_evaluation(
-    taxonomy: dict,
-    os_id: str,
-    packets: dict[str, dict],
-    decisions: dict[str, dict],
-    header: dict | None = None,
-) -> dict:
-    """Assemble the whole candidate evaluation of a system."""
-    review_date = scoring_core.review_date_for(taxonomy, os_id) or ""
-    evaluation: dict = {
+def header_for(os_id: str, manifest: dict) -> dict:
+    """The evaluation header, from the run's own inputs and nothing else."""
+    pins = manifest["pins"]
+    target = pins["target"]
+    baseline = ", ".join(target["baseline"]) or "the tree's defaults"
+    return {
         "os": os_id,
         "schema_version": 1,
         "baseline_class": "shipped-default",
-        "default_config": "TBD",
+        "default_config": (
+            f"{os_id} @ {pins['repo']['ref']}, target {target['arch']}, baseline: {baseline}"
+        ),
         "comparator_configs": [],
     }
-    for key, value in (header or {}).items():
-        if key not in {"os", "mechanisms"} and not key.startswith("arm64"):
-            evaluation[key] = value
+
+
+def build_evaluation(
+    taxonomy: dict,
+    os_id: str,
+    items: dict[str, dict],
+    settled: dict[str, dict],
+    manifest: dict,
+) -> dict:
+    """Assemble the whole candidate evaluation of a system."""
+    review_date = manifest["pins"]["review_date"]
+    evaluation: dict = header_for(os_id, manifest)
     rows = {}
     for mechanism in taxonomy["mechanisms"]:
-        pkt = packets.get(mechanism)
+        pkt = items.get(mechanism)
         if pkt is None:
             rows[mechanism] = {"status": "not_started"}
         else:
-            rows[mechanism] = row_for(pkt, decisions.get(mechanism), review_date)
+            rows[mechanism] = row_for(pkt, settled.get(mechanism), review_date, manifest["tree"])
     evaluation["mechanisms"] = rows
     explain_caps(taxonomy, evaluation)
     return evaluation

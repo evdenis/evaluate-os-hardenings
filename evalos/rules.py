@@ -1,11 +1,18 @@
-"""Deterministic proposals derived from evidence.
+"""Deterministic verdicts and proposals derived from evidence.
 
-Rules turn what the probes and the history stage found into proposed cell
-values, each tagged with the rule that produced it and with how much it should
-be trusted. A proposal is never a verdict: ``confidence`` says whether the
-adjudicators only need to confirm it or have to decide it.
+Rules settle every cell that can be settled without judgement and say which
+rule did it. What is left for the arbiters is narrow: whether hits that exist
+in the evaluated target really are the mechanism, and two closed questions each
+about its default state and its strength.
 
-Strength (S) is deliberately absent — it is the one dimension no rule proposes.
+Settled by rule
+  status     cross-references; "not applicable" from the target architecture
+             or from a surface fact; "absent" when nothing in the evaluated
+             target matches; "present" by a memory-safe implementation language
+             for the mechanisms the catalogue marks
+  A          from D (see ``depth``)
+  T_age, T_maintained   from history (see ``packet``)
+  D, S       derived from the arbiters' closed answers (see ``decide``)
 """
 
 from __future__ import annotations
@@ -16,6 +23,7 @@ from .probes import ProbeResult, Profile
 
 # Presence classes, as in goldset.presence_class.
 PRESENT, ABSENT, NA, XREF = "present", "absent", "na", "xref"
+CERTAIN, VOTE = "certain", "vote"
 
 
 def _in_target_files(
@@ -30,34 +38,41 @@ def _in_target_files(
 
 
 def propose_presence(
-    tax: dict, entry: dict, profile: Profile, results: Sequence[ProbeResult]
+    tax: dict,
+    entry: dict,
+    profile: Profile,
+    results: Sequence[ProbeResult],
+    *,
+    surface: dict | None = None,
+    memory_safe: bool = False,
 ) -> dict:
-    """Propose whether a mechanism is present, absent or not applicable.
+    """Settle or propose whether a mechanism is present, absent or not applicable.
 
-    R-XREF     the catalogue scores the mechanism under another id
-    R-NA-HW    the target lacks hardware the mechanism requires
-    R-P1-HIGH  a high-specificity presence or enablement probe hit in target
-    R-P1-MULTI two different medium-specificity presence probes hit in target
-    R-P0-OOT   presence evidence exists only for other architectures or boards
-    R-P0-WEAK  only low-specificity or single medium evidence
-    R-P0-NONE  no presence evidence at all in the searched tree
+    R-XREF        the catalogue scores the mechanism under another id
+    R-NA-HW       the target architecture lacks hardware the mechanism requires
+    R-NA-SURFACE  the surface the mechanism hardens does not exist (settled fact)
+    R-P1-LANG     the kernel's memory-safe language provides it by construction
+    R-P0-NONE     no presence or enablement evidence anywhere in the tree
+    R-P0-OOT      such evidence exists only for other architectures or boards
+    R-P1-HIGH     a high-specificity presence or enablement probe hit in target
+    R-P1-MULTI    two different medium-specificity probes hit in target
+    R-P0-WEAK     only low-specificity or a single medium hit in target
 
-    Only a cross-reference is settled by rule. Every other proposal is a
-    starting point the arbiters confirm or overturn: measured against reference
-    evaluations, even high-specificity hits name the right presence class only
-    about three times in four (a mechanism in the tree is not a mechanism on
-    the target; a missing word is not a missing mechanism).
+    The first six are verdicts (``confidence: certain``). The last three are
+    proposals the arbiters confirm or overturn (``confidence: vote``): a hit in
+    the evaluated target is evidence, not proof.
+
+    ``surface`` is the mechanism's surface fact as far as collection could
+    settle it: ``{"fact": name, "answer": "yes" | "no" | None}``. An answer of
+    None means the arbiters decide the fact; the mechanism is then voted on and
+    becomes "not applicable" afterwards if the fact comes out "no" and the
+    mechanism was not found present.
     """
     if tax.get("xref_target"):
-        return {"value": XREF, "rule": "R-XREF", "confidence": "certain"}
+        return {"value": XREF, "rule": "R-XREF", "confidence": CERTAIN}
     missing = [feature for feature in entry.get("requires_hw") or [] if feature not in profile.hw]
     if missing:
-        return {
-            "value": NA,
-            "rule": "R-NA-HW",
-            "confidence": "medium",
-            "missing_hw": missing,
-        }
+        return {"value": NA, "rule": "R-NA-HW", "confidence": CERTAIN, "missing_hw": missing}
 
     high = _in_target_files(results, "presence", "high") | _in_target_files(
         results, "enable", "high"
@@ -82,32 +97,74 @@ def propose_presence(
         for hit in result.files
     )
     anti = _in_target_files(results, "anti")
-    equivalents = bool(entry.get("equivalents"))
+
+    if entry.get("language_safe") and memory_safe:
+        return {
+            "value": PRESENT,
+            "rule": "R-P1-LANG",
+            "confidence": CERTAIN,
+            "D": 3,
+            "S": int(entry["language_safe"]["S"]),
+        }
+    if surface is not None and surface.get("answer") == "no" and not any_in_target:
+        return {
+            "value": NA,
+            "rule": "R-NA-SURFACE",
+            "confidence": CERTAIN,
+            "fact": surface["fact"],
+        }
 
     proposal: dict
-    if high:
+    if not any_in_target:
         proposal = {
-            "value": PRESENT,
-            "rule": "R-P1-HIGH",
-            "confidence": "low" if anti else "medium",
-            "files": len(high),
+            "value": ABSENT,
+            "rule": "R-P0-OOT" if any_out_of_target else "R-P0-NONE",
+            "confidence": CERTAIN,
         }
+    elif high:
+        proposal = {"value": PRESENT, "rule": "R-P1-HIGH", "confidence": VOTE, "files": len(high)}
     elif len(medium_probes) >= 2:
-        proposal = {"value": PRESENT, "rule": "R-P1-MULTI", "confidence": "low"}
-    elif not any_in_target and any_out_of_target:
-        proposal = {"value": ABSENT, "rule": "R-P0-OOT", "confidence": "medium"}
-    elif any_in_target:
-        proposal = {"value": ABSENT, "rule": "R-P0-WEAK", "confidence": "low"}
+        proposal = {"value": PRESENT, "rule": "R-P1-MULTI", "confidence": VOTE}
     else:
-        proposal = {"value": ABSENT, "rule": "R-P0-NONE", "confidence": "medium"}
-
+        proposal = {"value": ABSENT, "rule": "R-P0-WEAK", "confidence": VOTE}
     if anti:
         proposal["anti_evidence_files"] = len(anti)
-    if proposal["value"] == ABSENT and equivalents:
-        proposal["confidence"] = "low"
-        proposal["note"] = "functional equivalents exist that no lexical probe finds"
+    if surface is not None:
+        proposal["fact"] = surface["fact"]
     return proposal
 
 
 def needs_adjudication(proposal: dict) -> bool:
-    return proposal["confidence"] not in ("certain", "high")
+    return proposal["confidence"] != CERTAIN
+
+
+def depth(default_state: int) -> int:
+    """Architectural depth from the default state.
+
+    A mechanism with no supported switch (D=3) is part of the design (A=3); one
+    that can be configured is an in-tree option (A=2). A=1, a mechanism kept
+    outside the kernel's own tree, cannot be seen from the tree and is not
+    produced. Against 438 present reference rows this agrees on 82.9%, which is
+    what two free-scoring arbiters reached, and it cannot vary between runs.
+    """
+    return 3 if default_state == 3 else 2
+
+
+# Strength from the two closed answers. Only a mechanism that stops the attack
+# before it has effect can score above 1; how much of the surface it covers
+# decides between 2 and 3.
+ENFORCEMENT = ("prevents", "detects", "advisory")
+COVERAGE = ("whole", "principal", "narrow")
+
+
+def strength(enforcement: str, coverage: str) -> int:
+    if enforcement != "prevents" or coverage == "narrow":
+        return 1
+    return 3 if coverage == "whole" else 2
+
+
+def default_state(switch: bool, baseline_on: bool) -> int:
+    """D from the two closed answers: is there a switch, and is it on."""
+    if not switch:
+        return 3
+    return 2 if baseline_on else 1

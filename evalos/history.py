@@ -319,3 +319,42 @@ def maintenance(
         "excluded": {key: value for key, value in excluded.items() if value},
         "hashes": sorted(kept),
     }
+
+
+def tree_history(repo: Path, ref: str, review_date: dt.date, anchor: str) -> dict:
+    """Age and activity of the tree as a whole.
+
+    Used for mechanisms that have no file of their own. A shallow clone cannot
+    show when the tree began, so its age is taken as the oldest bucket.
+    """
+    roots = run_git(repo, "rev-list", "--max-parents=0", ref).split()
+    dates = [
+        parse_date(run_git(repo, "show", "-s", "--format=%aI", root).strip()) for root in roots
+    ]
+    shallow = run_git(repo, "rev-parse", "--is-shallow-repository").strip() == "true"
+    oldest = min(dates) if dates else None
+    age = 3 if shallow or oldest is None else bucket_age(oldest, review_date)
+    span = window(repo, ref, review_date, anchor)
+    commits = 0
+    if span is not None:
+        commits = int(
+            run_git(
+                repo,
+                "rev-list",
+                "--count",
+                "--no-merges",
+                "--since-as-filter",
+                f"{span.since.isoformat()}T00:00:00",
+                "--until",
+                f"{span.until.isoformat()}T23:59:59",
+                span.rev,
+            ).strip()
+            or 0
+        )
+    return {
+        "first_commit": None if oldest is None else str(oldest),
+        "shallow": shallow,
+        "window_commits": commits,
+        "T_age": age,
+        "T_maintained": bucket_maintained(commits),
+    }

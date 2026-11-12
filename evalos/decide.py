@@ -1,137 +1,147 @@
-"""Adjudication records: validate, reconcile, measure agreement.
+"""Adjudication: closed answers, validation, vote aggregation, agreement.
 
-The cells no rule can settle are decided by two arbiters who each see the same
-packet and never each other's answer. A decision is a small JSON file that
-names the packet it was made on (by hash), so it is only ever applied to that
-exact evidence; when the evidence is unchanged a later run reuses the decision
-instead of asking again, which is what makes a re-run reproduce the first one.
+What no rule can settle is put to independent arbiters. Each arbiter is one
+*vote*: it sees the same packets as every other vote and never another vote's
+answer. An answer is closed — it picks from fixed options and cites hits of the
+packet — and names the packet it was made on by hash, so it is only ever
+applied to that exact evidence.
 
-Where the two arbiters agree the cell is settled. Where they differ a third
-arbiter, shown both answers, decides; a cell nobody can settle is reported for a
-human. Cohen's kappa between the first two is the run's inter-rater reliability.
+Two kinds of packet are voted on:
+
+fact        does a surface exist in this kernel: ``yes`` or ``no``
+mechanism   is it present, and if so two answers each about its default state
+            (is there a switch, is it on) and its strength (how it enforces,
+            what it covers)
+
+Scores are not asked for. D and S are computed from the answers by fixed
+tables (``rules.default_state``, ``rules.strength``), A from D, T from history.
+Votes are combined without any arbiter seeing another: the majority for
+presence, the median for a score, and a surface is absent only if every vote
+says so. Which packets go into which batch, their order, and the exact text
+of each arbiter's task are all computed (see ``brief``).
 """
 
 from __future__ import annotations
 
 import json
+from itertools import combinations
 from pathlib import Path
 
 from . import diff, packet, rules
 
-SCHEMA = "evalos.decision/1"
-PROTOCOL = 1
-ARBITERS = ("A", "B")
-TIEBREAK = "C"
-CELLS = ("presence", "D", "S", "A", "T_age", "T_maintained")
-PRESENCE_VALUES = (rules.PRESENT, rules.ABSENT, rules.NA)
+SCHEMA = "evalos.decision/2"
+SLOTS = tuple(f"v{index}" for index in range(1, 7))
+DEFAULT_VOTES = 3
+# Cells compared between votes.
+VOTE_CELLS = ("answer", "presence", "D", "S")
+YES, NO = "yes", "no"
+# What an arbiter may report as missing from a packet. Collected for catalogue
+# maintenance; never acted on inside a run.
+GAPS = ("none", "implementation-not-shown", "default-not-shown", "coverage-not-shown")
+# A batch is what one arbiter reads in one go.
+BATCH_MAX_PACKETS = 12
+BATCH_MAX_BYTES = 150_000
 
 
-def decision_path(run_root: Path, os_id: str, arbiter: str, mechanism: str) -> Path:
-    return run_root / "decisions" / os_id / arbiter / f"{mechanism}.json"
+def decision_path(run_root: Path, os_id: str, slot: str, item: str) -> Path:
+    return run_root / "decisions" / os_id / slot / f"{item}.json"
+
+
+def slots_for(votes: int) -> tuple[str, ...]:
+    if not 1 <= votes <= len(SLOTS):
+        raise SystemExit(f"votes must be between 1 and {len(SLOTS)}")
+    return SLOTS[:votes]
 
 
 def needs_decision(pkt: dict) -> bool:
     return bool(pkt["proposals"]["adjudicate"])
 
 
-def validate(decision: dict, pkt: dict) -> list[str]:
-    """Return every reason ``decision`` cannot be applied to ``pkt``."""
-    errors: list[str] = []
-    mechanism = pkt["key"]["mechanism"]
-    if decision.get("schema") != SCHEMA:
-        errors.append(f"schema must be {SCHEMA!r}")
-    if decision.get("mechanism") != mechanism or decision.get("os") != pkt["key"]["os"]:
-        errors.append("os/mechanism do not match the packet")
-    if decision.get("packet_sha256") != pkt["sha256"]:
-        errors.append("packet_sha256 does not match: the decision was made on other evidence")
-    if decision.get("arbiter") not in (*ARBITERS, TIEBREAK):
-        errors.append(f"arbiter must be one of {(*ARBITERS, TIEBREAK)}")
+# ---------------------------------------------------------------------------
+# Validation
+# ---------------------------------------------------------------------------
 
-    presence = decision.get("presence")
-    if presence not in PRESENCE_VALUES:
-        errors.append(f"presence must be one of {PRESENCE_VALUES}")
-        return errors
-    reasons = decision.get("reasons") or {}
-    if not str(reasons.get("presence") or "").strip():
-        errors.append("reasons.presence is required")
 
-    proposed = pkt["proposals"]["presence"]
-    if proposed["value"] in (rules.XREF,):
-        errors.append("the mechanism is a cross-reference; it takes no decision")
-    if (
-        proposed["rule"] == "R-NA-HW"
-        and presence != rules.NA
-        and not str((decision.get("overrides") or {}).get("presence") or "").strip()
-    ):
-        errors.append(
-            "the target profile lacks hardware this mechanism requires "
-            f"({', '.join(proposed.get('missing_hw', []))}); to score it anyway give "
-            "overrides.presence with the reason"
-        )
-
-    known = {hit["hid"] for hit in pkt["hits"]}
-    evidence = decision.get("evidence") or []
+def _cited(decision: dict, pkt: dict, errors: list[str]) -> list[dict]:
+    known = {hit["hid"]: hit for hit in pkt["hits"]}
+    evidence = decision.get("evidence")
+    if not isinstance(evidence, list):
+        errors.append("evidence must be a list of hit ids")
+        return []
     unknown = [hid for hid in evidence if hid not in known]
     if unknown:
         errors.append(f"evidence cites hits that are not in the packet: {unknown}")
+    return [known[hid] for hid in evidence if hid in known]
 
-    if presence != rules.PRESENT:
-        extra = [dim for dim in ("D", "S", "A") if decision.get(dim) not in (None, 0)]
-        if extra:
-            errors.append(f"{presence} rows score nothing; drop {extra}")
+
+def validate(decision: dict, pkt: dict) -> list[str]:
+    """Return every reason ``decision`` cannot be applied to ``pkt``."""
+    errors: list[str] = []
+    if decision.get("schema") != SCHEMA:
+        errors.append(f"schema must be {SCHEMA!r}")
+    if decision.get("id") != pkt["key"]["id"] or decision.get("os") != pkt["key"]["os"]:
+        errors.append("os/id do not match the packet")
+    if decision.get("packet_sha256") != pkt["sha256"]:
+        errors.append("packet_sha256 does not match: the answer was given on other evidence")
+    if decision.get("arbiter") not in SLOTS:
+        errors.append(f"arbiter must be one of {SLOTS}")
+    if not needs_decision(pkt):
+        errors.append("this packet is settled by rule; it takes no answer")
+        return errors
+    cited = _cited(decision, pkt, errors)
+
+    if pkt["kind"] == "fact":
+        if decision.get("answer") not in (YES, NO):
+            errors.append('answer must be "yes" or "no"')
+        elif decision["answer"] == YES and not any(hit["in_target"] for hit in cited):
+            errors.append('"yes" must cite at least one hit that is in target')
         return errors
 
-    if not evidence:
-        errors.append("a present mechanism must cite at least one hit id as evidence")
-    for dim, low in (("D", 1), ("S", 1), ("A", 1)):
-        value = decision.get(dim)
-        if not isinstance(value, int) or not low <= value <= 3:
-            errors.append(f"{dim} must be an integer in [{low}, 3] for a present mechanism")
-        if not str(reasons.get(dim) or "").strip():
-            errors.append(f"reasons.{dim} is required")
-    if not str(decision.get("decisive_property") or "").strip():
-        errors.append("decisive_property is required (the property that fixes S)")
+    present = decision.get("present")
+    if not isinstance(present, bool):
+        errors.append("present must be true or false")
+        return errors
+    if decision.get("gap", "none") not in GAPS:
+        errors.append(f"gap must be one of {GAPS}")
+    answers = ("switch", "baseline_on", "enforcement", "coverage")
+    if not present:
+        extra = [name for name in answers if decision.get(name) is not None]
+        if extra:
+            errors.append(f"an absent mechanism takes no further answers; set {extra} to null")
+        return errors
 
-    overrides = decision.get("overrides") or {}
-    for dim in ("T_age", "T_maintained"):
-        rule = pkt["proposals"].get(dim) or {}
-        value = decision.get(dim, rule.get("value"))
-        if not isinstance(value, int) or not 1 <= value <= 3:
-            errors.append(f"{dim} must resolve to an integer in [1, 3]")
-            continue
-        interval = rule.get("interval")
-        if rule.get("value") is not None and value != rule["value"]:
-            if not str(overrides.get(dim) or "").strip():
-                errors.append(
-                    f"{dim}={value} differs from the computed {rule['value']}; "
-                    f"give overrides.{dim} with the reason"
-                )
-        elif (
-            interval is not None
-            and not interval[0] <= value <= interval[1]
-            and not str(overrides.get(dim) or "").strip()
-        ):
-            errors.append(
-                f"{dim}={value} is outside the computed interval {interval}; "
-                f"give overrides.{dim} with the reason"
-            )
+    if not any(hit["in_target"] for hit in cited):
+        errors.append("a present mechanism must cite at least one hit that is in target")
+    switch = decision.get("switch")
+    if switch is not None and switch not in {hit["hid"] for hit in pkt["hits"]}:
+        errors.append("switch must be null or the id of the hit that shows the switch")
+    baseline_on = decision.get("baseline_on")
+    if switch is None and baseline_on is not None:
+        errors.append("baseline_on must be null when there is no switch")
+    if switch is not None and not isinstance(baseline_on, bool):
+        errors.append("baseline_on must be true or false when a switch is cited")
+    if decision.get("enforcement") not in rules.ENFORCEMENT:
+        errors.append(f"enforcement must be one of {rules.ENFORCEMENT}")
+    if decision.get("coverage") not in rules.COVERAGE:
+        errors.append(f"coverage must be one of {rules.COVERAGE}")
     return errors
 
 
 def resolved_cells(decision: dict, pkt: dict) -> dict:
-    """The cell values a decision settles, with computed T filled in."""
-    presence = decision["presence"]
-    if presence != rules.PRESENT:
-        return {"presence": presence}
-    cells = {"presence": presence, "D": decision["D"], "S": decision["S"], "A": decision["A"]}
-    for dim in ("T_age", "T_maintained"):
-        rule = pkt["proposals"].get(dim) or {}
-        cells[dim] = decision.get(dim, rule.get("value"))
-    return cells
+    """The cell values one answer amounts to."""
+    if pkt["kind"] == "fact":
+        return {"answer": decision["answer"]}
+    if not decision["present"]:
+        return {"presence": rules.ABSENT}
+    return {
+        "presence": rules.PRESENT,
+        "D": rules.default_state(decision["switch"] is not None, bool(decision["baseline_on"])),
+        "S": rules.strength(decision["enforcement"], decision["coverage"]),
+    }
 
 
-def load(run_root: Path, os_id: str, arbiter: str, mechanism: str) -> dict | None:
-    path = decision_path(run_root, os_id, arbiter, mechanism)
+def load(run_root: Path, os_id: str, slot: str, item: str) -> dict | None:
+    path = decision_path(run_root, os_id, slot, item)
     if not path.is_file():
         return None
     return json.loads(path.read_text(encoding="utf-8"))
@@ -141,122 +151,254 @@ def usable(decision: dict | None, pkt: dict) -> bool:
     return decision is not None and not validate(decision, pkt)
 
 
-def pending(run_root: Path, os_id: str, packets: dict[str, dict]) -> dict[str, list[str]]:
-    """Mechanisms each arbiter still has to decide (including stale decisions)."""
-    out: dict[str, list[str]] = {arbiter: [] for arbiter in (*ARBITERS, TIEBREAK)}
-    for mechanism, pkt in packets.items():
-        if not needs_decision(pkt):
-            continue
-        decisions = {a: load(run_root, os_id, a, mechanism) for a in ARBITERS}
-        for arbiter in ARBITERS:
-            if not usable(decisions[arbiter], pkt):
-                out[arbiter].append(mechanism)
-        if all(usable(decisions[a], pkt) for a in ARBITERS):
-            settled = [d for d in decisions.values() if d is not None]
-            first, second = (resolved_cells(d, pkt) for d in settled)
-            if first != second and not usable(load(run_root, os_id, TIEBREAK, mechanism), pkt):
-                out[TIEBREAK].append(mechanism)
-    return out
-
-
-def reconcile(run_root: Path, os_id: str, packets: dict[str, dict]) -> dict:
-    """Settle every adjudicated mechanism and report how the arbiters agreed."""
-    final: dict[str, dict] = {}
-    conflicts: list[dict] = []
-    unresolved: list[str] = []
-    needs_human: list[str] = []
-    pairs: dict[str, list[tuple]] = {cell: [] for cell in CELLS}
-
-    for mechanism, pkt in packets.items():
-        if not needs_decision(pkt):
-            continue
-        decisions = {a: load(run_root, os_id, a, mechanism) for a in ARBITERS}
-        if not all(usable(decisions[a], pkt) for a in ARBITERS):
-            unresolved.append(mechanism)
-            continue
-        first, second = decisions["A"], decisions["B"]
-        assert first is not None and second is not None
-        cells_a, cells_b = resolved_cells(first, pkt), resolved_cells(second, pkt)
-        pairs["presence"].append((cells_a["presence"], cells_b["presence"]))
-        if cells_a["presence"] == cells_b["presence"] == rules.PRESENT:
-            for cell in CELLS[1:]:
-                if cells_a.get(cell) is not None and cells_b.get(cell) is not None:
-                    pairs[cell].append((cells_a[cell], cells_b[cell]))
-
-        chosen = first
-        if cells_a != cells_b:
-            differing = sorted(cell for cell in CELLS if cells_a.get(cell) != cells_b.get(cell))
-            third = load(run_root, os_id, TIEBREAK, mechanism)
-            record = {"mechanism": mechanism, "cells": differing, "A": cells_a, "B": cells_b}
-            if usable(third, pkt):
-                assert third is not None
-                chosen = third
-                record["C"] = resolved_cells(third, pkt)
-            else:
-                unresolved.append(mechanism)
-                conflicts.append(record)
-                continue
-            conflicts.append(record)
-        if chosen.get("needs_human") or first.get("needs_human") or second.get("needs_human"):
-            needs_human.append(mechanism)
-        final[mechanism] = chosen
-
-    agreement = {}
-    for cell, items in pairs.items():
-        if not items:
-            continue
-        kappa = diff.cohen_kappa(items, ordinal=cell != "presence")
-        agreement[cell] = {
-            "compared": len(items),
-            "exact_pct": round(100 * sum(a == b for a, b in items) / len(items), 1),
-            "kappa": None if kappa is None else round(kappa, 3),
-        }
-    return {
-        "final": final,
-        "agreement": agreement,
-        "conflicts": conflicts,
-        "unresolved": sorted(set(unresolved)),
-        "needs_human": sorted(set(needs_human)),
-    }
-
-
-def requested_probes(run_root: Path, os_id: str, packets: dict[str, dict]) -> dict[str, list[dict]]:
-    """Probe requests carried by decisions that still apply to their packet."""
-    out: dict[str, list[dict]] = {}
-    for mechanism, pkt in packets.items():
-        for arbiter in (*ARBITERS, TIEBREAK):
-            found = load(run_root, os_id, arbiter, mechanism)
-            if found is None or found.get("packet_sha256") != pkt["sha256"]:
-                continue
-            items = [item for item in found.get("requested_probes") or [] if item.get("pattern")]
-            if items:
-                out.setdefault(mechanism, []).extend(items)
-    return out
-
-
-def template(pkt: dict, arbiter: str) -> dict:
-    """The decision skeleton an arbiter fills in for a packet."""
-    return {
-        "schema": SCHEMA,
-        "os": pkt["key"]["os"],
-        "mechanism": pkt["key"]["mechanism"],
-        "arbiter": arbiter,
-        "packet_sha256": pkt["sha256"],
-        "presence": pkt["proposals"]["presence"]["value"],
-        "D": None,
-        "S": None,
-        "A": None,
-        "evidence": [],
-        "decisive_property": "",
-        "reasons": {"presence": "", "D": "", "S": "", "A": ""},
-        "overrides": {},
-        "needs_human": False,
-        "requested_probes": [],
-    }
-
-
 def write(run_root: Path, decision: dict) -> Path:
-    path = decision_path(run_root, decision["os"], decision["arbiter"], decision["mechanism"])
+    path = decision_path(run_root, decision["os"], decision["arbiter"], decision["id"])
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(packet.canonical(decision), encoding="utf-8")
     return path
+
+
+def submit(run_root: Path, os_id: str, slot: str, items: dict[str, dict], answers: list) -> dict:
+    """Validate an arbiter's answers and store the ones that apply.
+
+    Each answer is completed with the fields the arbiter does not choose
+    (schema, slot, packet hash) before it is validated, so an arbiter cannot
+    mislabel its own answer.
+    """
+    stored: list[str] = []
+    problems: dict[str, list[str]] = {}
+    for answer in answers:
+        if not isinstance(answer, dict) or answer.get("id") not in items:
+            problems.setdefault("?", []).append(f"not an answer for this run: {answer!r:.120}")
+            continue
+        pkt = items[answer["id"]]
+        decision = {
+            **answer,
+            "schema": SCHEMA,
+            "os": os_id,
+            "arbiter": slot,
+            "packet_sha256": pkt["sha256"],
+        }
+        errors = validate(decision, pkt)
+        if errors:
+            problems[answer["id"]] = errors
+            continue
+        write(run_root, decision)
+        stored.append(answer["id"])
+    return {"stored": sorted(stored), "problems": problems}
+
+
+# ---------------------------------------------------------------------------
+# Batches
+# ---------------------------------------------------------------------------
+
+
+def batches(items: dict[str, dict], sizes: dict[str, int]) -> list[list[str]]:
+    """Split the packets that need answers into fixed batches.
+
+    Facts come first, then mechanisms in catalogue order. A batch does not
+    cross a category boundary unless it is still small; the split depends only
+    on the packets, never on which votes already exist.
+    """
+    out: list[list[str]] = []
+    current: list[str] = []
+    current_bytes = 0
+    current_group = None
+    for item, pkt in items.items():
+        if not needs_decision(pkt):
+            continue
+        group = "facts" if pkt["kind"] == "fact" else pkt["mechanism"]["category"]
+        size = sizes.get(item, 0)
+        if current and (
+            len(current) >= BATCH_MAX_PACKETS
+            or current_bytes + size > BATCH_MAX_BYTES
+            or (group != current_group and len(current) >= BATCH_MAX_PACKETS // 2)
+            or (group != current_group and "facts" in (group, current_group))
+        ):
+            out.append(current)
+            current, current_bytes = [], 0
+        current.append(item)
+        current_bytes += size
+        current_group = group
+    if current:
+        out.append(current)
+    return out
+
+
+def pending(
+    run_root: Path, os_id: str, items: dict[str, dict], slots: tuple[str, ...]
+) -> dict[str, list[str]]:
+    """Packets each vote still has to answer (including stale answers)."""
+    out: dict[str, list[str]] = {slot: [] for slot in slots}
+    for item, pkt in items.items():
+        if not needs_decision(pkt):
+            continue
+        for slot in slots:
+            if not usable(load(run_root, os_id, slot, item), pkt):
+                out[slot].append(item)
+    return out
+
+
+# ---------------------------------------------------------------------------
+# Aggregation
+# ---------------------------------------------------------------------------
+
+
+def _median(values: list[int]) -> int:
+    """Lower median: with an even number of votes the more conservative score."""
+    ordered = sorted(values)
+    return ordered[(len(ordered) - 1) // 2]
+
+
+def settle_fact(pkt: dict, votes: list[dict]) -> dict:
+    """A surface is absent only when collection or every vote says so."""
+    proposal = pkt["proposals"]["fact"]
+    if proposal["answer"] is not None:
+        return {"answer": proposal["answer"], "rule": proposal["rule"]}
+    answers = [vote["answer"] for vote in votes]
+    answer = NO if answers and all(item == NO for item in answers) else YES
+    return {"answer": answer, "rule": "R-FACT-VOTE", "yes_votes": answers.count(YES)}
+
+
+def settle_mechanism(pkt: dict, votes: list[dict], fact: dict | None) -> dict:
+    """Settle every cell of one mechanism from its packet, its votes and its fact."""
+    proposals = pkt["proposals"]
+    proposal = proposals["presence"]
+    cells: dict = {"rule": proposal["rule"]}
+    if proposal["confidence"] == rules.CERTAIN:
+        presence = proposal["value"]
+        if presence == rules.PRESENT:
+            cells.update({"D": proposal["D"], "S": proposal["S"]})
+    else:
+        answers = [resolved_cells(vote, pkt) for vote in votes]
+        yes = [cells_ for cells_ in answers if cells_["presence"] == rules.PRESENT]
+        if 2 * len(yes) == len(answers):
+            presence = proposal["value"]  # an even split falls back on the rule
+        else:
+            presence = rules.PRESENT if 2 * len(yes) > len(answers) else rules.ABSENT
+        cells["present_votes"] = len(yes)
+        if presence == rules.PRESENT:
+            scored = yes or answers
+            cells["D"] = _median([c["D"] for c in scored if "D" in c] or [2])
+            cells["S"] = _median([c["S"] for c in scored if "S" in c] or [1])
+            cells["rule"] = "R-P1-VOTE"
+        else:
+            cells["rule"] = "R-P0-VOTE"
+    # A mechanism that was not found present is not applicable, rather than
+    # absent, when the surface it hardens does not exist.
+    if presence == rules.ABSENT and fact is not None and fact["answer"] == NO:
+        presence = rules.NA
+        cells["rule"] = "R-NA-SURFACE"
+    if fact is not None:
+        cells["fact"] = pkt["surface"]["fact"]
+    cells["presence"] = presence
+    if presence == rules.PRESENT:
+        cells["A"] = rules.depth(cells["D"])
+        cells["T_age"] = proposals["T_age"]["value"]
+        cells["T_maintained"] = proposals["T_maintained"]["value"]
+    else:
+        cells.pop("D", None)
+        cells.pop("S", None)
+    return cells
+
+
+def reconcile(run_root: Path, os_id: str, items: dict[str, dict], slots: tuple[str, ...]) -> dict:
+    """Settle every fact and mechanism and report how the votes agreed."""
+    per_vote: dict[str, dict[str, dict]] = {slot: {} for slot in slots}
+    votes_of: dict[str, list[dict]] = {}
+    unresolved: list[str] = []
+    gaps: list[dict] = []
+    for item, pkt in items.items():
+        if not needs_decision(pkt):
+            continue
+        decisions = [load(run_root, os_id, slot, item) for slot in slots]
+        if not all(usable(decision, pkt) for decision in decisions):
+            unresolved.append(item)
+            continue
+        found = [decision for decision in decisions if decision is not None]
+        votes_of[item] = found
+        for slot, decision in zip(slots, found, strict=True):
+            per_vote[slot][item] = resolved_cells(decision, pkt)
+            if decision.get("gap", "none") != "none":
+                gaps.append({"id": item, "vote": slot, "gap": decision["gap"]})
+
+    facts: dict[str, dict] = {}
+    cells: dict[str, dict] = {}
+    for item, pkt in items.items():
+        if pkt["kind"] == "fact" and item not in unresolved:
+            facts[pkt["fact"]["name"]] = settle_fact(pkt, votes_of.get(item, []))
+    for item, pkt in items.items():
+        if pkt["kind"] != "mechanism" or item in unresolved:
+            continue
+        surface = pkt.get("surface")
+        fact = None
+        if surface is not None:
+            fact = facts.get(surface["fact"])
+            if fact is None:  # its fact is still waiting for votes
+                unresolved.append(item)
+                continue
+        cells[item] = settle_mechanism(pkt, votes_of.get(item, []), fact)
+
+    split = []
+    for item in votes_of:
+        answers = {slot: per_vote[slot][item] for slot in slots}
+        if len({json.dumps(value, sort_keys=True) for value in answers.values()}) > 1:
+            split.append({"id": item, "votes": answers})
+    return {
+        "votes": list(slots),
+        "facts": facts,
+        "cells": cells,
+        "agreement": pairwise_agreement(per_vote),
+        "unanimous": unanimity(per_vote),
+        "split": split,
+        "gaps": gaps,
+        "unresolved": sorted(set(unresolved)),
+    }
+
+
+def pairwise_agreement(per_vote: dict[str, dict[str, dict]]) -> dict:
+    """Agreement between every pair of votes, pooled, per cell.
+
+    A score is compared only where both votes say present, so its figure is
+    about the score and not about presence again.
+    """
+    pairs: dict[str, list[tuple]] = {cell: [] for cell in VOTE_CELLS}
+    for first, second in combinations(sorted(per_vote), 2):
+        for item in per_vote[first]:
+            if item not in per_vote[second]:
+                continue
+            a, b = per_vote[first][item], per_vote[second][item]
+            for cell in VOTE_CELLS:
+                if cell in a and cell in b:
+                    pairs[cell].append((a[cell], b[cell]))
+    out = {}
+    for cell, found in pairs.items():
+        if not found:
+            continue
+        kappa = diff.cohen_kappa(found, ordinal=cell in ("D", "S"))
+        out[cell] = {
+            "compared": len(found),
+            "exact_pct": round(100 * sum(a == b for a, b in found) / len(found), 1),
+            "kappa": None if kappa is None else round(kappa, 3),
+        }
+    return out
+
+
+def unanimity(per_vote: dict[str, dict[str, dict]]) -> dict:
+    """Share of packets on which every vote gave the same answer, per cell."""
+    slots = sorted(per_vote)
+    if not slots:
+        return {}
+    out = {}
+    shared = [item for item in per_vote[slots[0]] if all(item in per_vote[s] for s in slots)]
+    for cell in VOTE_CELLS:
+        total = same = 0
+        for item in shared:
+            values = [per_vote[slot][item] for slot in slots]
+            if not any(cell in value for value in values):
+                continue
+            total += 1
+            same += len({json.dumps(value.get(cell)) for value in values}) == 1
+        if total:
+            out[cell] = {"packets": total, "unanimous_pct": round(100 * same / total, 1)}
+    return out

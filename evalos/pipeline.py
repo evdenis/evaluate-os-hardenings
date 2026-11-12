@@ -9,9 +9,10 @@ Running it twice over the same inputs writes the same bytes.
 from __future__ import annotations
 
 import json
+from collections.abc import Sequence
 from pathlib import Path
 
-from . import catalog, doctor, goldset, history, packet, probes, scoring_core
+from . import catalog, doctor, facts, history, packet, probes, scoring_core
 from .evidence import is_git_repo
 from .workspace import PROBES_DIR, Workspace
 
@@ -34,74 +35,79 @@ def _head(repo: Path) -> tuple[str, str]:
 def collect(
     space: Workspace,
     taxonomy: dict,
-    os_id: str,
+    name: str,
     run_id: str,
     *,
-    blind: bool,
+    arch: str,
+    baseline: Sequence[str] = (),
+    tree: Path | None = None,
+    review_date: str | None = None,
     mechanisms: list[str] | None = None,
     with_history: bool = True,
 ) -> dict:
-    """Build and write the packets of one system; return the run manifest."""
-    if os_id not in taxonomy["operating_systems"]:
-        raise SystemExit(f"{os_id!r} is not in the catalogue's operating_systems registry")
-    repo = space.sources / os_id
+    """Build and write the packets of one source tree; return the run manifest.
+
+    The inputs are the tree at its checked-out commit and the description of
+    the evaluated target: an architecture and, optionally, the baseline paths
+    (the evaluated board's directories). ``name`` only labels the output; no
+    behaviour depends on it.
+    """
+    repo = tree or space.sources / name
     if not is_git_repo(repo):
-        raise SystemExit(f"no clone at {repo}; run: evalos clone {os_id} | sh")
-    ref = taxonomy["operating_systems"][os_id]["evaluated_ref"]
-    head, tree = _head(repo)
-    if head != ref:
-        raise SystemExit(f"{repo} is at {head}, the catalogue pins {ref}")
+        raise SystemExit(f"no git checkout at {repo}")
+    ref, tree_sha = _head(repo)
     dirty = history.run_git(repo, "status", "--porcelain", "--untracked-files=no").strip()
     if dirty:
-        raise SystemExit(f"{repo} has local modifications; evidence must come from the pinned tree")
+        raise SystemExit(f"{repo} has local modifications; evidence must come from a clean tree")
+    baseline = sorted({item.strip("/") for item in baseline if item.strip("/")})
+    missing = [item for item in baseline if not (repo / item).exists()]
+    if missing:
+        raise SystemExit(f"baseline paths not in {repo}: {', '.join(missing)}")
+    if review_date is None:
+        # The catalogue's review date, which the gates expect on every row;
+        # a tree evaluated outside any catalogue review uses its commit date.
+        review_date = (
+            scoring_core.review_date_for(taxonomy, name)
+            or history.run_git(repo, "show", "-s", "--format=%cs", "HEAD").strip()
+        )
 
-    profile = probes.load_profile(PROBES_DIR, os_id)
-    catalogue = probes.load_probes(PROBES_DIR, os_id, blind=blind)
+    profile = probes.load_profile(PROBES_DIR, arch, baseline)
+    catalogue = probes.load_probes(PROBES_DIR)
+    fact_catalogue = facts.load(PROBES_DIR)
+    fact_of = facts.by_mechanism(fact_catalogue)
     files = probes.tracked_files(repo)
-    review_date = scoring_core.review_date_for(taxonomy, os_id) or ""
-
-    peers: dict[str, dict[str, goldset.GoldRow]] = {}
-    if space.golden is not None:
-        classes = probes.profile_classes(PROBES_DIR)
-        for other in goldset.golden_os_ids(space.golden, taxonomy):
-            # A system's own reference never informs its packets; peers are the
-            # other systems of the same hardware class.
-            if other != os_id and classes.get(other) == profile.hw_class:
-                peers[other] = goldset.load_gold(space.golden, taxonomy, other)
+    tree_info = facts.tree_facts(repo, files, profile)
+    memory_safe = bool(tree_info["memory-safe-language"]["value"])
+    tree_history = (
+        history.tree_history(repo, ref, history.parse_date(review_date), packet.WINDOW_ANCHOR)
+        if with_history
+        else None
+    )
 
     root = run_dir(space, run_id)
-    probe_files = [PROBES_DIR / "generic.yaml", PROBES_DIR / "profiles.yaml"]
-    if not blind:
-        probe_files.append(PROBES_DIR / "os" / f"{os_id}.yaml")
-    extra = _merge_extra(catalogue, root, os_id)
-    if extra is not None:
-        probe_files.append(extra)
-    tools = doctor.tool_versions()
     # What every packet of the run shares. A packet additionally pins only the
-    # inputs that bear on its own mechanism (see below), so changing one
+    # inputs that bear on its own subject (see below), so changing one
     # mechanism's probes leaves every other packet — and the decisions made on
-    # it — untouched.
+    # it — untouched. Tool versions are recorded in the manifest, not here:
+    # they do not change what a packet says.
     shared_pins = {
-        "repo": {"ref": ref, "tree": tree},
+        "repo": {"ref": ref, "tree": tree_sha},
         "review_date": review_date,
-        "profile_sha256": packet.digest(probes.profile_source(PROBES_DIR, os_id)),
-        "blind": blind,
-        "peers": sorted(peers),
-        "tools": {name: tools[name] for name in ("git", "rg")},
+        "target": {"arch": arch, "baseline": baseline},
+        "profile_sha256": packet.digest(probes.profile_source(PROBES_DIR, arch, baseline)),
     }
     run_inputs = {
         "catalog_sha256": catalog.sha256_text(space.taxonomy_path.read_text(encoding="utf-8")),
-        "probe_files_sha256": packet.files_digest(probe_files),
+        "probe_files_sha256": packet.files_digest(
+            [PROBES_DIR / name for name in ("generic.yaml", "facts.yaml", "profiles.yaml")]
+        ),
     }
 
-    wanted = mechanisms or list(taxonomy["mechanisms"])
     cache: dict[tuple, probes.ProbeResult] = {}
-    index: dict[str, dict] = {}
-    for mechanism in wanted:
-        tax = taxonomy["mechanisms"][mechanism]
-        entry = catalogue.get(mechanism, {"probes": []})
+
+    def run_all(items: list[probes.Probe]) -> list[probes.ProbeResult]:
         results = []
-        for probe in entry["probes"]:
+        for probe in items:
             key = (probe.kind, probe.pattern, probe.scope)
             if key not in cache:
                 cache[key] = probes.run_probe(repo, files, profile, probe)
@@ -116,145 +122,155 @@ def collect(
                     found.error,
                 )
             )
-        pins = {
-            **shared_pins,
-            "mechanism_sha256": packet.digest(tax),
-            "probes_sha256": packet.digest(
-                [
-                    [p.origin, p.id, p.kind, p.role, p.spec, p.pattern, list(p.scope)]
-                    for p in entry["probes"]
-                ]
-                + [sorted((k, str(v)) for k, v in entry.items() if k != "probes")]
-            ),
+        return results
+
+    def probe_pins(items: list[probes.Probe], rest: dict) -> str:
+        return packet.digest(
+            [[p.origin, p.id, p.kind, p.role, p.spec, p.pattern, list(p.scope)] for p in items]
+            + [sorted((k, str(v)) for k, v in rest.items() if k != "probes")]
+        )
+
+    def store(data: dict) -> int:
+        target = packet_path(root, name, data["key"]["id"])
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(packet.canonical(data), encoding="utf-8")
+        return target.stat().st_size
+
+    # Surface facts first: what collection can settle of them feeds the rules.
+    fact_index: dict[str, dict] = {}
+    answers: dict[str, str | None] = {}
+    for fact_name, fact_entry in fact_catalogue.items():
+        derived = None
+        if fact_entry.get("derived"):
+            derived = facts.derived_answer(fact_entry["derived"], tree_info)
+        data = packet.build_fact(
+            os_id=name,
+            name=fact_name,
+            entry=fact_entry,
+            profile=profile,
+            results=run_all(fact_entry["probes"]),
+            repo=repo,
+            pins={**shared_pins, "probes_sha256": probe_pins(fact_entry["probes"], fact_entry)},
+            derived=derived,
+        )
+        proposal = data["proposals"]["fact"]
+        answers[fact_name] = proposal["answer"]
+        fact_index[data["key"]["id"]] = {
+            "sha256": data["sha256"],
+            "answer": proposal["answer"],
+            "rule": proposal["rule"],
+            "adjudicate": data["proposals"]["adjudicate"],
+            "bytes": store(data),
         }
+
+    wanted = mechanisms or list(taxonomy["mechanisms"])
+    index: dict[str, dict] = {}
+    for mechanism in wanted:
+        tax = taxonomy["mechanisms"][mechanism]
+        entry = catalogue.get(mechanism, {"probes": []})
+        surface = None
+        if mechanism in fact_of:
+            surface = {"fact": fact_of[mechanism], "answer": answers[fact_of[mechanism]]}
         data = packet.build(
-            os_id=os_id,
+            os_id=name,
             mechanism=mechanism,
             tax=tax,
             entry=entry,
             profile=profile,
-            results=results,
+            results=run_all(entry["probes"]),
             repo=repo,
             ref=ref,
             review_date=review_date,
-            pins=pins,
-            peers=peers,
+            pins={
+                **shared_pins,
+                "mechanism_sha256": packet.digest(packet.mechanism_view(tax, entry)),
+                "probes_sha256": probe_pins(entry["probes"], entry),
+            },
+            surface=surface,
+            memory_safe=memory_safe,
+            tree_history=tree_history,
             with_history=with_history,
         )
-        target = packet_path(root, os_id, mechanism)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(packet.canonical(data), encoding="utf-8")
         index[mechanism] = {
             "sha256": data["sha256"],
             "presence": data["proposals"]["presence"]["value"],
             "rule": data["proposals"]["presence"]["rule"],
             "confidence": data["proposals"]["presence"]["confidence"],
             "adjudicate": data["proposals"]["adjudicate"],
-            "bytes": target.stat().st_size,
+            "bytes": store(data),
         }
 
+    tools = doctor.tool_versions()
     manifest = {
-        "schema": "evalos.run/1",
-        "os": os_id,
+        "schema": "evalos.run/3",
+        "os": name,
         "pins": {**shared_pins, **run_inputs},
+        "tools": {key: tools[key] for key in ("git", "rg")},
+        "skill": skill_version(),
+        "tree": {**tree_info, "history": tree_history},
+        "facts": fact_index,
         "packets": index,
-        "packets_sha256": packet.digest({key: value["sha256"] for key, value in index.items()}),
+        "packets_sha256": packet.digest(
+            {key: value["sha256"] for key, value in {**fact_index, **index}.items()}
+        ),
     }
-    (root / f"manifest-{os_id}.json").write_text(packet.canonical(manifest), encoding="utf-8")
+    (root / f"manifest-{name}.json").write_text(packet.canonical(manifest), encoding="utf-8")
     return manifest
 
 
-MAX_EVIDENCE_ROUNDS = 2
+def skill_version() -> dict:
+    """The skill commit the run was made with, so a result names its code."""
+    from .workspace import SKILL_ROOT
 
-
-def extra_probes_path(root: Path, os_id: str) -> Path:
-    return root / f"extra-probes-{os_id}.yaml"
-
-
-def add_requested_probes(root: Path, os_id: str, requests: dict[str, list[dict]]) -> dict:
-    """Record probes the arbiters asked for; return what was added.
-
-    An arbiter that cannot decide from a packet may name a pattern to search
-    for. The request is appended to the run's extra-probe file — which is part
-    of the pinned inputs — and the next ``collect`` rebuilds the affected
-    packets. Rounds are capped: after MAX_EVIDENCE_ROUNDS further requests are
-    refused and the mechanism has to be decided or flagged for a human.
-    """
-    import yaml
-
-    path = extra_probes_path(root, os_id)
-    data = yaml.safe_load(path.read_text(encoding="utf-8")) if path.is_file() else {}
-    data = data or {}
-    rounds = int(data.get("_rounds", 0))
-    if rounds >= MAX_EVIDENCE_ROUNDS:
-        return {"added": 0, "rounds": rounds, "refused": sorted(requests)}
-    added = 0
-    for mechanism, items in sorted(requests.items()):
-        entry = data.setdefault(mechanism, {"probes": []})
-        known = {probe["pattern"] for probe in entry["probes"]}
-        for item in items:
-            pattern = str(item.get("pattern") or "").strip()
-            if not pattern or pattern in known:
-                continue
-            known.add(pattern)
-            entry["probes"].append(
-                {
-                    "id": f"req{rounds + 1}-{len(entry['probes']) + 1}",
-                    "kind": item.get("kind", "regex"),
-                    "role": item.get("role", "presence"),
-                    "spec": item.get("spec", "medium"),
-                    "pattern": pattern,
-                    "why": str(item.get("why") or ""),
-                }
-            )
-            added += 1
-    if added:
-        data["_rounds"] = rounds + 1
-        path.write_text(yaml.safe_dump(data, sort_keys=True, allow_unicode=True), encoding="utf-8")
-    return {"added": added, "rounds": int(data.get("_rounds", rounds)), "refused": []}
-
-
-def _merge_extra(catalogue: dict[str, dict], root: Path, os_id: str) -> Path | None:
-    path = extra_probes_path(root, os_id)
-    if not path.is_file():
-        return None
-    import yaml
-
-    data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
-    for mechanism, entry in data.items():
-        if mechanism.startswith("_"):
-            continue
-        base = catalogue.setdefault(mechanism, {"probes": []})
-        for raw in entry.get("probes") or []:
-            raw = {key: value for key, value in raw.items() if key != "why"}
-            base["probes"] = [*base["probes"], probes._parse(mechanism, raw, "run")]
-    return path
+    try:
+        commit = history.run_git(SKILL_ROOT, "rev-parse", "HEAD").strip()
+        dirty = bool(history.run_git(SKILL_ROOT, "status", "--porcelain").strip())
+    except RuntimeError:
+        return {"commit": None, "dirty": None}
+    return {"commit": commit, "dirty": dirty}
 
 
 def load_manifest(space: Workspace, run_id: str, os_id: str) -> dict:
     path = run_dir(space, run_id) / f"manifest-{os_id}.json"
     if not path.is_file():
-        raise SystemExit(f"no run manifest at {path}; run: evalos collect {os_id} --run {run_id}")
+        raise SystemExit(f"no run manifest at {path}; run evalos collect first")
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def load_packet(space: Workspace, run_id: str, os_id: str, mechanism: str) -> dict:
-    path = packet_path(run_dir(space, run_id), os_id, mechanism)
+def load_packet(space: Workspace, run_id: str, os_id: str, item: str) -> dict:
+    path = packet_path(run_dir(space, run_id), os_id, item)
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def load_items(space: Workspace, run_id: str, os_id: str) -> tuple[dict, dict[str, dict]]:
+    """The manifest and every packet of a run: facts first, then mechanisms."""
+    manifest = load_manifest(space, run_id, os_id)
+    names = [*manifest.get("facts", {}), *manifest["packets"]]
+    return manifest, {item: load_packet(space, run_id, os_id, item) for item in names}
 
 
 def summary(manifest: dict) -> str:
-    """One line per presence outcome, and how much is left for the adjudicators."""
+    """One line per outcome, and how much is left for the arbiters."""
     packets = manifest["packets"]
     by_value: dict[str, int] = {}
     for item in packets.values():
         key = f"{item['presence']} ({item['rule']})"
         by_value[key] = by_value.get(key, 0) + 1
+    facts_index = manifest.get("facts", {})
     to_decide = sum(1 for item in packets.values() if item["adjudicate"])
-    total_bytes = sum(item["bytes"] for item in packets.values())
+    facts_to_decide = sum(1 for item in facts_index.values() if item["adjudicate"])
+    total_bytes = sum(item["bytes"] for item in [*packets.values(), *facts_index.values()])
+    safe = manifest["tree"]["memory-safe-language"]
     lines = [
-        f"{manifest['os']}: {len(packets)} packets, {total_bytes / 1024:.0f} KiB, "
-        f"{to_decide} need adjudication, digest {manifest['packets_sha256'][:16]}"
+        f"{manifest['os']}: {len(packets)} mechanisms and {len(facts_index)} facts, "
+        f"{total_bytes / 1024:.0f} KiB; {to_decide} mechanisms and {facts_to_decide} facts go to "
+        f"the arbiters; digest {manifest['packets_sha256'][:16]}",
+        f"  memory-safe kernel language: {'yes' if safe['value'] else 'no'} "
+        f"({safe['share_bp'] / 100:.1f}% of core code)",
+    ]
+    lines += [
+        f"  fact {key.removeprefix('F-'):<22} {item['answer'] or 'to vote'} ({item['rule']})"
+        for key, item in facts_index.items()
     ]
     lines += [f"  {count:>3}  {key}" for key, count in sorted(by_value.items())]
     return "\n".join(lines)

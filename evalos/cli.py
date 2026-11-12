@@ -14,6 +14,8 @@ from . import (
     bench_external,
     bench_history,
     bench_retrieval,
+    bench_status,
+    brief,
     catalog,
     check,
     clone,
@@ -22,10 +24,11 @@ from . import (
     doctor,
     fill,
     goldset,
-    mine,
     pipeline,
     probes,
     scaffold,
+    stability,
+    targets,
     yaml_io,
 )
 from . import scoring_core as core
@@ -95,11 +98,7 @@ def cmd_clone(args: argparse.Namespace, space: ws.Workspace) -> int:
 
 def cmd_scaffold(args: argparse.Namespace, space: ws.Workspace) -> int:
     taxonomy = _taxonomy(space)
-    header = None
-    if space.golden is not None and (space.golden / f"evaluation-{args.os_id}.yaml").is_file():
-        reference = core.load_yaml(space.golden / f"evaluation-{args.os_id}.yaml")
-        header = {key: value for key, value in reference.items() if key != "mechanisms"}
-    text = scaffold.render(taxonomy, args.os_id, header)
+    text = scaffold.render(taxonomy, args.os_id, None)
     if args.out is None:
         sys.stdout.write(text)
         return 0
@@ -206,7 +205,12 @@ def cmd_baseline(args: argparse.Namespace, space: ws.Workspace) -> int:
     eval_dir = space.require_golden()
     os_ids = _os_ids(space, taxonomy, eval_dir, args.os_ids)
     pool = goldset.golden_os_ids(eval_dir, taxonomy)
-    groups = probes.profile_classes(ws.PROBES_DIR) if args.by_class else None
+    groups = None
+    if args.by_class:
+        classes = probes.architecture_classes(ws.PROBES_DIR)
+        groups = {
+            name: classes[entry["arch"]] for name, entry in targets.load(args.targets).items()
+        }
     comparisons = baseline.leave_one_out(taxonomy, eval_dir, os_ids, groups, pool)
     if args.json:
         payload = {
@@ -258,26 +262,15 @@ def cmd_bench_history(args: argparse.Namespace, space: ws.Workspace) -> int:
     return 0
 
 
-def cmd_mine(args: argparse.Namespace, space: ws.Workspace) -> int:
-    import yaml
-
+def cmd_bench_status(args: argparse.Namespace, space: ws.Workspace) -> int:
     taxonomy = _taxonomy(space)
-    eval_dir = space.require_golden()
-    header = (
-        "# Probes mined from this system's reference evaluation by `evalos mine`.\n"
-        "# They name what the reference already cites, so they are never used in a\n"
-        "# blind run. Hand-written probes belong here too, tagged origin: curated.\n"
+    report = bench_status.hardware_na(
+        taxonomy, space.require_golden(), ws.PROBES_DIR, targets.load(args.targets)
     )
-    for os_id in _os_ids(space, taxonomy, eval_dir, args.os_ids):
-        rows = goldset.load_gold(eval_dir, taxonomy, os_id)
-        data = mine.to_yaml_data(mine.own_probes(os_id, rows))
-        out = ws.PROBES_DIR / "os" / f"{os_id}.yaml"
-        out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(
-            header + yaml.safe_dump(data, sort_keys=True, allow_unicode=True, width=4096),
-            encoding="utf-8",
-        )
-        print(f"wrote {out}: {sum(len(e['probes']) for e in data.values())} probes")
+    if args.json:
+        print(json.dumps(report, indent=1, ensure_ascii=False, sort_keys=True))
+    else:
+        print(bench_status.format_report(report))
     return 0
 
 
@@ -300,12 +293,14 @@ def cmd_bench_retrieval(args: argparse.Namespace, space: ws.Workspace) -> int:
     all_gold = {os_id: goldset.load_gold(eval_dir, taxonomy, os_id) for os_id in everyone}
     wanted = args.os_ids or everyone
     os_ids = [os_id for os_id in wanted if (space.sources / os_id / ".git").exists()]
+    known = targets.load(args.targets)
     results = []
     for os_id in os_ids:
         repo = space.sources / os_id
+        target = targets.require(known, os_id)
         backends: dict[str, bench_external.Backend] = {}
         if args.external:
-            profile = probes.load_profile(ws.PROBES_DIR, os_id)
+            profile = probes.load_profile(ws.PROBES_DIR, target["arch"], target["baseline"])
             files = probes.tracked_files(repo)
             index_root = space.runs / "bench" / "index"
             for name in args.external:
@@ -343,6 +338,7 @@ def cmd_bench_retrieval(args: argparse.Namespace, space: ws.Workspace) -> int:
             ws.PROBES_DIR,
             os_id,
             all_gold,
+            target,
             external={name: backend.rank for name, backend in backends.items()},
         )
         result["external"] = {name: backend.stats() for name, backend in backends.items()}
@@ -366,7 +362,7 @@ def cmd_bench_retrieval(args: argparse.Namespace, space: ws.Workspace) -> int:
     for result in results:
         print(
             f"{result['os']}: {result['files_searchable']}/{result['files_tracked']} files "
-            f"searchable, probe time {result['probe_seconds']}, "
+            f"searchable, tiers {result['tiers']}, probe time {result['probe_seconds']}, "
             f"rankings {result['rankings_sha256'][:16]}"
         )
         for name, stats in result.get("external", {}).items():
@@ -374,22 +370,26 @@ def cmd_bench_retrieval(args: argparse.Namespace, space: ws.Workspace) -> int:
     return 0
 
 
-def _packets(space: ws.Workspace, run_id: str, os_id: str) -> dict[str, dict]:
-    manifest = pipeline.load_manifest(space, run_id, os_id)
-    return {
-        mechanism: pipeline.load_packet(space, run_id, os_id, mechanism)
-        for mechanism in manifest["packets"]
-    }
+def _items(space: ws.Workspace, run_id: str, os_id: str) -> tuple[dict, dict[str, dict]]:
+    return pipeline.load_items(space, run_id, os_id)
 
 
 def cmd_collect(args: argparse.Namespace, space: ws.Workspace) -> int:
     taxonomy = _taxonomy(space)
+    arch, baseline, review_date = args.arch, args.baseline or [], args.review_date
+    if arch is None:
+        target = targets.require(targets.load(args.targets), args.os_id)
+        arch, baseline = target["arch"], target["baseline"]
+        review_date = review_date or target["review_date"]
     manifest = pipeline.collect(
         space,
         taxonomy,
         args.os_id,
         args.run,
-        blind=args.blind,
+        arch=arch,
+        baseline=baseline,
+        tree=args.tree,
+        review_date=review_date,
         mechanisms=args.mechanism or None,
         with_history=not args.no_history,
     )
@@ -397,79 +397,132 @@ def cmd_collect(args: argparse.Namespace, space: ws.Workspace) -> int:
     return 0
 
 
+EVALOS_COMMAND = f"uv run --project {ws.SKILL_ROOT} python -m evalos"
+
+
 def cmd_decide(args: argparse.Namespace, space: ws.Workspace) -> int:
     root = pipeline.run_dir(space, args.run)
-    packets = _packets(space, args.run, args.os_id)
+    _, packets = _items(space, args.run, args.os_id)
+    slots = decide.slots_for(args.votes)
     if args.action == "status":
-        todo = decide.pending(root, args.os_id, packets)
+        todo = decide.pending(root, args.os_id, packets, slots)
         if args.json:
             print(json.dumps(todo, indent=2))
         else:
-            for arbiter, items in todo.items():
-                print(
-                    f"{arbiter}: {len(items)} pending" + (f": {' '.join(items)}" if items else "")
-                )
+            for slot, items in todo.items():
+                print(f"{slot}: {len(items)} pending" + (f": {' '.join(items)}" if items else ""))
         return 0
-    if args.action == "template":
-        for mechanism in args.mechanism or []:
-            print(json.dumps(decide.template(packets[mechanism], args.arbiter), indent=2))
+    if args.action == "prompts":
+        wanted = [args.vote] if args.vote else list(slots)
+        items = []
+        for slot in wanted:
+            items += brief.prompts(root, args.os_id, args.run, packets, slot, EVALOS_COMMAND)
+        if args.out is not None:
+            args.out.parent.mkdir(parents=True, exist_ok=True)
+            args.out.write_text(brief.dump_prompts(items) + "\n", encoding="utf-8")
+            print(f"wrote {len(items)} prompts to {args.out}")
+            for item in items:
+                print(
+                    f"  {item['vote']} batch {item['batch']}: {len(item['mechanisms'])} mechanisms"
+                )
+        else:
+            print(brief.dump_prompts(items))
+        return 0
+    if args.action == "task":
+        if args.vote is None or args.batch is None:
+            raise SystemExit("decide task needs --vote and --batch")
+        items = brief.prompts(
+            root, args.os_id, args.run, packets, args.vote, EVALOS_COMMAND, only_pending=False
+        )
+        found = [item for item in items if item["batch"] == args.batch]
+        if not found:
+            raise SystemExit(f"no batch {args.batch} in run {args.run}")
+        print(found[0]["task"])
+        return 0
+    if args.action == "submit":
+        if args.vote is None or args.file is None:
+            raise SystemExit("decide submit needs --vote and --file")
+        try:
+            items = json.loads(args.file.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            print(f"cannot read {args.file} as JSON: {exc}")
+            return 1
+        if not isinstance(items, list):
+            print("the answers file must hold one JSON array")
+            return 1
+        outcome = decide.submit(root, args.os_id, args.vote, packets, items)
+        for mechanism, errors in outcome["problems"].items():
+            for error in errors:
+                print(f"{mechanism}: {error}")
+        if outcome["problems"]:
+            print(
+                f"stored {len(outcome['stored'])}, rejected {len(outcome['problems'])}; "
+                "fix the rejected answers and submit the whole file again"
+            )
+            return 1
+        print(f"ok -- stored {len(outcome['stored'])} decisions for vote {args.vote}")
         return 0
     if args.action == "validate":
         problems = 0
-        for arbiter in (*decide.ARBITERS, decide.TIEBREAK):
-            if args.arbiter and arbiter != args.arbiter:
+        for slot in decide.SLOTS:
+            if args.vote and slot != args.vote:
                 continue
             for mechanism, pkt in packets.items():
-                found = decide.load(root, args.os_id, arbiter, mechanism)
+                found = decide.load(root, args.os_id, slot, mechanism)
                 if found is None:
                     continue
                 for error in decide.validate(found, pkt):
                     problems += 1
-                    print(f"{arbiter} {mechanism}: {error}")
+                    print(f"{slot} {mechanism}: {error}")
         print("ok -- every decision on file applies to its packet" if not problems else "")
         return 1 if problems else 0
-    if args.action == "requests":
-        wanted = decide.requested_probes(root, args.os_id, packets)
-        outcome = pipeline.add_requested_probes(root, args.os_id, wanted)
-        if outcome["refused"]:
-            print(
-                f"evidence rounds exhausted ({outcome['rounds']}); decide or flag for a human: "
-                f"{' '.join(outcome['refused'])}"
-            )
-            return 2
-        print(
-            f"added {outcome['added']} requested probes (round {outcome['rounds']}); "
-            "re-run collect to rebuild the affected packets"
-        )
-        return 0
-    result = decide.reconcile(root, args.os_id, packets)
-    report = {key: value for key, value in result.items() if key != "final"}
-    report["settled"] = len(result["final"])
+    result = decide.reconcile(root, args.os_id, packets, slots)
     out = root / f"agreement-{args.os_id}.json"
-    out.write_text(json.dumps(report, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    out.write_text(json.dumps(result, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    voted = sum(1 for pkt in packets.values() if decide.needs_decision(pkt))
     print(
-        f"settled {report['settled']} mechanisms; {len(result['conflicts'])} conflicts, "
-        f"{len(result['unresolved'])} unresolved, {len(result['needs_human'])} flagged for a human"
+        f"settled {len(result['cells'])} mechanisms and {len(result['facts'])} facts; "
+        f"{voted} packets were voted on by {' '.join(slots)}: {len(result['split'])} not "
+        f"unanimous, {len(result['unresolved'])} unresolved, {len(result['gaps'])} gap reports"
     )
     for cell, data in result["agreement"].items():
+        whole = result["unanimous"].get(cell, {})
         print(
-            f"  {cell:<13} A vs B: {data['exact_pct']}% exact, kappa {data['kappa']}"
-            f" ({data['compared']} cells)"
+            f"  {cell:<9} pairwise {data['exact_pct']}% exact, kappa {data['kappa']}"
+            f" ({data['compared']} pairs); unanimous {whole.get('unanimous_pct')}%"
         )
     return 0 if not result["unresolved"] else 2
+
+
+def cmd_stability(args: argparse.Namespace, space: ws.Workspace) -> int:
+    taxonomy = _taxonomy(space)
+    root = pipeline.run_dir(space, args.run)
+    manifest, packets = _items(space, args.run, args.os_id)
+    report = stability.measure(
+        taxonomy,
+        root,
+        args.os_id,
+        packets,
+        manifest,
+        args.votes,
+        decide.slots_for(args.pool),
+        args.profile,
+        args.threat_model,
+    )
+    out = root / f"stability-{args.os_id}-k{args.votes}.json"
+    out.write_text(json.dumps(report, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    print(stability.format_report(report))
+    return 0
 
 
 def cmd_fill(args: argparse.Namespace, space: ws.Workspace) -> int:
     taxonomy = _taxonomy(space)
     root = pipeline.run_dir(space, args.run)
-    packets = _packets(space, args.run, args.os_id)
-    result = decide.reconcile(root, args.os_id, packets)
-    header = None
-    if space.golden is not None and (space.golden / f"evaluation-{args.os_id}.yaml").is_file():
-        reference = core.load_yaml(space.golden / f"evaluation-{args.os_id}.yaml")
-        header = {key: value for key, value in reference.items() if key != "mechanisms"}
-    evaluation = fill.build_evaluation(taxonomy, args.os_id, packets, result["final"], header)
-    manifest = pipeline.load_manifest(space, args.run, args.os_id)
+    manifest, packets = _items(space, args.run, args.os_id)
+    result = decide.reconcile(root, args.os_id, packets, decide.slots_for(args.votes))
+    if result["unresolved"]:
+        print(f"unresolved, votes missing: {' '.join(result['unresolved'])}")
+    evaluation = fill.build_evaluation(taxonomy, args.os_id, packets, result["cells"], manifest)
     comment = (
         f"{args.os_id}: candidate evaluation produced by evalos run {args.run}.\n"
         f"Evidence digest {manifest['packets_sha256'][:16]}; "
@@ -496,6 +549,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--golden", type=Path, help="reference evaluation-<os>.yaml directory")
     parser.add_argument("--sources", type=Path, help="kernel clone root (default: ./sources)")
     parser.add_argument("--runs", type=Path, help="pipeline output root (default: ./runs)")
+    parser.add_argument(
+        "--targets",
+        type=Path,
+        help="targets file: arch and baseline per label (default: the skill's bench/targets.yaml)",
+    )
     sub = parser.add_subparsers(dest="command", required=True)
 
     sub.add_parser("doctor", help="report available tools and catalogue state").set_defaults(
@@ -562,33 +620,55 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--build-timeout", type=float, default=3600.0)
     p.set_defaults(func=cmd_bench_retrieval)
 
-    p = sub.add_parser("mine", help="write probes/os/<os>.yaml from reference evaluations")
-    p.add_argument("os_ids", nargs="*")
-    p.set_defaults(func=cmd_mine)
+    p = sub.add_parser("bench-status", help="check the N/A rules against references (no source)")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=cmd_bench_status)
 
     p = sub.add_parser("probes-lint", help="check that every probe pattern compiles")
     p.set_defaults(func=cmd_probes_lint)
 
     p = sub.add_parser("collect", help="build one evidence packet per mechanism (no model)")
-    p.add_argument("os_id")
+    p.add_argument("os_id", help="label of the evaluated system (names the output files)")
     p.add_argument("--run", required=True, help="run id (directory under --runs)")
-    p.add_argument("--blind", action="store_true", help="do not use the system's own probes")
+    p.add_argument("--tree", type=Path, help="source checkout (default: <sources>/<label>)")
+    p.add_argument("--arch", help="target architecture (see probes/profiles.yaml)")
+    p.add_argument(
+        "--baseline",
+        action="append",
+        help="in-tree path of the evaluated board, SoC or configuration (repeatable)",
+    )
+    p.add_argument("--review-date", help="date T is bucketed against (default: commit date)")
     p.add_argument("--mechanism", action="append", help="limit to these mechanism ids")
     p.add_argument("--no-history", action="store_true")
     p.set_defaults(func=cmd_collect)
 
-    p = sub.add_parser("decide", help="inspect, validate and reconcile arbiter decisions")
-    p.add_argument("action", choices=["status", "template", "validate", "requests", "reconcile"])
+    p = sub.add_parser("decide", help="arbiter prompts, submissions and vote aggregation")
+    p.add_argument(
+        "action", choices=["status", "prompts", "task", "submit", "validate", "reconcile"]
+    )
     p.add_argument("os_id")
     p.add_argument("--run", required=True)
-    p.add_argument("--arbiter", choices=[*decide.ARBITERS, decide.TIEBREAK])
-    p.add_argument("--mechanism", action="append")
+    p.add_argument("--votes", type=int, default=decide.DEFAULT_VOTES, help="votes per run")
+    p.add_argument("--vote", choices=decide.SLOTS, help="one vote slot (prompts, submit)")
+    p.add_argument("--batch", type=int, help="batch number (task)")
+    p.add_argument("--file", type=Path, help="answers file (submit)")
+    p.add_argument("--out", type=Path, help="write the prompts here (prompts)")
     p.add_argument("--json", action="store_true")
     p.set_defaults(func=cmd_decide)
+
+    p = sub.add_parser("stability", help="compare disjoint groups of votes as separate runs")
+    p.add_argument("os_id")
+    p.add_argument("--run", required=True)
+    p.add_argument("--votes", type=int, default=decide.DEFAULT_VOTES, help="votes per run")
+    p.add_argument("--pool", type=int, default=len(decide.SLOTS), help="votes available")
+    p.add_argument("--profile", default="balanced")
+    p.add_argument("--threat-model", default="general_purpose_server")
+    p.set_defaults(func=cmd_stability)
 
     p = sub.add_parser("fill", help="write the candidate evaluation from packets and decisions")
     p.add_argument("os_id")
     p.add_argument("--run", required=True)
+    p.add_argument("--votes", type=int, default=decide.DEFAULT_VOTES, help="votes per run")
     p.set_defaults(func=cmd_fill)
 
     return parser

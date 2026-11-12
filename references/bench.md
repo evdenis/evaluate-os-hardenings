@@ -1,8 +1,9 @@
 # Benchmarking the pipeline
 
-Three benchmarks, each against reference evaluations (`--golden`, by default
+Benchmarks against reference evaluations (`--golden`, by default
 `./evaluation`) and kernel clones (`./sources`). All write JSON with `--out`;
-reports that were kept are under `bench/`.
+reports that were kept are under `bench/`. The target each kernel is measured
+against (architecture, baseline paths) is fixed in `bench/targets.yaml`.
 
 Reference evaluations are not ground truth: they are careful evaluations by the
 same project, incomplete in what they cite, and possibly known to the model.
@@ -18,7 +19,17 @@ Predicts each cell of a system as the most common value among the other
 systems' references. An evaluator's agreement with a reference means something
 only above this.
 
-## 2. History rules
+## 2. Status rules
+
+```bash
+$EVALOS bench-status
+```
+
+Predicts "not applicable" for every reference system from the architecture
+table alone and compares with the references; needs no clone. A false N/A is a
+defect in `probes/profiles.yaml` or in a mechanism's `requires_hw`.
+
+## 3. History rules
 
 ```bash
 $EVALOS bench-history <os…> --out runs/bench/history.json
@@ -28,7 +39,7 @@ Recomputes `T_age` and `T_maintained` from the files each reference row cites
 and compares with the reference values, for every window anchor and file scope.
 Run it after changing anything in `evalos/history.py`.
 
-## 3. Retrieval
+## 4. Retrieval
 
 ```bash
 $EVALOS bench-retrieval <os…> --out runs/bench/retrieval.json \
@@ -43,8 +54,8 @@ list that is scored against the reference's `source_files`
 | Arm | What it may use |
 |---|---|
 | `name` | Control: paths matched against words of the mechanism's name |
-| `generic` | `probes/generic.yaml` only |
-| `loo` | generic + terms mined from every other system's reference |
+| `generic` | `probes/generic.yaml` only — what a run uses |
+| `loo` | generic + terms mined from every other system's reference (benchmark only) |
 | `own` | generic + terms and paths mined from this system's reference (upper bound) |
 | `fts` | SQLite FTS5 BM25 over whole files; query = mechanism name |
 | `ccc` | cocoindex-code embeddings; query = mechanism name |
@@ -73,10 +84,10 @@ using the target's own reference, it
    root and no long-running service;
 4. does not grow the median packet by more than a quarter.
 
-## 4. End to end
+## 5. End to end
 
-A blind run (`/evaluate-os run <os> --blind`) followed by
-`$EVALOS diff runs/<id> <os> --cells` is the end-to-end benchmark. Record, with
-the diff: the arbiters' kappa from `decide reconcile`, how many mechanisms went
-to the tie-break, how many evidence rounds were used, and the subagent token
-totals.
+A run followed by `$EVALOS diff runs/<id> <label> --cells` is the end-to-end
+benchmark, and `$EVALOS stability <label> --run <id>` over six votes is the
+reproducibility one (see `adjudication.md`). Record, with both: what was
+settled by rule, agreement between the votes, the gap reports, and the subagent
+token totals.

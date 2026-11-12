@@ -71,18 +71,19 @@ def bench_os(
     probes_dir: Path,
     os_id: str,
     all_gold: Mapping[str, Mapping[str, goldset.GoldRow]],
+    target: Mapping,
     external: Mapping[str, Ranker] | None = None,
 ) -> dict:
     """Run every arm over one system and score it against that system's reference."""
     repo = source_root / os_id
     if not is_git_repo(repo):
         raise SystemExit(f"no clone at {repo}")
-    profile = probes.load_profile(probes_dir, os_id)
+    profile = probes.load_profile(probes_dir, target["arch"], target["baseline"])
     files = probes.tracked_files(repo)
     searchable = {path for path in files if not profile.ignored(path)}
     gold_rows = all_gold[os_id]
 
-    generic = probes.load_probes(probes_dir, os_id, blind=True)
+    generic = probes.load_probes(probes_dir)
     loo = mine.mine({other: rows for other, rows in all_gold.items() if other != os_id})
     own = mine.own_probes(os_id, gold_rows)
 
@@ -166,6 +167,8 @@ def bench_os(
 
     return {
         "os": os_id,
+        "target": {"arch": target["arch"], "baseline": list(target["baseline"])},
+        "tiers": dict(sorted(Counter(profile.tier(path) for path in searchable).items())),
         "files_tracked": len(files),
         "files_searchable": len(searchable),
         "probe_seconds": {key: round(value, 2) for key, value in sorted(timings.items())},

@@ -1,0 +1,97 @@
+# Kernel facts that decide "not applicable".
+#
+# A mechanism hardens some surface. When the surface does not exist in the
+# evaluated kernel the mechanism is not applicable, which is a different answer
+# from "absent". Whether a surface exists is one fact about the kernel, not a
+# judgement to repeat per mechanism: it is decided once per run and every
+# mechanism that depends on it follows.
+#
+# A fact is settled
+#   by rule   when `derived` names a tree fact, or when none of its probes hits
+#             the evaluated target (nothing shows the surface: it is absent);
+#   by vote   otherwise. Each arbiter answers yes or no from the fact's packet;
+#             the surface is taken to be absent only when every vote says no.
+#
+# Fields
+#   question     the closed question put to the arbiters
+#   absent_when  what "no" means, so that answers do not drift
+#   mechanisms   rows that are not applicable when the surface is absent, unless
+#                the mechanism itself is found present
+#   probes       as in generic.yaml (role is always surface)
+
+loadable-code:
+  question: Can code be loaded into the kernel's own address space and privilege level after boot (loadable modules, drivers or extensions)?
+  absent_when: The kernel image is fixed at build time. Separately isolated user-level servers, drivers or applications loaded at run time do not count.
+  mechanisms: [C4.5, C5a.2, C6.3]
+  probes:
+    - {id: module-loader, kind: regex, spec: high, pattern: '\b(load_module|init_module|finit_module|module_init|MODULE_LICENSE|EXPORT_SYMBOL(_GPL)?|kldload|linker_load_file|module_load|modload|llext_load|insmod|kmod_load|loadable[_ ]kernel[_ ]module)\b'}
+    - {id: module-option, kind: regex, spec: medium, pattern: '\b(CONFIG_MODULES|CONFIG_LLEXT|MODULAR|options[ \t]+MODULAR|KLD_MODULE|LKM)\b'}
+    - {id: module-path, kind: path, spec: medium, pattern: '(?i)(^|/)(kern_module|kern_linker|subr_kobj|llext|module/main|kernel/module)[^/]*(/|$)'}
+
+in-kernel-vm:
+  question: Does the kernel run code supplied at run time inside itself through an interpreter, bytecode verifier or JIT compiler (packet filters, eBPF, a scripting VM)?
+  absent_when: No interpreter or JIT for externally supplied programs exists in the kernel.
+  mechanisms: [C2c.1, C5a.3]
+  probes:
+    - {id: bpf, kind: regex, spec: high, pattern: '\b(bpf_prog_(load|run)|bpf_check|bpf_int_jit_compile|bpf_jit_(enable|compile)|bpfjit_generate_code|bpf_filter|bpf_validate|ebpf_(vm|verifier)|ubpf_|sljit_emit)\b'}
+    - {id: vm-path, kind: path, spec: medium, pattern: '(?i)(^|/)(bpf|ebpf|bpfjit|sljit|lua|wasm)[^/]*(/|\.[ch]$|\.rs$|\.cc$)'}
+    - {id: interp, kind: regex, spec: low, pattern: '(?i)\b(bytecode (interpreter|verifier)|in-kernel (interpreter|virtual machine|jit))\b'}
+
+kernel-heap:
+  question: Does the kernel allocate and free variable-size objects for itself at run time from a general-purpose dynamic allocator (a kernel malloc, slab or heap)?
+  absent_when: All kernel memory is static or fixed at boot, or memory is handed out only as per-process regions or by retyping memory that user level supplies.
+  mechanisms: [C1b.1, C1b.2, C1d.2, C3c.1]
+  probes:
+    - {id: allocator, kind: regex, spec: high, pattern: '\b(kmalloc|kzalloc|kfree|kmem_(alloc|zalloc|free|cache_alloc)|kmem_cache_(alloc|create)|uma_z(alloc|create)|pool_(get|put|cache_get)|k_malloc|k_heap_alloc|sys_heap_alloc|pvPortMalloc|vPortFree|heap_caps_malloc|kmm_malloc|mm_malloc)\s*\('}
+    - {id: rust-global-alloc, kind: regex, spec: high, pattern: '#\[global_allocator\]|\bimpl\s+(unsafe\s+)?GlobalAlloc\b|\bextern crate alloc\b|\buse alloc::(boxed|vec|sync|collections)'}
+    - {id: cxx-heap, kind: regex, spec: medium, pattern: '\b(operator new|fbl::AllocChecker|cmpct_alloc|heap_alloc|malloc)\s*\('}
+    - {id: heap-path, kind: path, spec: medium, pattern: '(?i)(^|/)(slab|slub|kmem|kern_malloc|subr_kmem|uma_core|heap|kheap|malloc|mm_heap)[^/]*\.(c|cc|cpp|rs|h)$'}
+
+diagnostic-interface:
+  question: Does the kernel expose its own state to less privileged code or to an operator at run time (a kernel log readable from user level, debug or introspection calls, a debugger or console that prints kernel state)?
+  absent_when: Nothing outside the kernel can read kernel logs, addresses or internal state in the evaluated configuration.
+  mechanisms: [C3d.1, C3d.2]
+  probes:
+    - {id: log-read, kind: regex, spec: high, pattern: '\b(do_syslog|dmesg|devkmsg|kmsg_dump|klog_read|sys_debuglog|debuglog_read|msgbuf|logread|k_log|log_output)\b'}
+    - {id: debug-iface, kind: regex, spec: high, pattern: '\b(debugfs_create|proc_create|sysctl_createv|SYSCTL_(NODE|PROC|INT)|kdb_|kgdb|ddb_|db_command|ktrace|dtrace_|process_console|ProcessConsole|ProcessPrinter|seL4_Debug(PutChar|DumpScheduler|Halt)|zx_debug_(read|write|send_command)|introspection)\b'}
+    - {id: debug-path, kind: path, spec: medium, pattern: '(?i)(^|/)(debugfs|procfs|sysctl|ddb|kdb|kgdb|debuglog|introspection|process_console|process_printer)[^/]*(/|\.(c|cc|rs|h)$)'}
+
+executable-loading:
+  question: Does the kernel itself load or admit executable images or code objects at run time (program loaders, application images, firmware or policy objects it then executes)?
+  absent_when: Everything the kernel ever runs is fixed in the boot image and the kernel has no loader of its own.
+  mechanisms: [C6.5]
+  probes:
+    - {id: exec, kind: regex, spec: high, pattern: '\b(do_execve|execve|exec_elf(32|64)?|load_elf_binary|elf_load|binfmt_|exec_imgact|kern_execve|process_load|load_processes?|ProcessLoad|ElfLoader|elf_loader|zx_process_create|spawn_process|sys_exec)\b'}
+    - {id: image-format, kind: regex, spec: medium, pattern: '\b(Elf(32|64)_Ehdr|ELFMAG|ELF_MAGIC|TbfHeader|tbf_header|application binary|app[_ ]image)\b'}
+    - {id: exec-path, kind: path, spec: medium, pattern: '(?i)(^|/)(kern_exec|exec_elf|binfmt_elf|process_loading|elf_loader|loader|tbf)[^/]*(/|\.(c|cc|rs|h)$)'}
+
+credentials:
+  question: Does the kernel keep per-process identities or credentials and relationships between processes that other processes can act on (user and group ids, ownership, tracing or signalling of another process)?
+  absent_when: There are no user identities and no operation by which one process inspects, traces or signals another.
+  mechanisms: [C4.7]
+  probes:
+    - {id: cred, kind: regex, spec: high, pattern: '\b(struct (cred|ucred|kauth_cred)|kauth_cred_t|p_ucred|commit_creds|prepare_creds|setuid|setresuid|crget|kern_setcred|ptrace_(may_access|attach)|sys_ptrace|kern_ptrace|proc_trace|zx_task_|PTRACE_ATTACH)\b'}
+    - {id: ids, kind: regex, spec: medium, pattern: '\b(uid_t|gid_t|kuid_t|euid|getuid|geteuid)\b'}
+
+refcounted-objects:
+  question: Does the kernel manage the lifetime of shared kernel objects with reference counts?
+  absent_when: Kernel objects are static or have a single owner; nothing is counted.
+  mechanisms: [C1b.3]
+  probes:
+    - {id: refcount, kind: regex, spec: high, pattern: '\b(refcount_t|refcount_(inc|dec|acquire|release|init)|kref_(get|put|init)|atomic_(inc|dec)_(and_test|not_zero)|fbl::RefCounted|RefPtr<|RefCounted|Arc<|Rc<|Arc::new|Rc::new|k_object_(ref|unref)|vref|vrele|crhold|fhold)\b'}
+    - {id: refcnt-field, kind: regex, spec: medium, pattern: '\b(ref_?count|refcnt|usecount|use_count|ref_cnt)\b'}
+
+user-kernel-boundary:
+  question: Does less privileged code run separately from the kernel and call into it across a privilege boundary (system calls or traps from an unprivileged mode)?
+  absent_when: Everything runs in one privilege level and one address space; applications are linked into the kernel and call it as ordinary functions.
+  mechanisms: [C1a.3, C1e.4, C4.8]
+  probes:
+    - {id: syscall-entry, kind: regex, spec: high, pattern: '\b(syscall_(entry|handler|dispatch|table)|sys_call_table|do_syscall(_64)?|svc_handler|SVC_Handler|z_arm_svc|handleSyscall|handle_syscall|x86_syscall|syscall_trap|SyscallClass|Syscall::|zx_syscall|ecall_handler|swi_handler)\b'}
+    - {id: user-copy, kind: regex, spec: high, pattern: '\b(copy_(from|to)_user|copyin(str)?|copyout|user_copy|arch_copy_(from|to)_user|k_usermode_(from|to)_copy|z_user_(from|to)_copy|access_ok|ProcessBuffer|UserBuffer|user_ptr)\b'}
+    - {id: unprivileged, kind: regex, spec: medium, pattern: '(?i)\b(unprivileged (mode|thread|process|code)|user[- ]?mode|userspace|user space|CONFIG_USERSPACE|switch_to_user|drop to user|portSWITCH_TO_USER_MODE|nPRIV)\b'}
+
+c-string-surface:
+  derived: not memory-safe-language
+  question: Is kernel code written in a language whose string and buffer functions can be given a wrong size (C or C++)?
+  absent_when: The kernel is written in a memory-safe language with bounds-checked slices; there are no unchecked libc-style copies to fortify.
+  mechanisms: [C1a.4]

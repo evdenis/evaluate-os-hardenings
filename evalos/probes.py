@@ -55,21 +55,87 @@ class Probe:
         return SPECIFICITY[self.spec]
 
 
+CORE, PERIPHERY, PLATFORM, OTHER_ARCH = "core", "periphery", "platform", "other-arch"
+TIERS = (CORE, PERIPHERY, PLATFORM, OTHER_ARCH)
+# Tiers that count as the evaluated target. A periphery file is in target but
+# ranks lower unless a highly specific probe hit it (see rank_files).
+IN_TARGET_TIERS = (CORE, PERIPHERY)
+PERIPHERY_PENALTY = 2
+
+
+def _whole(expression: str) -> re.Pattern[str]:
+    return re.compile(f"(?:{expression})\\Z", re.IGNORECASE)
+
+
+_NEVER = re.compile(r"(?!)")
+
+
 @dataclass
 class Profile:
-    os_id: str
-    hw_class: str | None
-    arch: str | None
+    """What is being evaluated and how a path relates to it.
+
+    Built from the generic profile, a target architecture and, optionally, the
+    baseline paths of the run (the evaluated board's directories). No field
+    depends on which operating system the tree belongs to.
+    """
+
+    arch: str
+    hw_class: str
     hw: tuple[str, ...]
     ignore: tuple[re.Pattern[str], ...]
-    out_of_target: tuple[re.Pattern[str], ...]
     scopes: dict[str, tuple[str, ...]]
+    baseline: tuple[str, ...] = ()
+    arch_parent: re.Pattern[str] = _NEVER
+    neutral: re.Pattern[str] = _NEVER
+    platform: re.Pattern[str] = _NEVER
+    periphery: re.Pattern[str] = _NEVER
+    own_strong: re.Pattern[str] = _NEVER
+    own_any: re.Pattern[str] = _NEVER
+    other_strong: re.Pattern[str] = _NEVER
+    other_any: re.Pattern[str] = _NEVER
+    missing_capability_dirs: frozenset[str] = frozenset()
 
     def ignored(self, path: str) -> bool:
         return any(pattern.search(path) for pattern in self.ignore)
 
+    def tier(self, path: str) -> str:
+        """Classify a repository-relative path; see ``probes/profiles.yaml``."""
+        for base in self.baseline:
+            if path == base or path.startswith(base + "/"):
+                return CORE
+        dirs = path.split("/")[:-1]
+        inside = False
+        for index, name in enumerate(dirs):
+            if index and self.arch_parent.match(dirs[index - 1]):
+                first = not inside
+                inside = True
+                if self.own_any.match(name) or self.neutral.match(name):
+                    continue
+                # The first architecture container lists architectures, so an
+                # unknown child is another architecture. A nested one (an
+                # include directory called "arch") holds ordinary directories.
+                if first or self.other_any.match(name):
+                    return OTHER_ARCH
+                continue
+            # Weak names (a bare "64", "pc") mean an architecture only below an
+            # architecture container; the target's own names win over others'.
+            if (self.own_any if inside else self.own_strong).match(name):
+                continue
+            if (self.other_any if inside else self.other_strong).match(name):
+                return OTHER_ARCH
+            if inside and name.lower() in self.missing_capability_dirs:
+                return OTHER_ARCH
+        for index, name in enumerate(dirs):
+            if self.platform.match(name):
+                child = dirs[index + 1] if index + 1 < len(dirs) else None
+                if child is not None and not self.neutral.match(child):
+                    return PLATFORM
+        if any(self.periphery.match(name) for name in dirs):
+            return PERIPHERY
+        return CORE
+
     def in_target(self, path: str) -> bool:
-        return not any(pattern.search(path) for pattern in self.out_of_target)
+        return self.tier(path) in IN_TARGET_TIERS
 
     def in_scope(self, path: str, scope: str) -> bool:
         name = path.rsplit("/", 1)[-1]
@@ -87,9 +153,13 @@ class Profile:
 @dataclass
 class FileHit:
     path: str
-    in_target: bool
+    tier: str
     count: int
     lines: list[tuple[int, str]] = field(default_factory=list)
+
+    @property
+    def in_target(self) -> bool:
+        return self.tier in IN_TARGET_TIERS
 
 
 @dataclass
@@ -111,41 +181,71 @@ class ProbeResult:
 # ---------------------------------------------------------------------------
 
 
-def load_profile(probes_dir: Path, os_id: str) -> Profile:
-    data = yaml.safe_load((probes_dir / "profiles.yaml").read_text(encoding="utf-8"))
-    defaults = data.get("defaults") or {}
-    own = data.get(os_id) or {}
-    scopes = {name: tuple(globs) for name, globs in (defaults.get("scopes") or {}).items()}
-    for name, globs in (own.get("scopes") or {}).items():
-        scopes[name] = tuple(dict.fromkeys([*scopes.get(name, ()), *globs]))
-    target = own.get("target") or {}
+def profile_data(probes_dir: Path) -> dict:
+    return yaml.safe_load((probes_dir / "profiles.yaml").read_text(encoding="utf-8"))
+
+
+def architectures(probes_dir: Path) -> list[str]:
+    return sorted(profile_data(probes_dir)["architectures"])
+
+
+def _union(expressions: Iterable[str]) -> re.Pattern[str]:
+    items = [item for item in expressions if item]
+    return _whole("|".join(f"(?:{item})" for item in items)) if items else _NEVER
+
+
+def load_profile(probes_dir: Path, arch: str, baseline: Iterable[str] = ()) -> Profile:
+    """Build the profile of a run from the target architecture and baseline paths.
+
+    An architecture the profile does not describe is an error: guessing its
+    hardware would silently turn rows into "not applicable".
+    """
+    data = profile_data(probes_dir)
+    known = data["architectures"]
+    if arch not in known:
+        raise SystemExit(
+            f"unknown target architecture {arch!r}; probes/profiles.yaml describes: "
+            + ", ".join(sorted(known))
+        )
+    target = known[arch]
+    families = data["families"]
+    own = [families[name] for name in target["families"]]
+    others = [entry for name, entry in families.items() if name not in target["families"]]
+    tiers = data["tiers"]
+    hw = tuple(target["hw"])
     return Profile(
-        os_id=os_id,
-        hw_class=own.get("class"),
-        arch=target.get("arch"),
-        hw=tuple(target.get("hw") or ()),
-        ignore=tuple(
-            re.compile(item)
-            for item in [*(defaults.get("ignore") or []), *(own.get("ignore") or [])]
+        arch=arch,
+        hw_class=target["class"],
+        hw=hw,
+        ignore=tuple(re.compile(item) for item in data["ignore"]),
+        scopes={name: tuple(globs) for name, globs in data["scopes"].items()},
+        baseline=tuple(sorted({item.strip("/") for item in baseline if item.strip("/")})),
+        arch_parent=_whole(tiers["arch_parent"]),
+        neutral=_whole(tiers["neutral"]),
+        platform=_whole(tiers["platform"]),
+        periphery=_whole(tiers["periphery"]),
+        own_strong=_union(entry.get("strong") for entry in own),
+        own_any=_union(part for entry in own for part in (entry.get("strong"), entry.get("weak"))),
+        other_strong=_union(entry.get("strong") for entry in others),
+        other_any=_union(
+            part for entry in others for part in (entry.get("strong"), entry.get("weak"))
         ),
-        out_of_target=tuple(re.compile(item) for item in own.get("out_of_target") or []),
-        scopes=scopes,
+        missing_capability_dirs=frozenset(
+            name for name in tiers.get("capability_dirs") or [] if name not in hw
+        ),
     )
 
 
-def profile_source(probes_dir: Path, os_id: str) -> dict:
-    """The raw profile data a system's packets depend on (its entry and the defaults)."""
-    data = yaml.safe_load((probes_dir / "profiles.yaml").read_text(encoding="utf-8"))
-    return {"defaults": data.get("defaults") or {}, "own": data.get(os_id) or {}}
+def profile_source(probes_dir: Path, arch: str, baseline: Iterable[str] = ()) -> dict:
+    """The raw profile data a run's packets depend on."""
+    data = profile_data(probes_dir)
+    return {"profile": data, "arch": arch, "baseline": sorted(baseline)}
 
 
-def profile_classes(probes_dir: Path) -> dict[str, str]:
-    """Map every profiled system to its peer class."""
-    data = yaml.safe_load((probes_dir / "profiles.yaml").read_text(encoding="utf-8"))
+def architecture_classes(probes_dir: Path) -> dict[str, str]:
+    """Map every described architecture to its peer class."""
     return {
-        os_id: entry["class"]
-        for os_id, entry in data.items()
-        if os_id != "defaults" and isinstance(entry, dict) and entry.get("class")
+        name: entry["class"] for name, entry in profile_data(probes_dir)["architectures"].items()
     }
 
 
@@ -188,24 +288,9 @@ def load_catalogue(path: Path, origin: str) -> dict[str, dict]:
     return out
 
 
-def load_probes(
-    probes_dir: Path, os_id: str | None = None, *, blind: bool = False
-) -> dict[str, dict]:
-    """Merge the generic catalogue with a system's own probes.
-
-    ``blind`` leaves the system's own file out: its probes were written (or
-    mined) with knowledge of that system's reference evaluation, so a run meant
-    to be compared with the reference must not use them.
-    """
-    merged = load_catalogue(probes_dir / "generic.yaml", "generic")
-    if os_id is not None and not blind:
-        for mechanism, entry in load_catalogue(probes_dir / "os" / f"{os_id}.yaml", os_id).items():
-            base = merged.setdefault(mechanism, {"probes": []})
-            base["probes"] = [*base["probes"], *entry["probes"]]
-            for key, value in entry.items():
-                if key != "probes":
-                    base[key] = value
-    return merged
+def load_probes(probes_dir: Path) -> dict[str, dict]:
+    """Load the probe catalogue. There is one, and it is the same for every tree."""
+    return load_catalogue(probes_dir / "generic.yaml", "generic")
 
 
 def applicable(entry: dict, profile: Profile) -> tuple[bool, list[str]]:
@@ -316,13 +401,13 @@ def run_probe(repo: Path, files: list[str], profile: Profile, probe: Probe) -> P
     hits = [
         FileHit(
             path=path,
-            in_target=profile.in_target(path),
+            tier=profile.tier(path),
             count=max(len(lines), 1),
             lines=lines[:MAX_LINES_PER_FILE],
         )
         for path, lines in sorted(found.items())
     ]
-    kept = sorted(hits, key=lambda hit: (not hit.in_target, -hit.count, hit.path))
+    kept = sorted(hits, key=lambda hit: (TIERS.index(hit.tier), -hit.count, hit.path))
     kept = sorted(kept[:MAX_FILES_PER_PROBE], key=lambda hit: hit.path)
     return ProbeResult(
         probe=probe,
@@ -349,8 +434,12 @@ def run_mechanism(
 class RankedFile:
     path: str
     score: int
-    in_target: bool
+    tier: str
     probes: tuple[str, ...]
+
+    @property
+    def in_target(self) -> bool:
+        return self.tier in IN_TARGET_TIERS
 
 
 def rank_files(
@@ -360,12 +449,14 @@ def rank_files(
 
     A file scores, per probe, the probe's specificity weight times its capped
     hit count, plus a bonus when the probe's pattern matches the path itself.
-    Files outside the evaluated target sort after every file inside it. All
-    arithmetic is on integers and ties end on the path, so the order is fixed.
+    Files outside the evaluated target sort after every file inside it, and a
+    periphery file's gain from a probe that is not highly specific is divided
+    by PERIPHERY_PENALTY. All arithmetic is on integers and ties end on the
+    path, so the order is fixed.
     """
     scores: dict[str, int] = {}
     seen: dict[str, list[str]] = {}
-    target: dict[str, bool] = {}
+    target: dict[str, str] = {}
     for result in results:
         if result.probe.role not in roles:
             continue
@@ -373,19 +464,32 @@ def rank_files(
             gain = result.probe.weight * min(hit.count, SCORE_HIT_CAP)
             if result.probe.kind == "path":
                 gain = result.probe.weight * PATH_MATCH_BONUS
+            # A high-specificity hit is the mechanism by name wherever it
+            # lives; anything weaker is discounted in drivers and tools, where
+            # suggestive words are common and usually mean something else.
+            if hit.tier == PERIPHERY and result.probe.spec != "high":
+                gain //= PERIPHERY_PENALTY
             scores[hit.path] = scores.get(hit.path, 0) + gain
             seen.setdefault(hit.path, []).append(result.probe.key)
-            target[hit.path] = hit.in_target
+            target[hit.path] = hit.tier
     ranked = [
         RankedFile(path, score, target[path], tuple(seen[path])) for path, score in scores.items()
     ]
-    return sorted(ranked, key=lambda item: (not item.in_target, -item.score, item.path))
+    return sorted(
+        ranked,
+        key=lambda item: (
+            not item.in_target,
+            TIERS.index(item.tier) if not item.in_target else 0,
+            -item.score,
+            item.path,
+        ),
+    )
 
 
 def lint(probes_dir: Path) -> list[str]:
     """Check every pattern of every probe file compiles in its engine."""
     problems = []
-    files = [probes_dir / "generic.yaml", *sorted((probes_dir / "os").glob("*.yaml"))]
+    files = [probes_dir / "generic.yaml"]
     for path in files:
         try:
             catalogue = load_catalogue(path, path.stem)

@@ -5,7 +5,8 @@
 # mechanism family goes by across kernels), not where one particular kernel
 # keeps it. They are curated by hand from knowledge of the mechanisms and are
 # never mined from reference evaluations, so measuring them against a reference
-# is not circular. System-specific refinements live in probes/os/<os>.yaml.
+# is not circular. There is no per-system probe file: every probe runs on every
+# tree.
 #
 # Probe fields
 #   id       unique within the mechanism
@@ -24,11 +25,16 @@
 #
 # Mechanism fields
 #   requires_hw   hardware features without which the mechanism cannot apply;
-#                 a target profile lacking any of them makes the row N/A
+#                 a target architecture lacking any of them makes the row N/A
+#                 (probes/profiles.yaml lists what each architecture provides)
 #   equivalents   notes for the adjudicator: other ways a system can meet the
 #                 same goal that no lexical probe will find
+#   language_safe the mechanism is provided by construction when the kernel is
+#                 written in a memory-safe language (a tree fact, see facts.py):
+#                 the row is then present with D=3, A=3 and the S given here
 
 C1a.1:
+  language_safe: {S: 2}
   equivalents: [language-enforced bounds checks, hardware stack-limit register, MPU stack guard region]
   probes:
     - {id: ssp-runtime, kind: regex, role: presence, spec: high, pattern: '\b(__stack_chk_(fail|guard)|__stack_smash_handler|__guard_local|stack_protector_(init|check)|boot_init_stack_canary)\b'}
@@ -62,6 +68,7 @@ C1a.4:
     - {id: c-string-surface, kind: regex, role: surface, spec: low, pattern: '\b(memcpy|strcpy|strncpy|sprintf|snprintf|strcat)\s*\('}
 
 C1a.5:
+  language_safe: {S: 2}
   equivalents: [memory-safe implementation language with mandatory bounds checks]
   probes:
     - {id: kasan, kind: regex, role: presence, spec: high, pattern: '\b(KASAN|kasan_(init|report|poison|unpoison)|__asan_(load|store|report)|KMSAN|KFENCE|kfence_(alloc|report)|KCSAN|kmsan_|kcsan_|ASAN_SHADOW|-fsanitize=(kernel-)?(address|hwaddress|memory))'}
@@ -119,6 +126,7 @@ C1b.5:
     - {id: mte-path, kind: path, role: presence, spec: medium, pattern: '(?i)(/mte|_mte|memtag|hw_tags)'}
 
 C1c.1:
+  language_safe: {S: 3}
   equivalents: [language that forbids reads of uninitialized variables]
   probes:
     - {id: auto-init, kind: regex, role: presence, spec: high, pattern: '-ftrivial-auto-var-init(=(zero|pattern))?|\b(INIT_STACK_ALL(_ZERO|_PATTERN)?|GCC_PLUGIN_STRUCTLEAK|structleak|__uninitialized\b|INIT_STACK_NONE|trivial[-_]auto[-_]var[-_]init|AUTO_VAR_INIT|-finit-local-zero)'}
@@ -167,7 +175,6 @@ C1e.3:
     - {id: immutable-path, kind: path, role: presence, spec: low, pattern: '(?i)(linker.*\.ld|\.lds|vmlinux\.lds|kernel\.ld|ldscript|rodata|mimmutable)'}
 
 C1e.4:
-  requires_hw: [mmu]
   probes:
     - {id: smep, kind: regex, role: presence, spec: high, pattern: '\b(X86_(FEATURE|CR4)_SMEP|CR4_SMEP|CPUID.*SMEP|cpu_feature.*SMEP|SMEP\b|PXN\b|PTE_PXN|TTBR.*PXN|ARM64_.*PXN|HPD|SCTLR.*(WXN|UWXN)|ARCH_MMU_FLAG_.*USER.*EXEC|pmap_.*smep|PG_.*PXN|sstatus.*SUM|MMU_.*PXN)'}
     - {id: smep-path, kind: path, role: presence, spec: low, pattern: '(?i)(cpu/common|cpufeature|cpu_feature|identcpu|feature\.cc|locore|pgtable)'}
@@ -178,11 +185,13 @@ C1e.5:
     - {id: meta-path, kind: path, role: presence, spec: low, pattern: '(?i)(scs\.|shadow_call|ptrauth|pks|pkeys|xpfo)'}
 
 C1e.6:
+  requires_hw: [mmu]
   probes:
     - {id: xonly, kind: regex, role: presence, spec: high, pattern: '(?i)\b(xonly|execute[-_ ]only|XOM\b|PROT_EXEC[_ ]ONLY|__HAVE_ARCH_XONLY|pmap_xonly|PKU.*xonly|kern\.xonly|ExecuteOnly|\.text.*xonly|EPAN|ARM64_EPAN|execonly|X86_FEATURE_.*PKU|--execute-only|-mexecute-only|-mpure-code)\b'}
     - {id: xonly-flag, kind: flag, role: enable, spec: high, pattern: '(--execute-only|-mexecute-only|-mpure-code|xonly|execute[-_]only)'}
 
 C1e.7:
+  requires_hw: [mmu]
   probes:
     - {id: mseal, kind: regex, role: presence, spec: high, pattern: '\b(mseal|do_mseal|VM_SEALED|can_modify_(mm|vma)|mimmutable|UVM_ET_IMMUTABLE|MAP_IMMUTABLE|sys_mimmutable|uvm_map_immutable|mapping[_ ]?seal|F_SEAL_|ZX_VM_.*IMMUTABLE|vma_is_sealed)\b'}
     - {id: mseal-path, kind: path, role: presence, spec: high, pattern: '(?i)(mseal|mimmutable)'}
@@ -194,12 +203,12 @@ C1e.8:
     - {id: trapsled-ld, kind: flag, role: enable, spec: medium, pattern: '(?i)(FILL\(0x|=\s*0x(cc|CC)|--trap|-z\s*separate-code|trap-func|ALIGN\(.*\)\s*=\s*0x)'}
 
 C1e.9:
-  requires_hw: [mmu]
   probes:
     - {id: cr-pin, kind: regex, role: presence, spec: high, pattern: '\b(cr4_pinned_(mask|bits)|cr_pinning|setup_cr_pinning|native_write_cr[04]|pinned[_ ]?(cr|bits)|CR[04][_ ]?pin(ned|ning)?|cr0_(wp|pin)|sctlr[_ ]?(pin|lock)|wp[_ ]?pin)\b'}
     - {id: cr-write, kind: regex, role: surface, spec: low, pattern: '\b(write_cr[04]|lcr[04]|load_cr[04]|x86_set_cr[04]|WRITE_SYSREG.*SCTLR|write_sctlr|__write_cr4|mov\s+%\w+,\s*%cr[04])'}
 
 C1f.1:
+  language_safe: {S: 3}
   probes:
     - {id: rust-kernel, kind: path, role: presence, spec: medium, pattern: '(^|/)(Cargo\.toml|rust-toolchain(\.toml)?|.*\.rs)$'}
     - {id: rust-cfg, kind: regex, role: enable, spec: high, pattern: '\b(CONFIG_RUST\b|RUST_IS_AVAILABLE|#!\[no_std\]|#!\[forbid\(unsafe_code\)\]|#!\[deny\(unsafe_op_in_unsafe_fn\)\]|rust-version|panic\s*=\s*"abort"|rust_language|HAVE_RUST)'}
@@ -254,18 +263,20 @@ C2c.1:
     - {id: jit-path, kind: path, role: surface, spec: medium, pattern: '(?i)(bpf_jit|bpfjit|sljit|/jit/|_jit\.)'}
 
 C3a.1:
+  requires_hw: [mmu]
   probes:
     - {id: kaslr, kind: regex, role: presence, spec: high, pattern: '\b(KASLR|kaslr_(offset|enabled|init|early_init|get_random)|RANDOMIZE_BASE|RANDOMIZE_MEMORY|randomize_base|nokaslr|kernel[_ ]?(base|image)[_ ]?random(ize|ization)|KARL\b|reorder_kernel|GENERIC_KASLR|prekern|kernel_relocation|relocate_kernel|choose_random_location|aslr_(seed|entropy)|kernel\.aslr|__kaslr|vm_kernel_slide)\b'}
     - {id: kaslr-knob, kind: regex, role: enable, spec: medium, pattern: '\b(nokaslr|aslr\.disable|kernel\.aslr|kern\.kaslr|CONFIG_RANDOMIZE_BASE|KASLR=|-pie\b|-fPIE\b|-fpie\b|static-pie)\b'}
     - {id: kaslr-path, kind: path, role: presence, spec: medium, pattern: '(?i)(kaslr|prekern|/karl|reorder_kernel|relocate|physload|kernel_aspace)'}
 
 C3a.2:
+  requires_hw: [mmu]
   probes:
     - {id: fgkaslr, kind: regex, role: presence, spec: high, pattern: '(?i)(\bFG_?KASLR\b|fgkaslr|function[- ]granular|-ffunction-sections.*(shuffle|random)|shuffle[_ ]?(sections|functions|text)|layout[_ ]random(ize|ization)|reorder[_ ]?(kernel|objects)|link[_ ]?order[_ ]?random|\bKARL\b|random(ize)?[_ ](link|object)[_ ]order|section[_ ]?shuffle)'}
     - {id: fgkaslr-path, kind: path, role: presence, spec: medium, pattern: '(?i)(fgkaslr|reorder_kernel|/karl)'}
 
 C3b.1:
-  requires_hw: [mmu, speculation]
+  requires_hw: [mmu, meltdown]
   probes:
     - {id: kpti, kind: regex, role: presence, spec: high, pattern: '\b(PAGE_TABLE_ISOLATION|MITIGATION_PAGE_TABLE_ISOLATION|X86_FEATURE_PTI|pti_(init|clone|check_boottime_disable|user_pagetable)|KPTI|kpti|UNMAP_KERNEL_AT_EL0|kaiser|KAISER|svs_(init|enable|pdir)|\bSVS\b|pmap_pti|pti_enable|cpu_meltdown|meltdown[_ ]?(mitig|vuln)|nopti|trampoline[_ ]?(pgd|cr3)|user_pcid|tramp_pg_dir|x86_kpti|page-table-isolation)\b'}
     - {id: kpti-knob, kind: regex, role: enable, spec: medium, pattern: '\b(nopti|pti=|kpti=|vm\.pmap\.pti|machdep\.svs\.enabled|kernel\.x86\.pti\.enable|mitigations=)\b'}
@@ -413,7 +424,6 @@ C6.1:
     - {id: secure-boot-path, kind: path, role: presence, spec: medium, pattern: '(?i)(secure_?boot|verified_?boot|/efi/|efi_|mcuboot|bootutil|/avb|vbmeta|/zbi|verity|veriexec|/boot/.*(sign|verif|auth)|trusted[-_]firmware|/tfm|tf-m|bootloader)'}
 
 C6.2:
-  requires_hw: [tpm]
   probes:
     - {id: measured-boot, kind: regex, role: presence, spec: high, pattern: '(?i)\b(measured[_ -]?boot|tpm2?_(pcr_extend|pcr_read|extend|quote|seal)|pcr[_ ]?extend|PCR[0-9]{1,2}\b|IMA\b|ima_(measure|appraise|policy|init)|integrity_measurement|event[_ ]?log.*(tpm|tcg)|tcg_|TCG2?_|EFI_TCG2|attestation|attest(ed)?_|remote[_ ]attest\w*|DICE\b|dice_|quote.*(tpm|attest)|PSA.*attest|initial[_ ]attestation|tfm_initial_attest|measurement[_ ]?(log|register)|RTMR|sev.*attest|tdx.*(quote|attest)|keylime)\b'}
     - {id: measured-path, kind: path, role: presence, spec: medium, pattern: '(?i)(/tpm|tpm_|/ima/|integrity/|attest|/dice|tcg|measured)'}
@@ -482,6 +492,7 @@ C7c.2:
     - {id: smt-knob, kind: regex, role: enable, spec: medium, pattern: '\b(nosmt|spectre_v2_user=|hw\.smt|machdep\.hyperthreading_allowed|kernel\.smp\.ht|mitigations=auto,nosmt|smt=)\b'}
 
 C7d.1:
+  requires_hw: [speculation]
   probes:
     - {id: time-protection, kind: regex, role: presence, spec: high, pattern: '(?i)\b(time[_ ]protection|cache[_ ]?(partition|colou?r|isolation|allocation)\w*|page[_ ]colou?r\w*|cache[_ ]?flush[_ ]on[_ ]?(switch|domain)|flush.*(L1|BTB|TLB|cache).*(domain|context)[_ ]switch|domain[_ ]?(switch|schedule).*(flush|pad)|padd?ing.*(domain|context)[_ ]switch|kernel[_ ]clone|clone[d]?[_ ]kernel|resctrl|RDT\b|rdt_|intel_rdt|X86_CPU_RESCTRL|CAT\b.*cache|MPAM|mpam_|covert[_ ]channel|timing[_ ]channel|constant[- ]time|side[- ]channel.*(mitig|partition|isolat)|L1D_FLUSH.*(switch|prctl)|PR_SPEC_L1D_FLUSH|KernelDomainSchedule|dschedule|ksDomSchedule|domain_scheduler|numDomains|flush_on_context_switch)\b'}
     - {id: timeprot-path, kind: path, role: presence, spec: medium, pattern: '(?i)(resctrl|/rdt|mpam|cache_colou?r|page_colou?r|domain_?sched|time_?protect)'}

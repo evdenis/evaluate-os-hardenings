@@ -1,0 +1,51 @@
+# Evaluation targets of the kernels this repository benchmarks itself on.
+#
+# Test data, not pipeline input: `collect` takes --arch and --baseline on the
+# command line and knows nothing of this file. The benchmark commands and the
+# stability experiment read it so that a kernel is always measured against the
+# same target its reference evaluation describes.
+#
+#   arch         architecture revision of the evaluated target (probes/profiles.yaml)
+#   baseline     in-tree paths of the evaluated board/SoC/configuration
+#   review_date  date T is bucketed against (defaults to the commit date)
+#   role         dev: used while tightening the skill
+#                confirm: measured only after the skill is frozen
+#                reference-only: no clone; used for checks that need no source
+
+tock:
+  arch: armv7-m
+  baseline: [boards/nordic/nrf52840dk, chips/nrf52, chips/nrf52840, chips/nrf5x]
+  role: dev
+zephyr:
+  arch: armv8-m
+  role: dev
+sel4:
+  arch: armv8.0-a
+  baseline: [src/plat/zynqmp, libsel4/sel4_plat_include/zynqmp, configs/AARCH64_zynqmp_verified.cmake]
+  role: dev
+linux:
+  arch: x86_64
+  role: confirm
+netbsd:
+  arch: x86_64
+  baseline: [sys/arch/amd64/conf/GENERIC]
+  role: confirm
+fuchsia:
+  arch: x86_64
+  role: confirm
+redox:
+  arch: x86_64
+  role: confirm
+freebsd:
+  arch: x86_64
+  baseline: [sys/amd64/conf/GENERIC]
+  role: confirm
+nuttx:
+  arch: armv8-m
+  role: confirm
+openbsd: {arch: x86_64, role: reference-only}
+hurd: {arch: x86_64, role: reference-only}
+fiasco: {arch: x86_64, role: reference-only}
+plan9: {arch: x86_64, role: reference-only}
+freertos: {arch: armv8-m, role: reference-only}
+contiking: {arch: armv7-m, role: reference-only}

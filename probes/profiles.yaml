@@ -1,182 +1,130 @@
-# Search profile per system: what is being evaluated and where to look.
+# The one search profile every tree is evaluated with.
 #
-#   class          peer group for cross-system priors (same hardware profile)
-#   target.arch    the evaluated architecture
-#   target.hw      hardware features of the evaluated target. A mechanism whose
-#                  `requires_hw` is not a subset of this list is not applicable.
-#                  Vocabulary: mmu mpu x86 arm64 armv7m armv8m speculation smt
-#                  virtualization iommu tpm trustzone cet-ibt cet-ss mte pac bti gcs
-#   ignore         path regexes never searched (tests, samples, vendored tools)
-#   out_of_target  path regexes that are searched but flagged: code for another
-#                  architecture or board proves the project has the mechanism,
-#                  not that the evaluated target does
-#   scopes         extra globs for the named file sets (added to the defaults)
+# Nothing here names an operating system. A run supplies a source tree and a
+# target architecture (and optionally the board or configuration that defines
+# "default"); this file says what that architecture provides and how to tell,
+# from a path alone, whether a file belongs to the evaluated target.
 #
-# Path expressions are Python regexes matched against repository-relative paths.
+#   ignore        path regexes never searched (tests, samples, vendored code)
+#   scopes        named file sets a probe can be restricted to
+#   tiers         how a path is classified:
+#                   core        the kernel proper, for the evaluated target
+#                   periphery   drivers, tools and userland shipped in the tree:
+#                               in target, ranked lower
+#                   platform    code for one board or SoC that is not the
+#                               evaluated baseline: not in target
+#                   other-arch  code for another architecture: not in target
+#   families      architecture name vocabulary. `strong` names mark a directory
+#                 wherever it occurs; `weak` names only below an architecture
+#                 container (a directory matching tiers.arch_parent).
+#   architectures the targets a run can name: which families are the target's
+#                 own, its peer class, and the hardware it provides. A mechanism
+#                 whose `requires_hw` is not covered is not applicable.
+#
+# Every expression is a Python regex matched against one whole path component,
+# case-insensitively, except `ignore`, which is searched in the whole path.
 
-defaults:
-  ignore:
-    - '(^|/)\.git/'
-    - '(^|/)(tests?|testing|testsuite|unittests?|selftests|kunit|regress|fuzz|benchmarks?)/'
-    - '(^|/)(samples?|examples?|demos?)/'
-    - '(^|/)(third_party|thirdparty|vendor|external|contrib)/'
-  scopes:
-    build:
-      - 'Makefile*'
-      - '*.mk'
-      - '*.mak'
-      - 'Kbuild*'
-      - 'CMakeLists.txt'
-      - '*.cmake'
-      - 'BUILD.gn'
-      - '*.gn'
-      - '*.gni'
-      - 'BUILD.bazel'
-      - '*.bzl'
-      - 'Cargo.toml'
-      - 'config.toml'
-      - 'build.rs'
-      - '*.ld'
-      - '*.lds'
-      - '*.lds.S'
-      - '*.ld.S'
-      - '*.ldscript'
-      - 'meson.build'
-      - 'Kconfig*'
-      - '*.config'
-      - '*defconfig'
-      - '*.conf'
-      - 'GENERIC*'
-      - 'files*'
-      - 'options*'
-    doc:
-      - '*.md'
-      - '*.rst'
-      - '*.txt'
-      - '*.tex'
-      - '*.[1-9]'
-      - 'Documentation/**'
-      - 'doc/**'
-      - 'docs/**'
-      - 'manual/**'
+ignore:
+  - '(^|/)\.git/'
+  - '(^|/)(tests?|testing|testsuite|unittests?|unit_tests|selftests|kunit|regress|fuzz|benchmarks?)/'
+  - '(^|/)(samples?|examples?|demos?|snippets)/'
+  - '(^|/)(third_party|thirdparty|vendor|external|contrib|prebuilt)/'
+  - '(^|/)(translations|LICENSES)/'
 
-linux:
-  class: x86-64
-  target:
-    arch: x86_64
-    hw: [mmu, x86, speculation, smt, virtualization, iommu, tpm, cet-ibt, cet-ss]
-  ignore:
-    - '^tools/'
-    - '^Documentation/translations/'
-  out_of_target:
-    - '^arch/(?!x86/|Kconfig$)[^/]+/'
-    - '^drivers/(?!char/random|firmware/efi|iommu|char/tpm|char/mem|base|acpi|pci)'
-    - '^(sound|net/(?!core|bpf)|fs/(?!proc|sysfs|debugfs|verity|exec|namespace|binfmt))'
+scopes:
+  build:
+    - 'Makefile*'
+    - '*.mk'
+    - '*.mak'
+    - 'Kbuild*'
+    - 'CMakeLists.txt'
+    - '*.cmake'
+    - 'BUILD.gn'
+    - '*.gn'
+    - '*.gni'
+    - 'BUILD.bazel'
+    - '*.bzl'
+    - 'Cargo.toml'
+    - 'config.toml'
+    - 'build.rs'
+    - 'rust-toolchain*'
+    - '*.ld'
+    - '*.lds'
+    - '*.lds.S'
+    - '*.ld.S'
+    - '*.ldscript'
+    - 'meson.build'
+    - 'Kconfig*'
+    - '*.config'
+    - '*defconfig'
+    - '*.conf'
+    - 'GENERIC*'
+    - 'files*'
+    - 'options*'
+  doc:
+    - '*.md'
+    - '*.rst'
+    - '*.txt'
+    - '*.tex'
+    - '*.[1-9]'
+    - 'Documentation/**'
+    - 'doc/**'
+    - 'docs/**'
+    - 'manual/**'
 
-netbsd:
-  class: x86-64
-  target:
-    arch: amd64
-    hw: [mmu, x86, speculation, smt, virtualization, iommu, tpm]
-  ignore:
-    - '^(external|share/(?!mk/))/'
-    - '^sys/external/(?!bsd/(common|sljit))'
-    - '^sys/rump/(?!librump/rumpkern)'
-  out_of_target:
-    - '^sys/arch/(?!amd64/|x86/|Makefile$)[^/]+/'
-    - '^(etc|sbin|usr\.sbin|lib|common)/'
+tiers:
+  arch_parent: 'archs?|(.*_)?arch_include'
+  # Children of a container that belong to every architecture or board.
+  neutral: 'common|generic|shared|all|default|include|src|core|lib|kernel|scripts|configs?|tools|components|build_scripts'
+  platform: 'boards?|socs?|chips?|bsps?|dts|mach(-.*)?|(.*_)?plat(form)?s?(_include)?'
+  periphery: 'drivers?|dev|sound|tools|s?bin|usr\.s?bin|libexec|games|etc|distrib|share'
+  # Directories named after a hardware feature, below an architecture
+  # container, are off-target when the target lacks the feature.
+  capability_dirs: [mmu, mpu]
 
-fuchsia:
-  class: x86-64
-  target:
-    arch: x86_64
-    hw: [mmu, x86, speculation, smt, virtualization, iommu, tpm]
-  ignore:
-    - '^zircon/(third_party|prebuilt|tools)/'
-    - '(^|/)(tests?|test-?utils?|testing)/'
-  out_of_target:
-    - '^zircon/kernel/arch/(arm64|riscv64)/'
-    - '^zircon/kernel/(phys|dev)/.*(arm64|riscv|arm/)'
-    - '^zircon/system/(?!ulib/(zircon|fbl|zx)|public)'
+families:
+  x86:        {strong: 'x86|x86[-_](shared|common)', weak: 'pc'}
+  x86-64:     {strong: 'x86[-_]64|amd64|x64', weak: '64'}
+  x86-32:     {strong: 'i[3-6]86|ia32|x86[-_]32', weak: '32'}
+  arm:        {strong: 'arm'}
+  arm64:      {strong: 'arm64|aarch64|armv8(-?a)?|armv9(-?a)?', weak: '64'}
+  arm32-ar:   {strong: 'arm32|armv7(-?[ar])?|armv[4-6]|cortex[-_]?[ar].*|cortex_a_r', weak: '32'}
+  arm-m:      {strong: 'cortex[-_]?m|aarch32', weak: '32'}
+  armv6-m:    {strong: 'armv6-?m|cortex[-_]?m0(p|plus)?|thumbv6m.*|arm_?cm0.*'}
+  armv7-m:    {strong: 'armv7e?-?m|cortex[-_]?m[347]f?|cortex-v7m|thumbv7e?m.*|arm_?cm[347].*'}
+  armv8-m:    {strong: 'armv8(\.1)?-?m.*|cortex[-_]?m(23|33|35p|55|85)|thumbv8m.*|arm_?cm(23|33|35p|55|85).*'}
+  riscv:      {strong: 'riscv.*|risc-v|rv(32|64).*'}
+  powerpc:    {strong: 'powerpc.*|ppc.*'}
+  mips:       {strong: 'mips.*'}
+  sparc:      {strong: 'sparc.*'}
+  other:      {strong: 'm68k|s390x?|ia64|alpha|parisc|hppa|loongarch.*|xtensa|microblaze|nios2|openrisc|or1k|hexagon|csky|msp430|avr(32)?'}
 
-zephyr:
-  class: mcu-cortex-m
-  target:
-    arch: armv8-m
-    hw: [mpu, armv8m, trustzone]
-  ignore:
-    - '^(tests|samples|doc|snippets|share)/'
-    - '^scripts/(?!kconfig/hardened\.csv|build/|gen_|ld/)'
-  out_of_target:
-    - '^arch/(?!arm/|common/|Kconfig$|CMakeLists\.txt$)[^/]+/'
-    - '^arch/arm/core/(cortex_a_r|mmu)/'
-    - '^(boards|soc|dts|drivers)/'
-    - '^include/zephyr/arch/(?!arm/|common/|arch_interface|cpu\.h)[^/]+'
-
-tock:
-  class: mcu-cortex-m
-  target:
-    arch: armv7-m
-    hw: [mpu, armv7m]
-  ignore:
-    - '^(tools|vagrant)/'
-    - '(^|/)(test|tests|unit_tests)/'
-  out_of_target:
-    - '^arch/(riscv|rv32i|cortex-m0|cortex-m0p|cortex-m3|cortex-m7)/'
-    - '^chips/(?!nrf52/|nrf52840/|nrf5x/|README)[^/]+/'
-    - '^boards/(?!nordic/nrf52840dk/|components/|kernel_layout\.ld|build_scripts|README|Makefile)'
-  scopes:
-    build:
-      - 'rust-toolchain*'
-      - 'layout.ld'
-
-sel4:
-  class: arm64
-  target:
-    arch: aarch64
-    hw: [mmu, arm64, speculation, virtualization]
-  ignore:
-    - '^(manual/(?!specification|parts)|LICENSES)/'
-  out_of_target:
-    - '^(src|include|libsel4)/arch/(x86|riscv)/'
-    - '^(src|include|libsel4)/arch/arm/(32|armv/armv7-a|armv/armv6)/'
-    - '^(include|src)/plat/(?!zynqmp|default)'
-    - '^libsel4/sel4_arch_include/(?!aarch64)'
-
-openbsd:
-  class: x86-64
-  target: {arch: amd64, hw: [mmu, x86, speculation, smt, virtualization, iommu, tpm, cet-ibt, cet-ss]}
-  out_of_target: ['^sys/arch/(?!amd64/|x86/)[^/]+/']
-
-freebsd:
-  class: x86-64
-  target: {arch: amd64, hw: [mmu, x86, speculation, smt, virtualization, iommu, tpm]}
-  out_of_target: ['^sys/(arm|arm64|powerpc|riscv|i386)/']
-
-hurd:
-  class: x86-64
-  target: {arch: x86_64, hw: [mmu, x86, speculation, smt]}
-
-redox:
-  class: x86-64
-  target: {arch: x86_64, hw: [mmu, x86, speculation, smt]}
-
-fiasco:
-  class: x86-64
-  target: {arch: amd64, hw: [mmu, x86, speculation, smt, virtualization, iommu]}
-
-plan9:
-  class: x86-64
-  target: {arch: amd64, hw: [mmu, x86, speculation, smt]}
-
-freertos:
-  class: mcu-cortex-m
-  target: {arch: armv8-m, hw: [mpu, armv8m, trustzone]}
-
-contiking:
-  class: mcu-cortex-m
-  target: {arch: armv7-m, hw: [mpu, armv7m]}
-
-nuttx:
-  class: mcu-cortex-m
-  target: {arch: armv8-m, hw: [mpu, armv8m, trustzone]}
+architectures:
+  x86_64:
+    class: x86-64
+    families: [x86, x86-64]
+    hw: [mmu, x86, speculation, meltdown, smt, virtualization, iommu, tpm, cet-ibt, cet-ss]
+  armv8.0-a:
+    class: arm64
+    families: [arm, arm64]
+    hw: [mmu, arm64, speculation, virtualization, iommu, tpm]
+  armv8.5-a:
+    class: arm64
+    families: [arm, arm64]
+    hw: [mmu, arm64, speculation, meltdown, smt, virtualization, iommu, tpm, pac, bti, mte]
+  armv9.4-a:
+    class: arm64
+    families: [arm, arm64]
+    hw: [mmu, arm64, speculation, meltdown, smt, virtualization, iommu, tpm, pac, bti, mte, gcs]
+  armv7-m:
+    class: mcu-cortex-m
+    families: [arm, arm-m, armv7-m]
+    hw: [mpu]
+  armv8-m:
+    class: mcu-cortex-m
+    families: [arm, arm-m, armv8-m]
+    hw: [mpu, trustzone]
+  riscv64:
+    class: riscv64
+    families: [riscv]
+    hw: [mmu, speculation, virtualization, iommu]

@@ -14,26 +14,37 @@ checks it.
 ## How a run works
 
 ```
-clone ──► collect ──► adjudicate ──► reconcile ──► fill ──► check ──► score / diff
-          (probes,     (two arbiters,  (kappa,      (YAML)   (schema,
-           history,     packets only)   tie-break)            contract,
-           proposals)                                         evidence)
+tree + target ──► collect ──► votes ──► reconcile ──► fill ──► check ──► score / diff
+                  (probes,     (closed    (majority,    (YAML)   (schema,
+                   history,     answers,   median,                contract,
+                   rules)       packets    agreement)             evidence)
+                                only)
 ```
 
-- **collect** is deterministic: it runs the probe catalogue over the source tree
-  pinned to the catalogue's commit, derives maturity from Git history, and
-  writes one canonical-JSON evidence packet per mechanism. Same inputs, same
-  bytes.
-- **adjudicate** is where a model is used, and only there: two independent
-  arbiters decide the cells no rule can settle, from the packet alone. A
-  decision names the packet it was made on by hash, so it is reused as long as
-  the evidence is unchanged and never applied to different evidence.
-- **fill** writes the evaluation YAML from packets and decisions; nobody edits
-  scores by hand. **check** runs every gate; **diff** compares a run with a
-  reference evaluation cell by cell.
+A run is described by a source tree and a target — an architecture and,
+optionally, the in-tree paths of the evaluated board or configuration. Nothing
+in this repository is specific to one operating system: there is one probe
+catalogue, one path-classification vocabulary and one architecture table, and a
+kernel that has never been evaluated is run the same way as any other.
 
-`SKILL.md` is the procedure the agent follows; `references/` holds the arbiter
-protocol, the new-system checklist and the benchmark notes.
+- **collect** is deterministic. It runs the probe catalogue over the tree,
+  classifies every hit as belonging to the evaluated target or not, derives
+  maturity from Git history, and settles by rule everything that needs no
+  judgement: cross-references, "not applicable" (from the architecture table
+  and from surface facts), "absent" where nothing matches, and the mechanisms a
+  memory-safe kernel language provides. Same inputs, same bytes.
+- **votes** are where a model is used, and only there. Independent arbiters
+  answer closed questions from a packet alone and cite the hits they rely on.
+  D and S are computed from the answers by fixed tables; A follows from D.
+  Votes are combined by majority and median; no arbiter sees another's answer.
+- **fill** writes the evaluation YAML from packets and settled cells, with
+  every sentence assembled by the program: two runs that settle the same cells
+  write the same bytes. **check** runs every gate; **diff** compares a run with
+  a reference evaluation cell by cell; **stability** measures how much two
+  independent sets of votes differ.
+
+`SKILL.md` is the procedure the agent follows; `references/` holds the vote
+protocol, the arbiters' instructions and the benchmark notes.
 
 ## Layout
 
@@ -43,11 +54,11 @@ protocol, the new-system checklist and the benchmark notes.
 | `evalos/` | The program: `python -m evalos <command>` |
 | `evalos/scoring_core.py` | Canonical scoring arithmetic and the evaluation contract |
 | `catalog/` | Snapshot of the catalogue: taxonomy, schemas, rubric (generated) |
-| `probes/generic.yaml` | OS-agnostic search probes, one entry per mechanism |
-| `probes/profiles.yaml` | Per-system target description: hardware, what is out of target |
-| `probes/os/` | System-specific probes (not used in blind runs) |
+| `probes/generic.yaml` | Search probes, one entry per mechanism; the same for every tree |
+| `probes/facts.yaml` | Surface facts that decide "not applicable", with their probes |
+| `probes/profiles.yaml` | Architecture table and the vocabulary that classifies paths |
 | `tests/` | `make test` |
-| `bench/` | Benchmark reports |
+| `bench/` | Benchmark reports; `bench/targets.yaml` names the targets they use |
 
 ## Using it
 
@@ -61,14 +72,12 @@ From a directory that holds `sources/` (kernel clones) and, optionally,
 
 ```bash
 evalos="uv run --project /path/to/evaluate-os python -m evalos"
-$evalos clone tock | sh
-$evalos collect tock --run demo --blind
-$evalos decide status tock --run demo
-# … arbiters write decisions (references/adjudication.md) …
-$evalos decide reconcile tock --run demo
-$evalos fill tock --run demo
-$evalos check tock --dir runs/demo --strict
-$evalos diff runs/demo tock --cells
+$evalos collect mykernel --run demo --tree /path/to/checkout --arch x86_64
+$evalos decide prompts mykernel --run demo --out runs/demo/prompts.json
+# … one arbiter per prompt (references/adjudication.md) …
+$evalos decide reconcile mykernel --run demo
+$evalos fill mykernel --run demo
+$evalos score mykernel --dir runs/demo
 ```
 
 ## Relation to the research repository

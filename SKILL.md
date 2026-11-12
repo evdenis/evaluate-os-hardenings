@@ -2,43 +2,52 @@
 name: evaluate-os
 description: >
   Evaluate an operating-system kernel against the whole hardening catalogue:
-  collect evidence from the pinned source tree with deterministic probes, have
-  two independent arbiters score what no rule can settle, write the evaluation
-  YAML, validate it and compare it with a reference. Use when asked to evaluate,
-  re-evaluate, score, check or compare kernel hardening of an OS, to onboard a
-  new OS, or to benchmark the evaluation pipeline itself.
-argument-hint: "run <os> [--blind] | status <os> | check | diff <run> | bench | new-os <id>"
+  collect evidence from a source tree with deterministic probes, settle by rule
+  everything that needs no judgement, have independent arbiters answer closed
+  questions about the rest, write the evaluation YAML, validate it and compare
+  it with a reference. Works on any kernel tree given a target architecture.
+  Use when asked to evaluate, re-evaluate, score, check or compare kernel
+  hardening of an OS, or to measure how reproducible an evaluation is.
+argument-hint: "run <label> --arch <arch> [--tree <path>] [--baseline <path>…] | status <label> | check | diff <run> | stability <label> | bench"
 ---
 
 # evaluate-os
 
 Scores a kernel on every mechanism of the catalogue (P, D, S, A, T per
-mechanism; `H(M) = P × (w_d·D + w_s·S + w_a·A + w_t·T)`). Everything that can
-be computed is computed by the `evalos` program in this directory; a model is
-asked only for the cells no rule can settle, and only from a fixed evidence
-packet.
+mechanism; `H(M) = P × (w_d·D + w_s·S + w_a·A + w_t·T)`). The `evalos` program
+in this directory computes everything that can be computed. A model is asked
+only closed questions, only about a fixed evidence packet, and never for a
+score.
 
-Run the program from the directory that holds the kernel clones (`./sources`)
-and, when there is one, the reference evaluations (`./evaluation`):
+A run needs two things and nothing else about the system: a **source tree**
+checked out at the commit to evaluate, and the **target** — an architecture
+(`--arch`, one of those in `probes/profiles.yaml`) and optionally the in-tree
+paths of the evaluated board, SoC or configuration (`--baseline`, repeatable).
+There are no per-system profiles, hints or probes.
 
 ```bash
 EVALOS="uv run --project <this skill's directory> python -m evalos"
 $EVALOS doctor          # tools, catalogue snapshot; run this first
 ```
 
+Run it from the directory that holds the kernel clones (`./sources/<label>`)
+and, when there is one, the reference evaluations (`./evaluation`).
+
 ## Rules that are not negotiable
 
-1. **Never score from memory.** A value comes from a rule or from an arbiter
-   decision that cites hit ids of a packet. What you remember about a kernel is
-   not evidence.
+1. **Never score from memory.** A value comes from a rule or from the
+   aggregated answers of arbiters who cite hit ids of a packet.
 2. **Never write evaluation YAML by hand.** `evalos fill` writes it. Nothing in
    a reference directory (`evaluation/evaluation-*.yaml`) is edited by a run.
-3. **Blind means blind.** In a `--blind` run nobody — you or an arbiter — reads
-   the target's reference evaluation, the taxonomy's `os_hints`, gap-analysis
-   documents, or `probes/os/<os>.yaml`. The point of the run is to be compared
-   with that reference.
-4. **Numbers come from the program.** Report what `evalos score`, `diff` and
-   `decide reconcile` print; do not recompute or round them yourself.
+3. **The arbiters get what the program prints and nothing else.** Launch each
+   with exactly the one-line prompt `decide prompts` gives. Do not add context,
+   expectations, a reference evaluation, or anything you know about the
+   system; do not read the packets to them or summarise for them.
+4. **Arbiters are Claude Sonnet at effort high.** Every arbiter is started with
+   `model: "sonnet"` and `effort: "high"`. A different model is a different
+   measurement; do not substitute one.
+5. **Numbers come from the program.** Report what `score`, `diff`,
+   `decide reconcile` and `stability` print; do not recompute or round them.
 
 ## Commands
 
@@ -46,72 +55,70 @@ $EVALOS doctor          # tools, catalogue snapshot; run this first
 
 | Request | What to do |
 |---|---|
-| `run <os> [--blind]` | The pipeline below, start to finish |
-| `status <os>` | `$EVALOS decide status <os> --run <id>` and report what is pending |
-| `check [os…]` | `$EVALOS check [os…]` on the reference directory; `--strict` with clones |
-| `diff <run> [os…]` | `$EVALOS diff runs/<run> [os…] --cells` |
-| `score [os…]` | `$EVALOS score [os…]` |
+| `run <label> --arch <arch> …` | The pipeline below, start to finish |
+| `status <label>` | `$EVALOS decide status <label> --run <id>` and report what is pending |
+| `check [label…]` | `$EVALOS check [label…]` on the reference directory; `--strict` with clones |
+| `diff <run> [label…]` | `$EVALOS diff runs/<run> [label…] --cells` |
+| `score [label…]` | `$EVALOS score [label…]` |
+| `stability <label>` | Read `references/adjudication.md`, "Measuring stability" |
 | `bench` | Read `references/bench.md` |
-| `new-os <id>` | Read `references/new-os.md` |
 
-## Pipeline for `run <os>`
+## Pipeline for `run`
 
-Pick a run id (`<os>-<date>` or what the user gave). Each step is one command;
-stop and report if one fails.
+Pick a run id (`<label>-<date>` or what the user gave). Each step is one
+command; stop and report if one fails.
 
-Adjudication is the expensive part: the first measured run (77 mechanisms, one
-evidence round) used about 1.7 million subagent tokens. Say so before starting
-unless the user has already asked for a full run, and offer `--mechanism` on
-`collect` to evaluate a subset.
+1. **Tree** — the checkout must be clean and at the commit to evaluate. For a
+   system in the catalogue's registry, `$EVALOS clone <label> | sh` creates it
+   under `sources/<label>`; any other tree is passed with `--tree`.
+2. **Collect** — `$EVALOS collect <label> --run <id> --arch <arch>
+   [--baseline <path>]… [--tree <path>]`. Runs every probe, derives history,
+   settles by rule what needs no judgement, and writes one packet per mechanism
+   and per surface fact under `runs/<id>/packets/<label>/`. It prints how many
+   go to the arbiters. No model is involved; the same inputs give the same
+   bytes.
+3. **Votes** — read `references/adjudication.md` and follow it: three
+   independent votes, each a set of arbiter subagents launched from
+   `$EVALOS decide prompts`. `$EVALOS decide status <label> --run <id>` must
+   show nothing pending before moving on.
+4. **Reconcile** — `$EVALOS decide reconcile <label> --run <id>` settles every
+   fact and mechanism, prints agreement between the votes and writes
+   `runs/<id>/agreement-<label>.json`. Exit status 2 means votes are missing.
+5. **Fill** — `$EVALOS fill <label> --run <id>` writes
+   `runs/<id>/evaluation-<label>.yaml`.
+6. **Check** — `$EVALOS check <label> --dir runs/<id> --strict`. A violation
+   is a defect of the run, not something to edit away in the YAML.
+7. **Score and compare** — `$EVALOS score <label> --dir runs/<id>`, and when a
+   reference exists `$EVALOS diff runs/<id> <label> --cells`.
 
-1. **Clone** — only if `sources/<os>` is missing: `$EVALOS clone <os> | sh`.
-   The checkout is pinned to the catalogue's `evaluated_ref`; never move it.
-2. **Collect** — `$EVALOS collect <os> --run <id> [--blind]`. Runs every probe,
-   derives history (T) and proposals, writes one packet per mechanism under
-   `runs/<id>/packets/<os>/` and prints how many need adjudication. No model is
-   involved; a second run over the same inputs writes the same bytes.
-3. **Adjudicate** — read `references/adjudication.md` and follow it: two
-   independent arbiter subagents (`A`, `B`) decide the pending mechanisms from
-   the packets, a third (`C`) settles disagreements.
-   `$EVALOS decide status <os> --run <id>` lists what is pending for whom;
-   `$EVALOS decide validate <os> --run <id>` must pass before moving on.
-4. **More evidence, at most twice** — if decisions carry `requested_probes`:
-   `$EVALOS decide requests <os> --run <id>`, then repeat steps 2–3. Only the
-   packets whose evidence changed need new decisions; the rest are reused.
-5. **Reconcile** — `$EVALOS decide reconcile <os> --run <id>` settles every
-   mechanism, prints Cohen's kappa between A and B per dimension and writes
-   `runs/<id>/agreement-<os>.json`. Exit status 2 means something is unresolved.
-6. **Fill** — `$EVALOS fill <os> --run <id>` writes
-   `runs/<id>/evaluation-<os>.yaml`.
-7. **Check** — `$EVALOS check <os> --dir runs/<id> --strict`. Every violation
-   is a defect of the run, not something to edit away in the YAML: fix the
-   decision (or the probe) and go back to the step that produced it.
-8. **Score and compare** — `$EVALOS score <os> --dir runs/<id>`, and when a
-   reference exists `$EVALOS diff runs/<id> <os> --cells`.
+There is no evidence round: arbiters cannot ask for more searching. What a
+packet failed to show comes back as `gaps` in the agreement file and is a
+request to improve `probes/generic.yaml` for every system, outside any run.
 
 ## What to report
 
-- Presence counts by rule, and how many mechanisms went to adjudication.
-- Agreement between the arbiters (the kappa lines), conflicts and how the
-  third arbiter settled them, anything flagged `needs_human`.
+- What was settled by rule (the counts `collect` prints) and how many packets
+  went to the votes.
+- Agreement between the votes and the packets that were not unanimous.
 - `H_total` and category averages from `score`.
-- Evidence rounds used and the subagent token totals.
+- Gap reports, grouped by mechanism.
 - With a reference: the `diff` table and the disagreeing cells. Call this
   *agreement with the reference*, not accuracy — the reference is a careful
   evaluation, not ground truth, and a model may have seen it published.
-- Anything the gates caught, including defects found in the reference itself.
+- Subagent token totals.
 
 Promoting a run into a reference directory is a separate, explicit request
 from the user and is never part of `run`.
 
 ## When something is off
 
-- `collect` refuses a clone that is not at the pinned ref or has local changes:
-  re-clone, do not "fix" the checkout.
-- A partial clone (Fuchsia) has history without file contents; history falls
-  back to exact-rename tracking and says so in the packet.
-- A probe that finds nothing for a mechanism the arbiters believe is present is
-  a gap in `probes/generic.yaml`; record the requested pattern in the report so
-  it can be added to the catalogue.
+- `collect` refuses a tree with local changes, a baseline path that is not in
+  the tree, and an architecture `probes/profiles.yaml` does not describe. Add
+  the architecture there (its name vocabulary and hardware) rather than
+  borrowing another one.
+- `decide submit` rejects an answer that does not fit its packet; the arbiter
+  fixes it. Never edit a stored answer.
+- A mechanism the rules call absent although the tree has it is a missing
+  probe. Record it; do not work around it in the run.
 - The catalogue snapshot (`catalog/`) is generated from the research repository
   with `$EVALOS catalog sync --from <repo>`; do not edit it.
