@@ -2,17 +2,18 @@
 
 Rules settle every cell that can be settled without judgement and say which
 rule did it. What is left for the arbiters is narrow: whether hits that exist
-in the evaluated target really are the mechanism, and two closed questions each
-about its default state and its strength.
+in the evaluated target really are the mechanism as the catalogue defines it,
+and two closed questions about its default state.
 
 Settled by rule
   status     cross-references; "not applicable" from the target architecture
              or from a surface fact; "absent" when nothing in the evaluated
              target matches; "present" by a memory-safe implementation language
              for the mechanisms the catalogue marks
+  S          the catalogue's nominal strength of the mechanism class
   A          from D (see ``depth``)
   T_age, T_maintained   from history (see ``packet``)
-  D, S       derived from the arbiters' closed answers (see ``decide``)
+  D          derived from the arbiters' closed answers (see ``default_state``)
 """
 
 from __future__ import annotations
@@ -63,10 +64,11 @@ def propose_presence(
     the evaluated target is evidence, not proof.
 
     ``surface`` is the mechanism's surface fact as far as collection could
-    settle it: ``{"fact": name, "answer": "yes" | "no" | None}``. An answer of
-    None means the arbiters decide the fact; the mechanism is then voted on and
-    becomes "not applicable" afterwards if the fact comes out "no" and the
-    mechanism was not found present.
+    settle it: ``{"fact": name, "answer": "yes" | "no" | None}``. A surface
+    that does not exist makes the mechanism not applicable whatever its own
+    probes hit. An answer of None means the arbiters decide the fact; the
+    mechanism is voted on meanwhile and becomes "not applicable" afterwards if
+    the fact comes out "no".
     """
     if tax.get("xref_target"):
         return {"value": XREF, "rule": "R-XREF", "confidence": CERTAIN}
@@ -98,6 +100,13 @@ def propose_presence(
     )
     anti = _in_target_files(results, "anti")
 
+    if surface is not None and surface.get("answer") == "no":
+        return {
+            "value": NA,
+            "rule": "R-NA-SURFACE",
+            "confidence": CERTAIN,
+            "fact": surface["fact"],
+        }
     if entry.get("language_safe") and memory_safe:
         return {
             "value": PRESENT,
@@ -105,13 +114,6 @@ def propose_presence(
             "confidence": CERTAIN,
             "D": 3,
             "S": int(entry["language_safe"]["S"]),
-        }
-    if surface is not None and surface.get("answer") == "no" and not any_in_target:
-        return {
-            "value": NA,
-            "rule": "R-NA-SURFACE",
-            "confidence": CERTAIN,
-            "fact": surface["fact"],
         }
 
     proposal: dict
@@ -150,17 +152,21 @@ def depth(default_state: int) -> int:
     return 3 if default_state == 3 else 2
 
 
-# Strength from the two closed answers. Only a mechanism that stops the attack
-# before it has effect can score above 1; how much of the surface it covers
-# decides between 2 and 3.
-ENFORCEMENT = ("prevents", "detects", "advisory")
-COVERAGE = ("whole", "principal", "narrow")
+NOMINAL_STRENGTH = 2
 
 
-def strength(enforcement: str, coverage: str) -> int:
-    if enforcement != "prevents" or coverage == "narrow":
-        return 1
-    return 3 if coverage == "whole" else 2
+def strength(entry: dict) -> int:
+    """S of a present mechanism: the catalogue's nominal value for its class.
+
+    Strength is not judged per implementation. Arbiters answering closed
+    questions about enforcement and coverage from search hits agreed with
+    reference evaluations on 18 of 36 cells where this constant agreed on 23,
+    and their answers were the largest source of difference between two runs
+    of the same tree. A mechanism the rubric fixes regardless of system
+    (hardware-enforced access prevention, a language guarantee) carries its
+    own value in the catalogue.
+    """
+    return int(entry.get("strength", NOMINAL_STRENGTH))
 
 
 def default_state(switch: bool, baseline_on: bool) -> int:

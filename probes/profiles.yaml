@@ -76,7 +76,7 @@ tiers:
   arch_parent: 'archs?|(.*_)?arch_include'
   # Children of a container that belong to every architecture or board.
   neutral: 'common|generic|shared|all|default|include|src|core|lib|kernel|scripts|configs?|tools|components|build_scripts'
-  platform: 'boards?|socs?|chips?|bsps?|dts|mach(-.*)?|(.*_)?plat(form)?s?(_include)?'
+  platform: 'boards?|socs?|chips?|bsps?|dts|mach(-.*)?|(.*_)?plat(_include)?'
   periphery: 'drivers?|dev|sound|tools|s?bin|usr\.s?bin|libexec|games|etc|distrib|share'
   # Directories named after a hardware feature, below an architecture
   # container, are off-target when the target lacks the feature.

@@ -9,12 +9,12 @@ applied to that exact evidence.
 Two kinds of packet are voted on:
 
 fact        does a surface exist in this kernel: ``yes`` or ``no``
-mechanism   is it present, and if so two answers each about its default state
-            (is there a switch, is it on) and its strength (how it enforces,
-            what it covers)
+mechanism   is it present as the catalogue defines it, and if so two answers
+            about its default state: is there a switch, and is it on
 
-Scores are not asked for. D and S are computed from the answers by fixed
-tables (``rules.default_state``, ``rules.strength``), A from D, T from history.
+Scores are not asked for. D is computed from the answers by a fixed table
+(``rules.default_state``); S is the catalogue's nominal value, A follows from
+D, T from history.
 Votes are combined without any arbiter seeing another: the majority for
 presence, the median for a score, and a surface is absent only if every vote
 says so. Which packets go into which batch, their order, and the exact text
@@ -29,18 +29,20 @@ from pathlib import Path
 
 from . import diff, packet, rules
 
-SCHEMA = "evalos.decision/2"
+SCHEMA = "evalos.decision/3"
 SLOTS = tuple(f"v{index}" for index in range(1, 7))
 DEFAULT_VOTES = 3
 # Cells compared between votes.
-VOTE_CELLS = ("answer", "presence", "D", "S")
+VOTE_CELLS = ("answer", "presence", "D")
 YES, NO = "yes", "no"
 # What an arbiter may report as missing from a packet. Collected for catalogue
 # maintenance; never acted on inside a run.
-GAPS = ("none", "implementation-not-shown", "default-not-shown", "coverage-not-shown")
+GAPS = ("none", "implementation-not-shown", "default-not-shown")
 # A batch is what one arbiter reads in one go.
-BATCH_MAX_PACKETS = 12
-BATCH_MAX_BYTES = 150_000
+# Measured cost is per arbiter far more than per packet, so batches are as
+# large as an arbiter can read with care.
+BATCH_MAX_PACKETS = 25
+BATCH_MAX_BYTES = 250_000
 
 
 def decision_path(run_root: Path, os_id: str, slot: str, item: str) -> Path:
@@ -103,7 +105,7 @@ def validate(decision: dict, pkt: dict) -> list[str]:
         return errors
     if decision.get("gap", "none") not in GAPS:
         errors.append(f"gap must be one of {GAPS}")
-    answers = ("switch", "baseline_on", "enforcement", "coverage")
+    answers = ("switch", "baseline_on")
     if not present:
         extra = [name for name in answers if decision.get(name) is not None]
         if extra:
@@ -120,10 +122,6 @@ def validate(decision: dict, pkt: dict) -> list[str]:
         errors.append("baseline_on must be null when there is no switch")
     if switch is not None and not isinstance(baseline_on, bool):
         errors.append("baseline_on must be true or false when a switch is cited")
-    if decision.get("enforcement") not in rules.ENFORCEMENT:
-        errors.append(f"enforcement must be one of {rules.ENFORCEMENT}")
-    if decision.get("coverage") not in rules.COVERAGE:
-        errors.append(f"coverage must be one of {rules.COVERAGE}")
     return errors
 
 
@@ -136,7 +134,6 @@ def resolved_cells(decision: dict, pkt: dict) -> dict:
     return {
         "presence": rules.PRESENT,
         "D": rules.default_state(decision["switch"] is not None, bool(decision["baseline_on"])),
-        "S": rules.strength(decision["enforcement"], decision["coverage"]),
     }
 
 
@@ -158,7 +155,14 @@ def write(run_root: Path, decision: dict) -> Path:
     return path
 
 
-def submit(run_root: Path, os_id: str, slot: str, items: dict[str, dict], answers: list) -> dict:
+def submit(
+    run_root: Path,
+    os_id: str,
+    slot: str,
+    items: dict[str, dict],
+    answers: list,
+    brief_sha256: str | None = None,
+) -> dict:
     """Validate an arbiter's answers and store the ones that apply.
 
     Each answer is completed with the fields the arbiter does not choose
@@ -178,6 +182,7 @@ def submit(run_root: Path, os_id: str, slot: str, items: dict[str, dict], answer
             "os": os_id,
             "arbiter": slot,
             "packet_sha256": pkt["sha256"],
+            "brief_sha256": brief_sha256,
         }
         errors = validate(decision, pkt)
         if errors:
@@ -188,6 +193,38 @@ def submit(run_root: Path, os_id: str, slot: str, items: dict[str, dict], answer
     return {"stored": sorted(stored), "problems": problems}
 
 
+def import_answers(
+    source_root: Path,
+    run_root: Path,
+    os_id: str,
+    items: dict[str, dict],
+    slots: tuple[str, ...],
+    brief_sha256: str,
+) -> dict[str, int]:
+    """Carry over answers of another run that were given on identical evidence.
+
+    An answer applies when its packet hash and the hash of the arbiters'
+    instructions are both unchanged: the arbiter was shown exactly what a new
+    one would be shown. Everything else stays pending. This is what makes a
+    change to one mechanism's probes or definition cost only that mechanism's
+    votes.
+    """
+    out = {"imported": 0, "stale": 0}
+    for slot in slots:
+        for item, pkt in items.items():
+            if not needs_decision(pkt) or load(run_root, os_id, slot, item) is not None:
+                continue
+            found = load(source_root, os_id, slot, item)
+            if found is None:
+                continue
+            if found.get("brief_sha256") == brief_sha256 and usable(found, pkt):
+                write(run_root, found)
+                out["imported"] += 1
+            else:
+                out["stale"] += 1
+    return out
+
+
 # ---------------------------------------------------------------------------
 # Batches
 # ---------------------------------------------------------------------------
@@ -196,30 +233,24 @@ def submit(run_root: Path, os_id: str, slot: str, items: dict[str, dict], answer
 def batches(items: dict[str, dict], sizes: dict[str, int]) -> list[list[str]]:
     """Split the packets that need answers into fixed batches.
 
-    Facts come first, then mechanisms in catalogue order. A batch does not
-    cross a category boundary unless it is still small; the split depends only
-    on the packets, never on which votes already exist.
+    Facts come first, then mechanisms in catalogue order, packed up to the
+    batch limits. The split depends only on the packets, never on which votes
+    already exist.
     """
     out: list[list[str]] = []
     current: list[str] = []
     current_bytes = 0
-    current_group = None
     for item, pkt in items.items():
         if not needs_decision(pkt):
             continue
-        group = "facts" if pkt["kind"] == "fact" else pkt["mechanism"]["category"]
         size = sizes.get(item, 0)
         if current and (
-            len(current) >= BATCH_MAX_PACKETS
-            or current_bytes + size > BATCH_MAX_BYTES
-            or (group != current_group and len(current) >= BATCH_MAX_PACKETS // 2)
-            or (group != current_group and "facts" in (group, current_group))
+            len(current) >= BATCH_MAX_PACKETS or current_bytes + size > BATCH_MAX_BYTES
         ):
             out.append(current)
             current, current_bytes = [], 0
         current.append(item)
         current_bytes += size
-        current_group = group
     if current:
         out.append(current)
     return out
@@ -265,10 +296,16 @@ def settle_mechanism(pkt: dict, votes: list[dict], fact: dict | None) -> dict:
     proposals = pkt["proposals"]
     proposal = proposals["presence"]
     cells: dict = {"rule": proposal["rule"]}
+    if fact is not None:
+        cells["fact"] = pkt["surface"]["fact"]
     if proposal["confidence"] == rules.CERTAIN:
         presence = proposal["value"]
         if presence == rules.PRESENT:
             cells.update({"D": proposal["D"], "S": proposal["S"]})
+    elif fact is not None and fact["answer"] == NO:
+        # The surface does not exist: not applicable, whatever was voted.
+        presence = rules.NA
+        cells["rule"] = "R-NA-SURFACE"
     else:
         answers = [resolved_cells(vote, pkt) for vote in votes]
         yes = [cells_ for cells_ in answers if cells_["presence"] == rules.PRESENT]
@@ -278,27 +315,16 @@ def settle_mechanism(pkt: dict, votes: list[dict], fact: dict | None) -> dict:
             presence = rules.PRESENT if 2 * len(yes) > len(answers) else rules.ABSENT
         cells["present_votes"] = len(yes)
         if presence == rules.PRESENT:
-            scored = yes or answers
-            cells["D"] = _median([c["D"] for c in scored if "D" in c] or [2])
-            cells["S"] = _median([c["S"] for c in scored if "S" in c] or [1])
+            cells["D"] = _median([c["D"] for c in yes] or [2])
+            cells["S"] = proposals["S"]["value"]
             cells["rule"] = "R-P1-VOTE"
         else:
             cells["rule"] = "R-P0-VOTE"
-    # A mechanism that was not found present is not applicable, rather than
-    # absent, when the surface it hardens does not exist.
-    if presence == rules.ABSENT and fact is not None and fact["answer"] == NO:
-        presence = rules.NA
-        cells["rule"] = "R-NA-SURFACE"
-    if fact is not None:
-        cells["fact"] = pkt["surface"]["fact"]
     cells["presence"] = presence
     if presence == rules.PRESENT:
         cells["A"] = rules.depth(cells["D"])
         cells["T_age"] = proposals["T_age"]["value"]
         cells["T_maintained"] = proposals["T_maintained"]["value"]
-    else:
-        cells.pop("D", None)
-        cells.pop("S", None)
     return cells
 
 
@@ -375,7 +401,7 @@ def pairwise_agreement(per_vote: dict[str, dict[str, dict]]) -> dict:
     for cell, found in pairs.items():
         if not found:
             continue
-        kappa = diff.cohen_kappa(found, ordinal=cell in ("D", "S"))
+        kappa = diff.cohen_kappa(found, ordinal=cell == "D")
         out[cell] = {
             "compared": len(found),
             "exact_pct": round(100 * sum(a == b for a, b in found) / len(found), 1),

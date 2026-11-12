@@ -226,7 +226,12 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual((nothing["rule"], nothing["confidence"]), ("R-P0-NONE", "certain"))
         self.assertFalse(rules.needs_adjudication(nothing))
         no_surface = rules.propose_presence(
-            tax, {}, profile, [], surface={"fact": "kernel-heap", "answer": "no"}
+            tax,
+            {"language_safe": {"S": 2}},
+            profile,
+            [],
+            surface={"fact": "kernel-heap", "answer": "no"},
+            memory_safe=True,
         )
         self.assertEqual((no_surface["value"], no_surface["rule"]), ("na", "R-NA-SURFACE"))
         open_surface = rules.propose_presence(
@@ -250,12 +255,21 @@ class PipelineTests(unittest.TestCase):
             [rules.default_state(*case) for case in ((False, False), (True, True), (True, False))],
             [3, 2, 1],
         )
-        self.assertEqual(rules.strength("prevents", "whole"), 3)
-        self.assertEqual(rules.strength("prevents", "principal"), 2)
-        self.assertEqual(rules.strength("prevents", "narrow"), 1)
-        self.assertEqual(rules.strength("detects", "whole"), 1)
-        self.assertEqual(rules.strength("advisory", "principal"), 1)
+        self.assertEqual(rules.strength({}), 2)
+        self.assertEqual(rules.strength({"strength": 3}), 3)
         self.assertEqual([rules.depth(d) for d in (1, 2, 3)], [2, 2, 3])
+
+    def test_every_mechanism_is_defined_without_naming_a_system(self) -> None:
+        catalogue = probes.load_probes(ws.PROBES_DIR)
+        systems = (
+            "linux|openbsd|freebsd|netbsd|fuchsia|zircon|hurd|redox|fiasco|plan ?9|freertos|"
+            "zephyr|contiki|nuttx|tock|sel4"
+        )
+        for mechanism, entry in catalogue.items():
+            with self.subTest(mechanism):
+                text = entry.get("definition") or ""
+                self.assertGreater(len(text), 40)
+                self.assertIsNone(__import__("re").search(systems, text, flags=2))
 
     # -- collect → decide → fill → check -------------------------------------
 
@@ -274,7 +288,9 @@ class PipelineTests(unittest.TestCase):
         self.assertNotIn(str(self.tmp), json.dumps(pkt))
         self.assertEqual(pkt["proposals"]["T_age"]["value"], 3)
         self.assertEqual(pkt["history"]["maintenance"]["commits"], 2)
-        self.assertEqual(pkt["proposals"]["adjudicate"], ["presence", "D", "S"])
+        self.assertEqual(pkt["proposals"]["adjudicate"], ["presence", "D"])
+        self.assertEqual(pkt["proposals"]["S"], {"value": 2, "rule": "R-S-NOMINAL"})
+        self.assertIn("canaries", pkt["mechanism"]["definition"])
         self.assertTrue(pkt["excerpts"])
         # Nothing but the catalogue's definition and the tree: no reference
         # scores, no notes about other systems.
@@ -316,8 +332,6 @@ class PipelineTests(unittest.TestCase):
             "evidence": [hit],
             "switch": switch,
             "baseline_on": True,
-            "enforcement": "prevents",
-            "coverage": "principal",
             "gap": "none",
         }
         data.update(changes)
@@ -332,8 +346,6 @@ class PipelineTests(unittest.TestCase):
             "packet_sha256 does not match": {"packet_sha256": "0" * 64},
             "not in the packet": {"evidence": ["h99"]},
             "at least one hit that is in target": {"evidence": [off_target]},
-            "enforcement must be one of": {"enforcement": "strong"},
-            "coverage must be one of": {"coverage": None},
             "baseline_on must be true or false": {"baseline_on": None},
             "baseline_on must be null": {"switch": None},
             "switch must be null or the id": {"switch": "h99"},
@@ -344,9 +356,7 @@ class PipelineTests(unittest.TestCase):
             with self.subTest(expected):
                 errors = decide.validate(self._answer(pkt, "v1", **change), pkt)
                 self.assertTrue(any(expected in e for e in errors), errors)
-        absent = self._answer(
-            pkt, "v1", present=False, switch=None, baseline_on=None, enforcement=None, coverage=None
-        )
+        absent = self._answer(pkt, "v1", present=False, switch=None, baseline_on=None)
         self.assertEqual(decide.validate(absent, pkt), [])
         settled = pipeline.load_packet(self.space, "r3", "toy", "C1a.2")
         self.assertTrue(
@@ -358,9 +368,7 @@ class PipelineTests(unittest.TestCase):
         pkt = pipeline.load_packet(self.space, "r6", "toy", "C1a.1")
         always = self._answer(pkt, "v1", switch=None, baseline_on=None)  # D=3
         usual = self._answer(pkt, "v2")  # D=2
-        gone = self._answer(
-            pkt, "v3", present=False, switch=None, baseline_on=None, enforcement=None, coverage=None
-        )
+        gone = self._answer(pkt, "v3", present=False, switch=None, baseline_on=None)
         cells = decide.settle_mechanism(pkt, [always, usual, usual], None)
         self.assertEqual(
             (cells["presence"], cells["D"], cells["S"], cells["A"]), ("present", 2, 2, 2)
@@ -372,12 +380,13 @@ class PipelineTests(unittest.TestCase):
         self.assertNotIn("D", cells)
         # An even split falls back on the rule's proposal (present, here).
         self.assertEqual(decide.settle_mechanism(pkt, [usual, gone], None)["presence"], "present")
-        # Not found present and the surface does not exist: not applicable.
+        # The surface does not exist: not applicable, whatever was voted.
         surfaced = {**pkt, "surface": {"fact": "kernel-heap", "answer": None}}
-        cells = decide.settle_mechanism(surfaced, [gone, gone, usual], {"answer": "no"})
-        self.assertEqual((cells["presence"], cells["rule"]), ("na", "R-NA-SURFACE"))
-        cells = decide.settle_mechanism(surfaced, [usual, usual, gone], {"answer": "no"})
-        self.assertEqual(cells["presence"], "present")
+        for votes in ([gone, gone, usual], [usual, usual, usual]):
+            cells = decide.settle_mechanism(surfaced, votes, {"answer": "no"})
+            self.assertEqual((cells["presence"], cells["rule"]), ("na", "R-NA-SURFACE"))
+        cells = decide.settle_mechanism(surfaced, [usual, usual, gone], {"answer": "yes"})
+        self.assertEqual((cells["presence"], cells["fact"]), ("present", "kernel-heap"))
 
         fact = {"proposals": {"fact": {"answer": None, "rule": "R-FACT-VOTE"}}}
         yes, no = {"answer": "yes"}, {"answer": "no"}
@@ -404,7 +413,7 @@ class PipelineTests(unittest.TestCase):
         for slot, answer in zip(slots, answers, strict=True):
             outcome = decide.submit(root, "toy", slot, items, [answer])
             self.assertEqual((outcome["stored"], outcome["problems"]), (["C1a.1"], {}))
-        rejected = decide.submit(root, "toy", "v1", items, [{**answers[0], "coverage": "all"}])
+        rejected = decide.submit(root, "toy", "v1", items, [{**answers[0], "gap": "all"}])
         self.assertIn("C1a.1", rejected["problems"])
 
         result = decide.reconcile(root, "toy", items, slots)

@@ -83,11 +83,8 @@ D_TEXT = {
     2: "on in the evaluated baseline; a supported switch exists",
     1: "a supported switch exists and the evaluated baseline leaves it off",
 }
-S_TEXT = {
-    3: "stops the attack before it has effect, across the whole surface it protects",
-    2: "stops the attack before it has effect on the principal surface, with gaps",
-    1: "narrow, detect-only or advisory protection",
-}
+S_TEXT = "nominal strength of this mechanism class; not assessed per implementation"
+S_TEXT_LANG = "guaranteed by the implementation language for all code written in it"
 A_TEXT = {3: "part of the core design", 2: "an in-tree option or subsystem"}
 ABSENT_TEXT = {
     "R-P0-NONE": "no probe for this mechanism matches anything in the tree",
@@ -195,7 +192,8 @@ def row_for(pkt: dict, cells: dict | None, review_date: str, tree: dict) -> dict
     else:
         how = "implemented in the evaluated target (see source_files)"
     rationale = (
-        f"P=1: {how}. D={d}: {D_TEXT[d]}. S={s}; decisive property: {S_TEXT[s]}. "
+        f"P=1: {how}. D={d}: {D_TEXT[d]}. S={s}; decisive property: "
+        f"{S_TEXT_LANG if rule == 'R-P1-LANG' else S_TEXT}. "
         f"A={a}: {A_TEXT[a]}. {t_text}."
     )
     return {

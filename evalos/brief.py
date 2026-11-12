@@ -8,6 +8,7 @@ submits them. Rendering is a pure function of the packet.
 
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 
@@ -15,6 +16,11 @@ from . import decide
 from .workspace import SKILL_ROOT
 
 BRIEF_FILE = SKILL_ROOT / "references" / "arbiter-brief.md"
+
+
+def brief_sha256() -> str:
+    """Hash of the arbiters' instructions; an answer is tied to the text it was given."""
+    return hashlib.sha256(BRIEF_FILE.read_bytes()).hexdigest()
 
 
 def brief_dir(run_root: Path, os_id: str) -> Path:
@@ -87,6 +93,7 @@ def render(pkt: dict) -> str:
         lines = [
             f"# {pkt['key']['id']} — mechanism: {mech['name']}",
             "",
+            f"- definition: {mech['definition']}",
             f"- category: {mech['category']}",
             f"- addresses: {mech.get('vulnerability_class') or '-'}",
             f"- depends on: {', '.join(mech['dependencies']) or '-'}",

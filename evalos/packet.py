@@ -17,7 +17,7 @@ from pathlib import Path
 
 from . import history, probes, rules
 
-SCHEMA = "evalos.packet/3"
+SCHEMA = "evalos.packet/4"
 FACT_SCHEMA = "evalos.fact/1"
 FACT_PREFIX = "F-"
 FACT_TOP_FILES = {"surface": 10}
@@ -54,9 +54,9 @@ def files_digest(paths: Sequence[Path]) -> str:
 
 # Source shown to the adjudicators, so that they need not (and may not) open
 # the tree: for the best files of these roles, a window around each hit line.
-EXCERPT_FILES = {"presence": 4, "enable": 2, "anti": 1}
-EXCERPT_CONTEXT = 20
-EXCERPT_MAX_LINES = 70
+EXCERPT_FILES = {"presence": 3, "enable": 2, "anti": 1}
+EXCERPT_CONTEXT = 12
+EXCERPT_MAX_LINES = 45
 EXCERPT_LINE_CHARS = 200
 
 
@@ -68,6 +68,7 @@ def mechanism_view(tax: dict, entry: dict) -> dict:
     """
     return {
         "name": tax["name"],
+        "definition": entry.get("definition"),
         "category": tax["category"],
         "vulnerability_class": tax.get("vulnerability_class"),
         "dependencies": list(tax.get("dependencies") or []),
@@ -75,6 +76,7 @@ def mechanism_view(tax: dict, entry: dict) -> dict:
         "equivalents": list(entry.get("equivalents") or []),
         "requires_hw": list(entry.get("requires_hw") or []),
         "language_safe": entry.get("language_safe"),
+        "strength": rules.strength(entry),
     }
 
 
@@ -272,7 +274,9 @@ def build(
             repo, ref, review_date, files[:HISTORY_FILES], tree_history or NO_TREE_HISTORY
         )
         proposals.update(t_values)
-    proposals["adjudicate"] = ["presence", "D", "S"] if to_vote else []
+    if to_vote:
+        proposals["S"] = {"value": rules.strength(entry), "rule": "R-S-NOMINAL"}
+    proposals["adjudicate"] = ["presence", "D"] if to_vote else []
 
     body = {
         "schema": SCHEMA,

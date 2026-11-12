@@ -431,12 +431,13 @@ def cmd_decide(args: argparse.Namespace, space: ws.Workspace) -> int:
     if args.action == "task":
         if args.vote is None or args.batch is None:
             raise SystemExit("decide task needs --vote and --batch")
-        items = brief.prompts(
-            root, args.os_id, args.run, packets, args.vote, EVALOS_COMMAND, only_pending=False
-        )
+        # Only what this vote has not answered yet: batch numbers are fixed, so
+        # an arbiter restarted on a batch is given the rest of it.
+        items = brief.prompts(root, args.os_id, args.run, packets, args.vote, EVALOS_COMMAND)
         found = [item for item in items if item["batch"] == args.batch]
         if not found:
-            raise SystemExit(f"no batch {args.batch} in run {args.run}")
+            print(f"Nothing is pending in batch {args.batch} for vote {args.vote}. Reply `done`.")
+            return 0
         print(found[0]["task"])
         return 0
     if args.action == "submit":
@@ -450,7 +451,7 @@ def cmd_decide(args: argparse.Namespace, space: ws.Workspace) -> int:
         if not isinstance(items, list):
             print("the answers file must hold one JSON array")
             return 1
-        outcome = decide.submit(root, args.os_id, args.vote, packets, items)
+        outcome = decide.submit(root, args.os_id, args.vote, packets, items, brief.brief_sha256())
         for mechanism, errors in outcome["problems"].items():
             for error in errors:
                 print(f"{mechanism}: {error}")
@@ -461,6 +462,22 @@ def cmd_decide(args: argparse.Namespace, space: ws.Workspace) -> int:
             )
             return 1
         print(f"ok -- stored {len(outcome['stored'])} decisions for vote {args.vote}")
+        return 0
+    if args.action == "import":
+        if args.source is None:
+            raise SystemExit("decide import needs --from <run id>")
+        outcome = decide.import_answers(
+            pipeline.run_dir(space, args.source),
+            root,
+            args.os_id,
+            packets,
+            slots,
+            brief.brief_sha256(),
+        )
+        print(
+            f"imported {outcome['imported']} answers given on identical evidence; "
+            f"{outcome['stale']} no longer apply"
+        )
         return 0
     if args.action == "validate":
         problems = 0
@@ -644,13 +661,15 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("decide", help="arbiter prompts, submissions and vote aggregation")
     p.add_argument(
-        "action", choices=["status", "prompts", "task", "submit", "validate", "reconcile"]
+        "action",
+        choices=["status", "prompts", "task", "submit", "import", "validate", "reconcile"],
     )
     p.add_argument("os_id")
     p.add_argument("--run", required=True)
     p.add_argument("--votes", type=int, default=decide.DEFAULT_VOTES, help="votes per run")
     p.add_argument("--vote", choices=decide.SLOTS, help="one vote slot (prompts, submit)")
     p.add_argument("--batch", type=int, help="batch number (task)")
+    p.add_argument("--from", dest="source", help="run id to take applicable answers from (import)")
     p.add_argument("--file", type=Path, help="answers file (submit)")
     p.add_argument("--out", type=Path, help="write the prompts here (prompts)")
     p.add_argument("--json", action="store_true")

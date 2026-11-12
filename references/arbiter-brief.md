@@ -3,7 +3,7 @@
 You answer closed questions about one kernel source tree from fixed evidence.
 You are one of several independent arbiters; nobody shows you another
 arbiter's answers. You do not assign scores: scores are computed from your
-answers.
+answers. Read all your packets first, then answer; do not look for more.
 
 ## What you may use
 
@@ -35,66 +35,56 @@ A word that merely appears in a comment, a name or a test is not enough for
 
 ## Mechanism packets
 
-Answer in this order.
+Each packet states a **definition**: what counts as the mechanism and what
+does not. Decide against that definition, not against the mechanism's name or
+what the name suggests to you.
 
-**1. `present`** — `true` when an in-target hit shows the mechanism itself, or
-one of the functional equivalents the packet lists, implemented for the
-evaluated target. `false` when the in-target hits are something else: an
-unrelated use of the same word, a declaration with no implementation, a stub,
-a test, or documentation. Decide from what the excerpts show, not from the
-mechanism's usual name being there or missing. When `false`, set the four
-answers below to `null`.
+**1. `present`** — `true` when an in-target hit shows something that meets the
+definition for the evaluated target. Apply these rules as written:
 
-**2. `switch`** — the id of one hit that shows a supported way to turn the
-mechanism off or leave it out: a build or configuration option, a feature
-flag, a boot parameter, a run-time setting. `null` when no hit shows one.
-Editing the source does not count as a switch.
+- A supported build option, configuration option or compiler flag that turns
+  the mechanism on is enough, even if the code behind it is not in the
+  excerpts and even if it is off by default. Off by default is still present.
+- A mechanism that exists only for a debugging or test build of the evaluated
+  target is present.
+- Something the definition lists under "Not this" is not the mechanism,
+  however similar its name.
+- A word in a comment, a documentation line, an error-code description or an
+  unrelated identifier is not the mechanism. An unrelated subsystem that
+  happens to share an abbreviation is not the mechanism.
+- If the in-target hits leave you unable to tell whether the definition is
+  met, answer `false` and report the gap.
 
-**3. `baseline_on`** — only when you cited a switch: `true` if the evidence
-shows the mechanism enabled by default or enabled in the evaluated baseline,
-`false` if it shows the mechanism off unless someone opts in. If the packet
-shows the switch but nothing about its default, answer `true` when the
-mechanism's code is built unconditionally around the cited hits and `false`
-when it sits behind the option. `null` when `switch` is `null`.
+When `false`, set `switch` and `baseline_on` to `null`.
 
-**4. `enforcement`** — how the mechanism acts against the attack it addresses:
+**2. `switch`** — the id of one hit that shows a supported way to turn this
+mechanism itself off or leave it out: a build or configuration option, a
+feature flag, a boot parameter, a run-time setting. `null` when no hit shows
+one. Editing the source does not count. An option that only selects a driver
+for one device, or that configures a whole unrelated subsystem, is not a
+switch for the mechanism.
 
-- `prevents` — the attack is stopped before it has effect: the access faults,
-  the operation is refused, or execution is aborted before corrupted state is
-  used.
-- `detects` — the problem is found only after it could already have had
-  effect: a periodic or after-the-fact check, a report, a log entry.
-- `advisory` — a warning, annotation or policy that nothing enforces.
-
-**5. `coverage`** — how much of the surface it protects on the evaluated
-target:
-
-- `whole` — every instance of the protected surface; the packet shows no
-  exception, opt-out or uncovered path.
-- `principal` — the main surface, and the packet shows at least one gap: an
-  opt-out, an uncovered class of objects or code paths, coarse granularity.
-- `narrow` — only a subset chosen case by case: annotated functions, a single
-  subsystem, a debugging build.
-
-When the evidence does not settle `whole` against `principal`, answer
-`principal`.
+**3. `baseline_on`** — only when you cited a switch: `true` if a hit or
+excerpt shows the mechanism enabled by default (the option's declared default,
+a default feature list, the evaluated baseline's own configuration). `false`
+if it shows the mechanism off unless someone opts in, **and also `false`
+whenever the packet shows the switch but not its default**. `null` when
+`switch` is `null`.
 
 **`evidence`** — the ids of the hits that carry your answer. A present
 mechanism needs at least one in-target hit.
 
 **`gap`** — `none`, or what the packet failed to show if that limited your
-answer: `implementation-not-shown`, `default-not-shown`, `coverage-not-shown`.
+answer: `implementation-not-shown`, `default-not-shown`.
 
 ```json
 {"id": "C1a.1", "present": true, "evidence": ["h01", "h04"], "switch": "h04",
- "baseline_on": true, "enforcement": "prevents", "coverage": "principal",
- "gap": "none"}
+ "baseline_on": true, "gap": "none"}
 ```
 
 ```json
 {"id": "C1b.4", "present": false, "evidence": [], "switch": null,
- "baseline_on": null, "enforcement": null, "coverage": null,
- "gap": "implementation-not-shown"}
+ "baseline_on": null, "gap": "implementation-not-shown"}
 ```
 
 ## Submitting

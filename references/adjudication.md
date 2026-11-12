@@ -6,11 +6,15 @@ mechanisms a memory-safe kernel language provides, architectural depth and
 maturity. What is left is put to arbiters as closed questions:
 
 - for a **surface fact** (`F-…`): does the surface exist — yes or no;
-- for a **mechanism**: is it present, and if so, is there a switch, is it on in
-  the baseline, how does it enforce, what does it cover.
+- for a **mechanism**: does something in the evaluated target meet the
+  catalogue's definition of it, and if so, is there a switch and is it on in
+  the baseline.
 
-D and S are computed from those answers by fixed tables. Nobody assigns a
-score.
+D is computed from those answers by a fixed table. S is the catalogue's nominal
+strength of the mechanism class: it is not judged per implementation, because
+measured against reference evaluations the arbiters' strength answers did no
+better than that constant and were the largest source of disagreement between
+runs. Nobody assigns a score.
 
 A **vote** is one independent pass over every pending packet. Votes are named
 `v1`, `v2`, … A run uses three. Within a vote the packets are split into fixed
@@ -47,10 +51,11 @@ stability again afterwards.
 
 - **Fact** — the surface is absent only if every vote says `no`.
 - **Presence** — the majority. An even split falls back on the rule's proposal.
-- **D, S** — the median of the values the present-votes' answers give (the
-  lower one of two).
-- **A** — from D. **T** — from history. **N/A** — a mechanism not found present
-  is not applicable when its surface fact is `no`, absent otherwise.
+- **D** — the median of the values the present-votes' answers give (the lower
+  one of two).
+- **S** — the catalogue's nominal value. **A** — from D. **T** — from history.
+- **N/A** — a mechanism is not applicable when its surface fact is `no`,
+  whatever was voted on it.
 
 No arbiter sees another's answer, and there is no tie-breaker.
 
