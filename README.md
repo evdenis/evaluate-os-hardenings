@@ -34,9 +34,11 @@ kernel that has never been evaluated is run the same way as any other.
   and from surface facts), "absent" where nothing matches, and the mechanisms a
   memory-safe kernel language provides. Same inputs, same bytes.
 - **votes** are where a model is used, and only there. Independent arbiters
-  answer closed questions from a packet alone and cite the hits they rely on.
-  D and S are computed from the answers by fixed tables; A follows from D.
-  Votes are combined by majority and median; no arbiter sees another's answer.
+  answer closed questions from a packet alone and cite the hits they rely on:
+  does something meet the catalogue's definition of the mechanism, is there a
+  switch, is it on. D is computed from the answers, S is the catalogue's
+  nominal strength of the mechanism class, A follows from D. Votes are
+  combined by majority and median; no arbiter sees another's answer.
 - **fill** writes the evaluation YAML from packets and settled cells, with
   every sentence assembled by the program: two runs that settle the same cells
   write the same bytes. **check** runs every gate; **diff** compares a run with

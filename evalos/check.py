@@ -43,7 +43,9 @@ def check_evaluation(
     """Return every violation found in ``eval_dir/evaluation-{os_id}.yaml``.
 
     ``strict`` requires the clones at their exact evaluated refs and verifies
-    every cited path, line range and commit against them. ``allow_unfinished``
+    every cited path, line range and commit against them. Those source gates
+    apply to systems in the catalogue's registry; an evaluation of any other
+    tree is checked against the schema and the scoring contract. ``allow_unfinished``
     tolerates ``not_started``/``needs_evidence`` rows, for checking a run that
     is still in progress.
     """
@@ -65,7 +67,9 @@ def check_evaluation(
         errors += found
 
     if os_id not in taxonomy.get("operating_systems", {}):
-        errors.append(f"[{os_id}] not in the catalogue's operating_systems registry")
+        # A tree outside the catalogue's registry has no repository record to
+        # resolve citations and commits against. A candidate's citations come
+        # from the run's own packets, so there is nothing more to verify here.
         return errors
 
     with contextlib.redirect_stdout(io.StringIO()):

@@ -1,0 +1,282 @@
+{
+  "reference": "evaluation",
+  "candidate": "runs/it2-r3-sel4",
+  "pooled": {
+    "presence": {
+      "compared": 77,
+      "exact_pct": 84.4,
+      "within_one_pct": 84.4
+    },
+    "D": {
+      "compared": 5,
+      "exact_pct": 100.0,
+      "within_one_pct": 100.0
+    },
+    "S": {
+      "compared": 5,
+      "exact_pct": 20.0,
+      "within_one_pct": 100.0
+    },
+    "A": {
+      "compared": 5,
+      "exact_pct": 100.0,
+      "within_one_pct": 100.0
+    },
+    "T_age": {
+      "compared": 5,
+      "exact_pct": 100.0,
+      "within_one_pct": 100.0
+    },
+    "T_maintained": {
+      "compared": 5,
+      "exact_pct": 60.0,
+      "within_one_pct": 100.0
+    },
+    "T": {
+      "compared": 5,
+      "exact_pct": 60.0,
+      "within_one_pct": 100.0
+    }
+  },
+  "systems": [
+    {
+      "os": "sel4",
+      "presence": {
+        "compared": 77,
+        "exact": 65,
+        "exact_pct": 84.4,
+        "within_one_pct": 84.4,
+        "kappa": 0.734
+      },
+      "presence_confusion": {
+        "absent->na": 1,
+        "absent->present": 1,
+        "present->absent": 9,
+        "present->na": 1
+      },
+      "dimensions": {
+        "D": {
+          "compared": 5,
+          "exact": 5,
+          "exact_pct": 100.0,
+          "within_one_pct": 100.0,
+          "kappa": 1.0
+        },
+        "S": {
+          "compared": 5,
+          "exact": 1,
+          "exact_pct": 20.0,
+          "within_one_pct": 100.0,
+          "kappa": 0.0
+        },
+        "A": {
+          "compared": 5,
+          "exact": 5,
+          "exact_pct": 100.0,
+          "within_one_pct": 100.0,
+          "kappa": 1.0
+        },
+        "T_age": {
+          "compared": 5,
+          "exact": 5,
+          "exact_pct": 100.0,
+          "within_one_pct": 100.0,
+          "kappa": null
+        },
+        "T_maintained": {
+          "compared": 5,
+          "exact": 3,
+          "exact_pct": 60.0,
+          "within_one_pct": 100.0,
+          "kappa": 0.0
+        },
+        "T": {
+          "compared": 5,
+          "exact": 3,
+          "exact_pct": 60.0,
+          "within_one_pct": 100.0,
+          "kappa": 0.0
+        }
+      },
+      "H_total": {
+        "reference": 0.8,
+        "candidate": 0.35,
+        "delta": -0.45
+      },
+      "H_total_max_abs_delta_all_scenarios": 0.46,
+      "category_avg": {
+        "C1": {
+          "reference": 0.39,
+          "candidate": 0.0,
+          "delta": -0.39
+        },
+        "C2": {
+          "reference": 0.0,
+          "candidate": 0.0,
+          "delta": 0.0
+        },
+        "C3": {
+          "reference": 0.53,
+          "candidate": 0.0,
+          "delta": -0.53
+        },
+        "C4": {
+          "reference": 2.4,
+          "candidate": 1.29,
+          "delta": -1.11
+        },
+        "C5": {
+          "reference": 1.66,
+          "candidate": 0.96,
+          "delta": -0.7
+        },
+        "C6": {
+          "reference": 0.0,
+          "candidate": 0.0,
+          "delta": 0.0
+        },
+        "C7": {
+          "reference": 0.0,
+          "candidate": 0.0,
+          "delta": 0.0
+        }
+      },
+      "evidence": {
+        "reference_present_rows_with_files": 15,
+        "rows_citing_a_reference_file": 5,
+        "rows_citing_a_reference_file_pct": 33.3,
+        "mean_file_recall_pct": 15.4
+      },
+      "disagreements": [
+        {
+          "mechanism": "C1a.3",
+          "presence": [
+            "present",
+            "absent"
+          ]
+        },
+        {
+          "mechanism": "C1c.2",
+          "presence": [
+            "present",
+            "absent"
+          ]
+        },
+        {
+          "mechanism": "C1e.5",
+          "presence": [
+            "present",
+            "absent"
+          ]
+        },
+        {
+          "mechanism": "C3c.1",
+          "presence": [
+            "absent",
+            "na"
+          ]
+        },
+        {
+          "mechanism": "C3d.1",
+          "presence": [
+            "present",
+            "absent"
+          ]
+        },
+        {
+          "mechanism": "C3d.2",
+          "presence": [
+            "present",
+            "absent"
+          ]
+        },
+        {
+          "mechanism": "C4.2",
+          "S": [
+            3,
+            2
+          ],
+          "T_maintained": [
+            3,
+            2
+          ],
+          "T": [
+            3,
+            2
+          ]
+        },
+        {
+          "mechanism": "C4.3",
+          "presence": [
+            "present",
+            "absent"
+          ]
+        },
+        {
+          "mechanism": "C4.6",
+          "S": [
+            3,
+            2
+          ]
+        },
+        {
+          "mechanism": "C4.7",
+          "presence": [
+            "present",
+            "na"
+          ]
+        },
+        {
+          "mechanism": "C5a.1",
+          "presence": [
+            "present",
+            "absent"
+          ]
+        },
+        {
+          "mechanism": "C5c.1",
+          "presence": [
+            "absent",
+            "present"
+          ]
+        },
+        {
+          "mechanism": "C5d.1",
+          "presence": [
+            "present",
+            "absent"
+          ]
+        },
+        {
+          "mechanism": "C5d.2",
+          "presence": [
+            "present",
+            "absent"
+          ]
+        },
+        {
+          "mechanism": "C5e.1",
+          "S": [
+            3,
+            2
+          ],
+          "T_maintained": [
+            3,
+            2
+          ],
+          "T": [
+            3,
+            2
+          ]
+        },
+        {
+          "mechanism": "C5e.3",
+          "S": [
+            3,
+            2
+          ]
+        }
+      ]
+    }
+  ]
+}

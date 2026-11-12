@@ -1,0 +1,2095 @@
+# yaml-language-server: $schema=schema/evaluation.schema.json
+# redox: candidate evaluation produced by evalos run it2-c1-redox.
+# Evidence digest c994ce2fe9ce1945; source ref 4531e15ba1f32ef53f126c70ace906f2a850adb7.
+os: redox
+schema_version: 1
+baseline_class: shipped-default
+default_config: "redox @ 4531e15ba1f32ef53f126c70ace906f2a850adb7, target x86_64, baseline: the tree's defaults"
+comparator_configs: []
+
+mechanisms:
+  C1a.1:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - rmm/src/lib.rs:1 (lang-bounds)
+        - src/context/arch/aarch64.rs:204 (lang-bounds)
+        - src/context/arch/riscv64.rs:135 (lang-bounds)
+        - src/context/arch/x86.rs:213 (lang-bounds)
+        - src/context/arch/x86_64.rs:235 (lang-bounds)
+        - src/syscall/futex.rs:197 (lang-bounds)
+      default_state: always on; the evidence shows no supported way to turn it off
+    commits:
+      - hash: 0c8ba636f4263665dae1b0fdd0a040e4e0c724f5
+        date: '2017-01-03'
+        description: Cleanup Redox repo, update Rust, remove old target
+      - hash: 02c37d3fae3e60a4e2fa27485d990d6d3a830e97
+        date: '2021-01-12'
+        description: 'WIP: aarch64 rebase'
+      - hash: be12d0f1bd21199b977189635e2cc7cd91558adf
+        date: '2022-07-29'
+        description: Add initial i686 arch module
+      - hash: 1921c6814b9807c4e0433bb73cd8ef841b7679d8
+        date: '2024-10-20'
+        description: Initial RISC-V implementation
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: provided by construction by the kernel's memory-safe implementation
+      language (100.0% of its core code). D=3: always on; the evidence shows no
+      supported way to turn it off. S=2; decisive property: guaranteed by the
+      implementation language for all code written in it. A=3: part of the core
+      design. T_age=3, T_maintained=3 (26 substantive commits on the cited files
+      between 2024-10-16 and 2026-04-16).
+    last_updated: '2026-07-21'
+  C1a.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - src/debugger.rs:237 (guard-page)
+        - src/panic.rs:121 (guard-page)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 4 presence/enablement probes at 4531e15ba1f3: 2 hits
+      in the evaluated target, 0 outside it).
+    last_updated: '2026-07-21'
+  C1a.3:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 2
+    T_age: 2
+    T_maintained: 2
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - src/syscall/usercopy.rs (usercopy-path)
+      default_state: always on; the evidence shows no supported way to turn it off
+    commits:
+      - hash: 56f88e80c21d8c60676675d7ac8ba74218f9a1b6
+        date: '2023-07-06'
+        description: Usercopy migration
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      the evidence shows no supported way to turn it off. S=2; decisive property:
+      nominal strength of this mechanism class; not assessed per implementation.
+      A=3: part of the core design. T_age=2, T_maintained=2 (10 substantive commits
+      on the cited files between 2024-10-16 and 2026-04-16).
+    last_updated: '2026-07-21'
+  C1a.4:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the surface this mechanism hardens (c-string-surface) does not exist in
+      the evaluated kernel.
+    last_updated: '2026-07-21'
+  C1a.5:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - rmm/src/lib.rs:1 (lang-bounds)
+        - src/context/arch/aarch64.rs:204 (lang-bounds)
+        - src/context/arch/riscv64.rs:135 (lang-bounds)
+        - src/context/arch/x86.rs:213 (lang-bounds)
+        - src/context/arch/x86_64.rs:235 (lang-bounds)
+        - src/syscall/futex.rs:197 (lang-bounds)
+      default_state: always on; the evidence shows no supported way to turn it off
+    commits:
+      - hash: 0c8ba636f4263665dae1b0fdd0a040e4e0c724f5
+        date: '2017-01-03'
+        description: Cleanup Redox repo, update Rust, remove old target
+      - hash: 02c37d3fae3e60a4e2fa27485d990d6d3a830e97
+        date: '2021-01-12'
+        description: 'WIP: aarch64 rebase'
+      - hash: be12d0f1bd21199b977189635e2cc7cd91558adf
+        date: '2022-07-29'
+        description: Add initial i686 arch module
+      - hash: 1921c6814b9807c4e0433bb73cd8ef841b7679d8
+        date: '2024-10-20'
+        description: Initial RISC-V implementation
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: provided by construction by the kernel's memory-safe implementation
+      language (100.0% of its core code). D=3: always on; the evidence shows no
+      supported way to turn it off. S=2; decisive property: guaranteed by the
+      implementation language for all code written in it. A=3: part of the core
+      design. T_age=3, T_maintained=3 (26 substantive commits on the cited files
+      between 2024-10-16 and 2026-04-16).
+    last_updated: '2026-07-21'
+  C1a.6:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires mte, which the evaluated target (x86_64) does not
+      provide.
+    last_updated: '2026-07-21'
+  C1a.7:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - rmm/src/lib.rs:1 (lang-bounds)
+        - src/context/arch/aarch64.rs:204 (lang-bounds)
+        - src/context/arch/riscv64.rs:135 (lang-bounds)
+        - src/context/arch/x86.rs:213 (lang-bounds)
+        - src/context/arch/x86_64.rs:235 (lang-bounds)
+        - src/syscall/futex.rs:197 (lang-bounds)
+      default_state: always on; the evidence shows no supported way to turn it off
+    commits:
+      - hash: 0c8ba636f4263665dae1b0fdd0a040e4e0c724f5
+        date: '2017-01-03'
+        description: Cleanup Redox repo, update Rust, remove old target
+      - hash: 02c37d3fae3e60a4e2fa27485d990d6d3a830e97
+        date: '2021-01-12'
+        description: 'WIP: aarch64 rebase'
+      - hash: be12d0f1bd21199b977189635e2cc7cd91558adf
+        date: '2022-07-29'
+        description: Add initial i686 arch module
+      - hash: 1921c6814b9807c4e0433bb73cd8ef841b7679d8
+        date: '2024-10-20'
+        description: Initial RISC-V implementation
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      the evidence shows no supported way to turn it off. S=2; decisive property:
+      nominal strength of this mechanism class; not assessed per implementation.
+      A=3: part of the core design. T_age=3, T_maintained=3 (26 substantive commits
+      on the cited files between 2024-10-16 and 2026-04-16).
+    last_updated: '2026-07-21'
+  C1b.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C1b.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - src/context/memory.rs:756 (alloc-check)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 4531e15ba1f3: 1 hits
+      in the evaluated target, 0 outside it).
+    last_updated: '2026-07-21'
+  C1b.3:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C1b.4:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 1 presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 1
+      presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C1b.5:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires mte, which the evaluated target (x86_64) does not
+      provide.
+    last_updated: '2026-07-21'
+  C1c.1:
+    status: scored
+    P: 1
+    D: 3
+    S: 3
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options:
+        - 'memory-safe implementation language: 100.0% of core code bytes'
+      source_files: []
+      default_state: always on; the evidence shows no supported way to turn it off
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: provided by construction by the kernel's memory-safe implementation
+      language (100.0% of its core code). D=3: always on; the evidence shows no
+      supported way to turn it off. S=3; decisive property: guaranteed by the
+      implementation language for all code written in it. A=3: part of the core
+      design. T_age=3, T_maintained=3 (from the history of the tree as a whole).
+    last_updated: '2026-07-21'
+  C1c.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - src/common/aligned_box.rs:46-61 (zero-alloc)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 4531e15ba1f3: 2 hits
+      in the evaluated target, 0 outside it).
+    last_updated: '2026-07-21'
+  C1d.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C1d.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C1d.3:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C1e.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - rmm/src/page/flags.rs:120 (wx-policy)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 3 presence/enablement probes at 4531e15ba1f3: 1 hits
+      in the evaluated target, 0 outside it).
+    last_updated: '2026-07-21'
+  C1e.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C1e.3:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - linkers/aarch64.ld:33-36 (immutable, immutable-path)
+        - linkers/i586.ld:30-35 (immutable, immutable-path)
+        - linkers/riscv64.ld:35-38 (immutable, immutable-path)
+        - linkers/x86_64.ld:30-45 (immutable, immutable-path)
+        - src/main.rs:137-138 (immutable)
+        - src/startup/memory.rs:298 (immutable)
+        - linkers/aarch64.ld:32-34 (ro-region)
+        - linkers/i586.ld:28-31 (ro-region)
+      default_state: always on; the evidence shows no supported way to turn it off
+    commits:
+      - hash: 0c8ba636f4263665dae1b0fdd0a040e4e0c724f5
+        date: '2017-01-03'
+        description: Cleanup Redox repo, update Rust, remove old target
+      - hash: 02c37d3fae3e60a4e2fa27485d990d6d3a830e97
+        date: '2021-01-12'
+        description: 'WIP: aarch64 rebase'
+      - hash: 8d5ca624990961ab41a19e354fdd65655e096ae7
+        date: '2022-07-28'
+        description: Add linker and target for i686
+      - hash: 1921c6814b9807c4e0433bb73cd8ef841b7679d8
+        date: '2024-10-20'
+        description: Initial RISC-V implementation
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      the evidence shows no supported way to turn it off. S=2; decisive property:
+      nominal strength of this mechanism class; not assessed per implementation.
+      A=3: part of the core design. T_age=3, T_maintained=3 (60 substantive commits
+      on the cited files between 2024-10-16 and 2026-04-16).
+    last_updated: '2026-07-21'
+  C1e.4:
+    status: scored
+    P: 1
+    D: 3
+    S: 3
+    A: 3
+    T: 2
+    T_age: 2
+    T_maintained: 2
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - src/arch/x86_64/misc.rs:17 (smep)
+      default_state: always on; the evidence shows no supported way to turn it off
+    commits:
+      - hash: 56f88e80c21d8c60676675d7ac8ba74218f9a1b6
+        date: '2023-07-06'
+        description: Usercopy migration
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      the evidence shows no supported way to turn it off. S=3; decisive property:
+      nominal strength of this mechanism class; not assessed per implementation.
+      A=3: part of the core design. T_age=2, T_maintained=2 (2 substantive commits
+      on the cited files between 2024-10-16 and 2026-04-16).
+    last_updated: '2026-07-21'
+  C1e.5:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - src/arch/x86_shared/mod.rs:25 (meta-isolation)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 4531e15ba1f3: 1 hits
+      in the evaluated target, 0 outside it).
+    last_updated: '2026-07-21'
+  C1e.6:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - src/context/memory.rs:301-2196 (xonly)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 4531e15ba1f3: 2 hits
+      in the evaluated target, 0 outside it).
+    last_updated: '2026-07-21'
+  C1e.7:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C1e.8:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C1e.9:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 1 presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 1
+      presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C1f.1:
+    status: scored
+    P: 1
+    D: 3
+    S: 3
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - Cargo.toml (rust-kernel)
+        - build.rs (rust-kernel)
+        - rmm/Cargo.toml (rust-kernel)
+        - rmm/src/allocator/frame/buddy.rs (rust-kernel)
+        - rmm/src/allocator/frame/bump.rs (rust-kernel)
+        - rmm/src/allocator/frame/mod.rs (rust-kernel)
+        - rmm/src/allocator/mod.rs (rust-kernel)
+        - rmm/src/arch/aarch64.rs (rust-kernel)
+      default_state: always on; the evidence shows no supported way to turn it off
+    commits:
+      - hash: 0c8ba636f4263665dae1b0fdd0a040e4e0c724f5
+        date: '2017-01-03'
+        description: Cleanup Redox repo, update Rust, remove old target
+      - hash: 5ccbd788f326f5e14dbc37f13709fcbdabc86741
+        date: '2017-02-14'
+        description: Remove hardcoded initfs folder
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: provided by construction by the kernel's memory-safe implementation
+      language (100.0% of its core code). D=3: always on; the evidence shows no
+      supported way to turn it off. S=3; decisive property: guaranteed by the
+      implementation language for all code written in it. A=3: part of the core
+      design. T_age=3, T_maintained=3 (52 substantive commits on the cited files
+      between 2024-10-16 and 2026-04-16).
+    last_updated: '2026-07-21'
+  C2a.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 3 presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 3
+      presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C2a.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C2a.3:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires arm64, bti, which the evaluated target (x86_64)
+      does not provide.
+    last_updated: '2026-07-21'
+  C2b.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 3 presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 3
+      presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C2b.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C2b.3:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires arm64, pac, which the evaluated target (x86_64)
+      does not provide.
+    last_updated: '2026-07-21'
+  C2b.4:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires arm64, gcs, which the evaluated target (x86_64)
+      does not provide.
+    last_updated: '2026-07-21'
+  C2c.1:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the surface this mechanism hardens (in-kernel-vm) does not exist in the
+      evaluated kernel.
+    last_updated: '2026-07-21'
+  C3a.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - src/arch/x86_64/misc.rs:12 (kaslr)
+        - src/arch/x86_shared/gdt.rs:152 (kaslr)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 3 presence/enablement probes at 4531e15ba1f3: 2 hits
+      in the evaluated target, 0 outside it).
+    last_updated: '2026-07-21'
+  C3a.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C3b.1:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - src/arch/x86_shared/pti.rs (kpti-path)
+        - src/arch/x86_shared/gdt.rs:152 (kpti)
+      default_state: always on; the evidence shows no supported way to turn it off
+    commits:
+      - hash: 0c8ba636f4263665dae1b0fdd0a040e4e0c724f5
+        date: '2017-01-03'
+        description: Cleanup Redox repo, update Rust, remove old target
+      - hash: be12d0f1bd21199b977189635e2cc7cd91558adf
+        date: '2022-07-29'
+        description: Add initial i686 arch module
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      the evidence shows no supported way to turn it off. S=2; decisive property:
+      nominal strength of this mechanism class; not assessed per implementation.
+      A=3: part of the core design. T_age=3, T_maintained=3 (12 substantive commits
+      on the cited files between 2024-10-16 and 2026-04-16).
+    last_updated: '2026-07-21'
+  C3b.2:
+    status: scored
+    P: 1
+    D: 3
+    S: 3
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - src/arch/x86_64/alternative.rs:58-270 (smap)
+        - src/arch/x86_64/mod.rs:32-34 (smap)
+        - src/debugger.rs:158-162 (smap)
+      default_state: always on; the evidence shows no supported way to turn it off
+    commits:
+      - hash: 621b657f875b0a4c8778c0f33c45d75d7029df66
+        date: '2017-07-30'
+        description: Move x86_64-specific code to arch/x86_64
+      - hash: 7d9a33c63a07453ae238868e535bf89a1efb57dc
+        date: '2022-02-10'
+        description: Add debugger (dumps all kernel state)
+      - hash: f581c71c7c5925402fc51e0dc137d92d5b672db4
+        date: '2023-09-14'
+        description: Allow code-overwriting optimizations, use for smap.
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      the evidence shows no supported way to turn it off. S=3; decisive property:
+      nominal strength of this mechanism class; not assessed per implementation.
+      A=3: part of the core design. T_age=3, T_maintained=3 (37 substantive commits
+      on the cited files between 2024-10-16 and 2026-04-16).
+    last_updated: '2026-07-21'
+  C3c.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C3c.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C3c.3:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C3d.1:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the surface this mechanism hardens (diagnostic-interface) does not exist
+      in the evaluated kernel.
+    last_updated: '2026-07-21'
+  C3d.2:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the surface this mechanism hardens (diagnostic-interface) does not exist
+      in the evaluated kernel.
+    last_updated: '2026-07-21'
+  C4.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 3 presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 3
+      presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C4.3:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C4.5:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the surface this mechanism hardens (loadable-code) does not exist in the
+      evaluated kernel.
+    last_updated: '2026-07-21'
+  C4.6:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - src/syscall/process.rs (domains-path)
+        - src/arch/x86_shared/device/ioapic.rs:387 (domains)
+        - src/scheme/mod.rs:9 (domains)
+        - src/scheme/pipe.rs:25 (domains)
+      default_state: always on; the evidence shows no supported way to turn it off
+    commits:
+      - hash: 6cfa38c5ba957b15b7bf52f5ffa10ae96d1e996a
+        date: '2016-08-14'
+        description: Add syscall module
+      - hash: 7a96e6c9be882af79dbb4d90a9b5e9969a81fd07
+        date: '2016-10-06'
+        description: Add pipe2
+      - hash: f0b5d517932a803f7a2c3d73711b55d4d9f665c8
+        date: '2020-04-18'
+        description: Use the I/O APIC when applicable.
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      the evidence shows no supported way to turn it off. S=2; decisive property:
+      nominal strength of this mechanism class; not assessed per implementation.
+      A=3: part of the core design. T_age=3, T_maintained=3 (86 substantive commits
+      on the cited files between 2024-10-16 and 2026-04-16).
+    last_updated: '2026-07-21'
+  C4.7:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - src/ptrace.rs (cred-path)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 4531e15ba1f3: 1 hits
+      in the evaluated target, 0 outside it).
+    last_updated: '2026-07-21'
+  C4.8:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C5a.1:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - src/arch/x86_shared/stop.rs:78 (driver-iso)
+        - src/main.rs:3 (driver-iso)
+        - src/startup/mod.rs:32 (driver-iso)
+      default_state: always on; the evidence shows no supported way to turn it off
+    commits:
+      - hash: be12d0f1bd21199b977189635e2cc7cd91558adf
+        date: '2022-07-29'
+        description: Add initial i686 arch module
+      - hash: 0a6a90415a5b77e482a121812f0a0bbf34ebbdbd
+        date: '2024-07-16'
+        description: Refactor initial memory paging
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      the evidence shows no supported way to turn it off. S=2; decisive property:
+      nominal strength of this mechanism class; not assessed per implementation.
+      A=3: part of the core design. T_age=3, T_maintained=3 (66 substantive commits
+      on the cited files between 2024-10-16 and 2026-04-16).
+    last_updated: '2026-07-21'
+  C5a.2:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the surface this mechanism hardens (loadable-code) does not exist in the
+      evaluated kernel.
+    last_updated: '2026-07-21'
+  C5a.3:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the surface this mechanism hardens (in-kernel-vm) does not exist in the
+      evaluated kernel.
+    last_updated: '2026-07-21'
+  C5b.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C5b.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C5c.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 3 presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 3
+      presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C5c.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C5c.3:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires mte, which the evaluated target (x86_64) does not
+      provide.
+    last_updated: '2026-07-21'
+  C5d.1:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - src/scheme/mod.rs:2-167 (micro-path, microkernel)
+        - src/scheme/proc.rs:11-864 (micro-path, microkernel)
+        - src/scheme/sys/fdstat.rs:5-68 (micro-path, microkernel)
+        - src/scheme/sys/iostat.rs:7-66 (micro-path, microkernel)
+        - src/scheme/user.rs:29-252 (micro-path, microkernel)
+        - src/context/file.rs:5-79 (microkernel)
+        - src/context/memory.rs:23-755 (microkernel)
+        - src/event.rs:9-80 (microkernel)
+      default_state: always on; the evidence shows no supported way to turn it off
+    commits:
+      - hash: fcbc8951da11ad4c8378598c156edead3c8edba4
+        date: '2016-09-19'
+        description: 'Minimize locking in schemes. Reenable pcid and ion launch in init. WIP: Userspace schemes'
+      - hash: 1e8df4b905499d9a06182fc0df826ab4616145ce
+        date: '2017-04-15'
+        description: Add sys:iostat
+      - hash: effe02bd45c2fe4a058b2606cc50d4bbe2c47ff1
+        date: '2019-07-01'
+        description: Remove change I am faaairly certain I did NOT add :O
+      - hash: 09eaf1220130a91819c0cf02e35928bf1c32549a
+        date: '2025-02-19'
+        description: Add optional fdstat sys scheme statistic.
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      the evidence shows no supported way to turn it off. S=2; decisive property:
+      nominal strength of this mechanism class; not assessed per implementation.
+      A=3: part of the core design. T_age=3, T_maintained=3 (137 substantive commits
+      on the cited files between 2024-10-16 and 2026-04-16).
+    last_updated: '2026-07-21'
+  C5d.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C5e.1:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - src/arch/x86_shared/interrupt/exception.rs:251-252 (fault-path, fault-recover)
+        - src/panic.rs (fault-path)
+        - src/arch/x86_shared/idt.rs:128-186 (fault-recover)
+        - src/context/memory.rs:1688 (fault-recover)
+      default_state: always on; the evidence shows no supported way to turn it off
+    commits:
+      - hash: efd41a857efaf59958eb5dbe3f54bc97d1188dab
+        date: '2016-09-11'
+        description: Store context memory information
+      - hash: 0c8ba636f4263665dae1b0fdd0a040e4e0c724f5
+        date: '2017-01-03'
+        description: Cleanup Redox repo, update Rust, remove old target
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      the evidence shows no supported way to turn it off. S=2; decisive property:
+      nominal strength of this mechanism class; not assessed per implementation.
+      A=3: part of the core design. T_age=3, T_maintained=3 (61 substantive commits
+      on the cited files between 2024-10-16 and 2026-04-16).
+    last_updated: '2026-07-21'
+  C5e.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C5e.3:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - src/context/memory.rs:18-723 (quota)
+        - src/memory/mod.rs:21-357 (quota)
+        - src/common/aligned_box.rs:3-66 (quota)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 4531e15ba1f3: 25 hits
+      in the evaluated target, 0 outside it).
+    last_updated: '2026-07-21'
+  C6.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C6.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C6.3:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the surface this mechanism hardens (loadable-code) does not exist in the
+      evaluated kernel.
+    last_updated: '2026-07-21'
+  C6.4:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - src/asm/x86/trampoline.asm:53 (runtime-integrity)
+        - src/asm/x86_64/trampoline.asm:60 (runtime-integrity)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 4531e15ba1f3: 2 hits
+      in the evaluated target, 0 outside it).
+    last_updated: '2026-07-21'
+  C6.5:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C7a.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - src/arch/x86_64/interrupt/handler.rs:268-346 (spectre-v1)
+        - src/arch/x86_64/mod.rs:22 (spectre-v1)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 4531e15ba1f3: 4 hits
+      in the evaluated target, 0 outside it).
+    last_updated: '2026-07-21'
+  C7a.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 3 presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 3
+      presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C7a.3:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C7a.4:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C7b.1:
+    status: xref
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: null
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: 'xref: scored under C3b.1; not counted here.'
+    last_updated: '2026-07-21'
+  C7b.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C7c.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C7c.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C7d.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 4531e15ba1f3: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
