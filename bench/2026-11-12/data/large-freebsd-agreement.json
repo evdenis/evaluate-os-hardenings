@@ -1,0 +1,1577 @@
+{
+ "agreement": {
+  "D": {
+   "compared": 498,
+   "exact_pct": 99.0,
+   "kappa": 0.989
+  },
+  "answer": {
+   "compared": 120,
+   "exact_pct": 100.0,
+   "kappa": null
+  },
+  "presence": {
+   "compared": 930,
+   "exact_pct": 99.0,
+   "kappa": 0.981
+  }
+ },
+ "cells": {
+  "C1a.1": {
+   "A": 2,
+   "D": 2,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 2,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE"
+  },
+  "C1a.2": {
+   "A": 3,
+   "D": 3,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE"
+  },
+  "C1a.3": {
+   "fact": "user-kernel-boundary",
+   "presence": "absent",
+   "rule": "R-P0-OOT"
+  },
+  "C1a.4": {
+   "A": 2,
+   "D": 1,
+   "S": 2,
+   "T_age": 2,
+   "T_maintained": 2,
+   "fact": "c-string-surface",
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE"
+  },
+  "C1a.5": {
+   "A": 2,
+   "D": 1,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE"
+  },
+  "C1a.6": {
+   "presence": "na",
+   "rule": "R-NA-HW"
+  },
+  "C1a.7": {
+   "A": 3,
+   "D": 3,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 2,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE"
+  },
+  "C1b.1": {
+   "A": 3,
+   "D": 3,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "fact": "kernel-heap",
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE"
+  },
+  "C1b.2": {
+   "A": 3,
+   "D": 3,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 2,
+   "fact": "kernel-heap",
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE"
+  },
+  "C1b.3": {
+   "A": 3,
+   "D": 3,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 2,
+   "fact": "refcounted-objects",
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE"
+  },
+  "C1b.4": {
+   "A": 2,
+   "D": 1,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE"
+  },
+  "C1b.5": {
+   "presence": "na",
+   "rule": "R-NA-HW"
+  },
+  "C1c.1": {
+   "A": 2,
+   "D": 1,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE"
+  },
+  "C1c.2": {
+   "presence": "absent",
+   "present_votes": 0,
+   "rule": "R-P0-VOTE"
+  },
+  "C1d.1": {
+   "presence": "absent",
+   "rule": "R-P0-NONE"
+  },
+  "C1d.2": {
+   "fact": "kernel-heap",
+   "presence": "absent",
+   "rule": "R-P0-OOT"
+  },
+  "C1d.3": {
+   "presence": "absent",
+   "rule": "R-P0-NONE"
+  },
+  "C1e.1": {
+   "A": 3,
+   "D": 3,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE"
+  },
+  "C1e.2": {
+   "presence": "absent",
+   "rule": "R-P0-NONE"
+  },
+  "C1e.3": {
+   "presence": "absent",
+   "present_votes": 0,
+   "rule": "R-P0-VOTE"
+  },
+  "C1e.4": {
+   "A": 3,
+   "D": 3,
+   "S": 3,
+   "T_age": 3,
+   "T_maintained": 3,
+   "fact": "user-kernel-boundary",
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE"
+  },
+  "C1e.5": {
+   "presence": "absent",
+   "present_votes": 0,
+   "rule": "R-P0-VOTE"
+  },
+  "C1e.6": {
+   "presence": "absent",
+   "present_votes": 0,
+   "rule": "R-P0-VOTE"
+  },
+  "C1e.7": {
+   "presence": "absent",
+   "present_votes": 0,
+   "rule": "R-P0-VOTE"
+  },
+  "C1e.8": {
+   "A": 3,
+   "D": 3,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 2,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE"
+  },
+  "C1e.9": {
+   "presence": "absent",
+   "present_votes": 0,
+   "rule": "R-P0-VOTE"
+  },
+  "C1f.1": {
+   "presence": "absent",
+   "rule": "R-P0-NONE"
+  },
+  "C2a.1": {
+   "presence": "absent",
+   "present_votes": 0,
+   "rule": "R-P0-VOTE"
+  },
+  "C2a.2": {
+   "presence": "absent",
+   "present_votes": 0,
+   "rule": "R-P0-VOTE"
+  },
+  "C2a.3": {
+   "presence": "na",
+   "rule": "R-NA-HW"
+  },
+  "C2b.1": {
+   "presence": "absent",
+   "present_votes": 0,
+   "rule": "R-P0-VOTE"
+  },
+  "C2b.2": {
+   "presence": "absent",
+   "present_votes": 0,
+   "rule": "R-P0-VOTE"
+  },
+  "C2b.3": {
+   "presence": "na",
+   "rule": "R-NA-HW"
+  },
+  "C2b.4": {
+   "presence": "na",
+   "rule": "R-NA-HW"
+  },
+  "C2c.1": {
+   "fact": "in-kernel-vm",
+   "presence": "absent",
+   "rule": "R-P0-NONE"
+  },
+  "C3a.1": {
+   "presence": "absent",
+   "present_votes": 0,
+   "rule": "R-P0-VOTE"
+  },
+  "C3a.2": {
+   "presence": "absent",
+   "present_votes": 0,
+   "rule": "R-P0-VOTE"
+  },
+  "C3b.1": {
+   "A": 2,
+   "D": 1,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 2,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE"
+  },
+  "C3b.2": {
+   "A": 3,
+   "D": 3,
+   "S": 3,
+   "T_age": 3,
+   "T_maintained": 2,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE"
+  },
+  "C3c.1": {
+   "fact": "kernel-heap",
+   "presence": "absent",
+   "present_votes": 0,
+   "rule": "R-P0-VOTE"
+  },
+  "C3c.2": {
+   "presence": "absent",
+   "present_votes": 0,
+   "rule": "R-P0-VOTE"
+  },
+  "C3c.3": {
+   "A": 2,
+   "D": 1,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 2,
+   "presence": "present",
+   "present_votes": 3,
+   "rule": "R-P1-VOTE"
+  },
+  "C3d.1": {
+   "A": 2,
+   "D": 1,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 2,
+   "fact": "diagnostic-interface",
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE"
+  },
+  "C3d.2": {
+   "A": 3,
+   "D": 3,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "fact": "diagnostic-interface",
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE"
+  },
+  "C4.2": {
+   "A": 3,
+   "D": 3,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 1,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE"
+  },
+  "C4.3": {
+   "A": 3,
+   "D": 3,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 2,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE"
+  },
+  "C4.5": {
+   "fact": "loadable-code",
+   "presence": "absent",
+   "present_votes": 0,
+   "rule": "R-P0-VOTE"
+  },
+  "C4.6": {
+   "A": 3,
+   "D": 3,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE"
+  },
+  "C4.7": {
+   "A": 3,
+   "D": 3,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "fact": "credentials",
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE"
+  },
+  "C4.8": {
+   "fact": "user-kernel-boundary",
+   "presence": "absent",
+   "present_votes": 0,
+   "rule": "R-P0-VOTE"
+  },
+  "C5a.1": {
+   "presence": "absent",
+   "present_votes": 0,
+   "rule": "R-P0-VOTE"
+  },
+  "C5a.2": {
+   "fact": "loadable-code",
+   "presence": "absent",
+   "present_votes": 0,
+   "rule": "R-P0-VOTE"
+  },
+  "C5a.3": {
+   "A": 3,
+   "D": 3,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 2,
+   "fact": "in-kernel-vm",
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE"
+  },
+  "C5b.1": {
+   "presence": "absent",
+   "rule": "R-P0-OOT"
+  },
+  "C5b.2": {
+   "presence": "absent",
+   "present_votes": 0,
+   "rule": "R-P0-VOTE"
+  },
+  "C5c.1": {
+   "A": 2,
+   "D": 1,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 2,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE"
+  },
+  "C5c.2": {
+   "presence": "absent",
+   "present_votes": 0,
+   "rule": "R-P0-VOTE"
+  },
+  "C5c.3": {
+   "presence": "na",
+   "rule": "R-NA-HW"
+  },
+  "C5d.1": {
+   "presence": "absent",
+   "present_votes": 0,
+   "rule": "R-P0-VOTE"
+  },
+  "C5d.2": {
+   "presence": "absent",
+   "present_votes": 0,
+   "rule": "R-P0-VOTE"
+  },
+  "C5e.1": {
+   "A": 3,
+   "D": 3,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 2,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE"
+  },
+  "C5e.2": {
+   "A": 3,
+   "D": 3,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE"
+  },
+  "C5e.3": {
+   "A": 3,
+   "D": 3,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 2,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE"
+  },
+  "C6.1": {
+   "A": 3,
+   "D": 3,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 1,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE"
+  },
+  "C6.2": {
+   "presence": "absent",
+   "present_votes": 0,
+   "rule": "R-P0-VOTE"
+  },
+  "C6.3": {
+   "fact": "loadable-code",
+   "presence": "absent",
+   "present_votes": 0,
+   "rule": "R-P0-VOTE"
+  },
+  "C6.4": {
+   "presence": "absent",
+   "present_votes": 0,
+   "rule": "R-P0-VOTE"
+  },
+  "C6.5": {
+   "A": 2,
+   "D": 1,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 1,
+   "fact": "executable-loading",
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE"
+  },
+  "C7a.1": {
+   "presence": "absent",
+   "present_votes": 0,
+   "rule": "R-P0-VOTE"
+  },
+  "C7a.2": {
+   "A": 2,
+   "D": 1,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE"
+  },
+  "C7a.3": {
+   "A": 2,
+   "D": 1,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE"
+  },
+  "C7a.4": {
+   "presence": "absent",
+   "present_votes": 0,
+   "rule": "R-P0-VOTE"
+  },
+  "C7b.1": {
+   "presence": "xref",
+   "rule": "R-XREF"
+  },
+  "C7b.2": {
+   "A": 2,
+   "D": 2,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE"
+  },
+  "C7c.1": {
+   "A": 2,
+   "D": 1,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 2,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE"
+  },
+  "C7c.2": {
+   "A": 3,
+   "D": 3,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 2,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE"
+  },
+  "C7d.1": {
+   "presence": "absent",
+   "present_votes": 0,
+   "rule": "R-P0-VOTE"
+  }
+ },
+ "facts": {
+  "c-string-surface": {
+   "answer": "yes",
+   "rule": "R-FACT-DERIVED"
+  },
+  "credentials": {
+   "answer": "yes",
+   "rule": "R-FACT-VOTE",
+   "yes_votes": 6
+  },
+  "diagnostic-interface": {
+   "answer": "yes",
+   "rule": "R-FACT-VOTE",
+   "yes_votes": 6
+  },
+  "executable-loading": {
+   "answer": "yes",
+   "rule": "R-FACT-VOTE",
+   "yes_votes": 6
+  },
+  "in-kernel-vm": {
+   "answer": "yes",
+   "rule": "R-FACT-VOTE",
+   "yes_votes": 6
+  },
+  "kernel-heap": {
+   "answer": "yes",
+   "rule": "R-FACT-VOTE",
+   "yes_votes": 6
+  },
+  "loadable-code": {
+   "answer": "yes",
+   "rule": "R-FACT-VOTE",
+   "yes_votes": 6
+  },
+  "refcounted-objects": {
+   "answer": "yes",
+   "rule": "R-FACT-VOTE",
+   "yes_votes": 6
+  },
+  "user-kernel-boundary": {
+   "answer": "yes",
+   "rule": "R-FACT-VOTE",
+   "yes_votes": 6
+  }
+ },
+ "gaps": [
+  {
+   "gap": "default-not-shown",
+   "id": "C1a.1",
+   "vote": "v6"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1a.5",
+   "vote": "v4"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1a.5",
+   "vote": "v6"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C1a.7",
+   "vote": "v3"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C1a.7",
+   "vote": "v4"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1b.1",
+   "vote": "v1"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1b.1",
+   "vote": "v2"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1b.1",
+   "vote": "v3"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1b.1",
+   "vote": "v4"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1b.1",
+   "vote": "v5"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1b.1",
+   "vote": "v6"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1b.2",
+   "vote": "v2"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1b.2",
+   "vote": "v3"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1b.2",
+   "vote": "v4"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1b.2",
+   "vote": "v5"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1b.2",
+   "vote": "v6"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1b.4",
+   "vote": "v1"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1b.4",
+   "vote": "v2"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1b.4",
+   "vote": "v3"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1b.4",
+   "vote": "v4"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1b.4",
+   "vote": "v5"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1b.4",
+   "vote": "v6"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1c.1",
+   "vote": "v1"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1c.1",
+   "vote": "v2"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1c.1",
+   "vote": "v3"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1c.1",
+   "vote": "v4"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1c.1",
+   "vote": "v5"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1c.1",
+   "vote": "v6"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C1c.2",
+   "vote": "v1"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C1c.2",
+   "vote": "v2"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C1c.2",
+   "vote": "v3"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C1c.2",
+   "vote": "v5"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C1e.3",
+   "vote": "v1"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C1e.3",
+   "vote": "v2"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C1e.3",
+   "vote": "v3"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C1e.3",
+   "vote": "v4"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C1e.3",
+   "vote": "v5"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C1e.3",
+   "vote": "v6"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C1e.5",
+   "vote": "v1"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C1e.5",
+   "vote": "v3"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C1e.5",
+   "vote": "v4"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C1e.5",
+   "vote": "v5"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C1e.5",
+   "vote": "v6"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C1e.6",
+   "vote": "v1"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C1e.6",
+   "vote": "v2"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C1e.6",
+   "vote": "v3"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C1e.6",
+   "vote": "v4"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C1e.6",
+   "vote": "v5"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C1e.6",
+   "vote": "v6"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C1e.7",
+   "vote": "v3"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C1e.7",
+   "vote": "v5"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C1e.9",
+   "vote": "v3"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C1e.9",
+   "vote": "v5"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C2a.1",
+   "vote": "v1"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C2a.1",
+   "vote": "v2"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C2a.1",
+   "vote": "v3"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C2a.1",
+   "vote": "v4"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C2a.1",
+   "vote": "v5"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C2a.1",
+   "vote": "v6"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C2a.2",
+   "vote": "v1"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C2a.2",
+   "vote": "v2"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C2a.2",
+   "vote": "v3"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C2a.2",
+   "vote": "v4"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C2a.2",
+   "vote": "v5"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C2a.2",
+   "vote": "v6"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C2b.1",
+   "vote": "v3"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C2b.1",
+   "vote": "v6"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C2b.2",
+   "vote": "v1"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C2b.2",
+   "vote": "v3"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C2b.2",
+   "vote": "v6"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C3a.1",
+   "vote": "v3"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C3a.1",
+   "vote": "v6"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C3a.2",
+   "vote": "v3"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C3a.2",
+   "vote": "v6"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C3b.1",
+   "vote": "v1"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C3b.1",
+   "vote": "v2"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C3b.1",
+   "vote": "v3"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C3b.1",
+   "vote": "v4"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C3b.1",
+   "vote": "v5"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C3b.1",
+   "vote": "v6"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C3c.1",
+   "vote": "v1"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C3c.1",
+   "vote": "v2"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C3c.1",
+   "vote": "v3"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C3c.1",
+   "vote": "v5"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C3c.1",
+   "vote": "v6"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C3c.2",
+   "vote": "v3"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C3c.2",
+   "vote": "v6"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C3c.3",
+   "vote": "v1"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C3c.3",
+   "vote": "v2"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C3c.3",
+   "vote": "v3"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C3c.3",
+   "vote": "v4"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C3c.3",
+   "vote": "v5"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C3c.3",
+   "vote": "v6"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C3d.2",
+   "vote": "v1"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C3d.2",
+   "vote": "v2"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C3d.2",
+   "vote": "v3"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C3d.2",
+   "vote": "v4"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C3d.2",
+   "vote": "v5"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C3d.2",
+   "vote": "v6"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C4.2",
+   "vote": "v1"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C4.2",
+   "vote": "v2"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C4.2",
+   "vote": "v3"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C4.2",
+   "vote": "v4"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C4.2",
+   "vote": "v5"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C4.2",
+   "vote": "v6"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C4.5",
+   "vote": "v1"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C4.5",
+   "vote": "v2"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C4.5",
+   "vote": "v3"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C4.5",
+   "vote": "v4"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C4.5",
+   "vote": "v5"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C4.5",
+   "vote": "v6"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C4.7",
+   "vote": "v1"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C4.7",
+   "vote": "v2"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C4.7",
+   "vote": "v3"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C4.7",
+   "vote": "v4"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C4.7",
+   "vote": "v5"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C4.7",
+   "vote": "v6"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C4.8",
+   "vote": "v3"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C4.8",
+   "vote": "v6"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C5a.1",
+   "vote": "v3"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C5a.1",
+   "vote": "v6"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C5a.2",
+   "vote": "v3"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C5a.2",
+   "vote": "v6"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C5b.2",
+   "vote": "v3"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C5b.2",
+   "vote": "v6"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C5c.2",
+   "vote": "v3"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C5c.2",
+   "vote": "v6"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C5d.1",
+   "vote": "v3"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C5d.1",
+   "vote": "v6"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C5d.2",
+   "vote": "v1"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C5d.2",
+   "vote": "v3"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C5d.2",
+   "vote": "v5"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C5d.2",
+   "vote": "v6"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C5e.1",
+   "vote": "v1"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C5e.1",
+   "vote": "v6"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C6.2",
+   "vote": "v1"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C6.2",
+   "vote": "v2"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C6.2",
+   "vote": "v3"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C6.2",
+   "vote": "v4"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C6.2",
+   "vote": "v5"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C6.2",
+   "vote": "v6"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C6.3",
+   "vote": "v1"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C6.3",
+   "vote": "v2"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C6.3",
+   "vote": "v3"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C6.3",
+   "vote": "v4"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C6.3",
+   "vote": "v5"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C6.3",
+   "vote": "v6"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C6.4",
+   "vote": "v1"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C6.4",
+   "vote": "v2"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C6.4",
+   "vote": "v3"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C6.4",
+   "vote": "v4"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C6.4",
+   "vote": "v5"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C6.4",
+   "vote": "v6"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C6.5",
+   "vote": "v1"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C6.5",
+   "vote": "v2"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C6.5",
+   "vote": "v3"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C6.5",
+   "vote": "v4"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C6.5",
+   "vote": "v5"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C6.5",
+   "vote": "v6"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C7a.2",
+   "vote": "v1"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C7a.2",
+   "vote": "v2"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C7a.2",
+   "vote": "v3"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C7a.2",
+   "vote": "v4"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C7a.2",
+   "vote": "v5"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C7a.2",
+   "vote": "v6"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C7a.3",
+   "vote": "v2"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C7a.3",
+   "vote": "v5"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C7a.3",
+   "vote": "v6"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C7c.1",
+   "vote": "v1"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C7c.1",
+   "vote": "v2"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C7c.1",
+   "vote": "v3"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C7c.1",
+   "vote": "v4"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C7c.1",
+   "vote": "v5"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C7c.1",
+   "vote": "v6"
+  }
+ ],
+ "split": [
+  {
+   "id": "C1a.1",
+   "votes": {
+    "v1": {
+     "D": 2,
+     "presence": "present"
+    },
+    "v2": {
+     "D": 2,
+     "presence": "present"
+    },
+    "v3": {
+     "D": 2,
+     "presence": "present"
+    },
+    "v4": {
+     "D": 2,
+     "presence": "present"
+    },
+    "v5": {
+     "D": 2,
+     "presence": "present"
+    },
+    "v6": {
+     "D": 1,
+     "presence": "present"
+    }
+   }
+  },
+  {
+   "id": "C3c.3",
+   "votes": {
+    "v1": {
+     "presence": "absent"
+    },
+    "v2": {
+     "presence": "absent"
+    },
+    "v3": {
+     "presence": "absent"
+    },
+    "v4": {
+     "D": 1,
+     "presence": "present"
+    },
+    "v5": {
+     "D": 1,
+     "presence": "present"
+    },
+    "v6": {
+     "D": 1,
+     "presence": "present"
+    }
+   }
+  }
+ ],
+ "unanimous": {
+  "D": {
+   "packets": 34,
+   "unanimous_pct": 94.1
+  },
+  "answer": {
+   "packets": 8,
+   "unanimous_pct": 100.0
+  },
+  "presence": {
+   "packets": 62,
+   "unanimous_pct": 98.4
+  }
+ },
+ "unresolved": [],
+ "votes": [
+  "v1",
+  "v2",
+  "v3",
+  "v4",
+  "v5",
+  "v6"
+ ]
+}

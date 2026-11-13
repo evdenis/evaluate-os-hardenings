@@ -1,14 +1,17 @@
 # One generic target and repeatable runs — 2026-11-12
 
 The skill now evaluates any kernel tree from a source checkout and a target
-architecture, with nothing in it specific to one operating system, and two
-independent runs of three Sonnet votes give identical scores on three of the
-four kernels measured, including one that was never used for tuning. On the
-fourth, one borderline mechanism still flips. What that cost: agreement with
-the hand-written reference evaluations is 80–86% on presence, and the
-runs find fewer mechanisms present than the references do.
+architecture, with nothing in it specific to one operating system. Two
+independent runs of three Sonnet votes meet the stability bar on six of ten
+kernels (Linux, Fuchsia, NuttX, Tock, Zephyr, Redox) and miss it on four
+(NetBSD, OpenBSD, FreeBSD, seL4), where one to several borderline mechanisms
+flip between runs. Agreement with the hand-written reference evaluations is
+73–91% on presence; the default-state score agrees poorly on the large kernels
+because the run is not given their baseline configuration.
 
 Arbiters were Claude Sonnet at effort high throughout. Raw data is in `data/`.
+The first sections cover the four kernels the skill was tightened and first
+checked on; "Large kernels" covers the six run afterwards.
 
 ## Stability
 
@@ -67,6 +70,75 @@ What each change removed:
   was derived from the round-3 votes of the three development kernels; Redox is
   its only out-of-sample check so far.
 
+## Large kernels
+
+Run on 2026-11-13 with the skill as frozen above, plus one fix this test
+itself prompted (below). Six votes each; runs of three compared as before.
+
+| Kernel | Identical cells, worst pair | Mean | Largest `H_total` difference | Bar |
+|---|---|---|---|---|
+| Linux | 98.1% | 99.2% | 0.02 | met |
+| Fuchsia | 98.2% | 98.7% | 0.02 | met |
+| NuttX | 100% | 100% | 0.00 | met |
+| FreeBSD | 97.6% | 97.6% | 0.02 | not met |
+| OpenBSD | 93.7% | 97.5% | 0.05 | not met |
+| NetBSD | 90.3% | 96.1% | 0.03 | not met |
+
+| Kernel | Presence (kappa) | D | S | A | T_age | T_maintained | `H_total` run / reference |
+|---|---|---|---|---|---|---|---|
+| Linux | 90.9% (0.78) | 37.0% | 81.5% | 74.1% | 83.3% | 68.5% | 1.67 / 1.67 |
+| FreeBSD | 85.7% (0.76) | 41.9% | 61.3% | 51.6% | 93.5% | 41.9% | 1.04 / 1.23 |
+| NetBSD | 79.2% (0.65) | 26.1% | 69.6% | 30.4% | 100% | 34.8% | 0.68 / 0.84 |
+| NuttX | 76.6% (0.65) | 62.5% | 50.0% | 75.0% | 62.5% | 75.0% | 0.28 / 0.63 |
+| Fuchsia | 74.0% (0.60) | 37.0% | 74.1% | 48.1% | 88.9% | 59.3% | 1.25 / 1.71 |
+| OpenBSD | 72.7% (0.57) | 33.3% | 51.9% | 44.4% | 85.2% | 22.2% | 1.07 / 1.45 |
+
+- **What misses the bar is presence on a few packets.** FreeBSD has one packet
+  split three to three (C3c.3). NetBSD has three split two to four (C1e.1,
+  C1e.3, C6.4) and OpenBSD several. Each presence flip is six cells. Votes on
+  the other 55 to 70 packets of each kernel settle the same way in every run.
+- **Single-vote runs are worse on large kernels** than on small ones: worst
+  pair 85.6% on OpenBSD and 87.4% on NetBSD, with `H_total` differing by up to
+  0.14.
+- **D is the weak dimension here.** It agrees on 26–42% of rows, below a
+  constant 2 (which would give 51% pooled over all kernels). The references
+  score D under a named baseline — a distribution configuration for Linux,
+  `GENERIC` for the BSDs — and the run sees only what the source declares.
+  With no default shown the answer is "off" (D=1), and with no switch in the
+  packet it is "always on" (D=3), where the reference mostly says 2. A follows
+  D and inherits the error. No remapping of the stored answers improves this;
+  it needs the baseline configuration as an input.
+- **Linux's matching `H_total` is partly luck.** Presence agrees on 90.9%, but
+  D agrees on 37% with errors in both directions that cancel in the total.
+- **T_maintained is poor on the BSDs** (22–42%): history is counted on the
+  files the probes rank first, which in a whole-system tree are often not the
+  files the reference cites.
+- **Rules settle little on a large kernel.** On Linux 69 of 77 mechanisms have
+  some hit in the evaluated target and go to the votes (Tock: 19), because the
+  probe vocabulary is richest for Linux.
+
+### A defect the test found
+
+OpenBSD ships its compilers in the tree (`gnu/llvm`, `gnu/gcc`). In the first
+OpenBSD run 449 of its in-target hits were compiler sources: kernel evidence
+was crowded out of the packets and seven mechanisms were scored present on the
+strength of the compiler implementing them. Presence agreement was 62.3%
+(kappa 0.40) and two runs differed by up to 0.13 in `H_total`. Toolchain source
+directories and `gnu/` are now treated like other vendored code and not
+searched; the figures above are after that fix (72.7%, kappa 0.57, 0.05).
+
+The fix changed the profile, so all ten kernels were collected again. Answers
+are now carried over by the hash of the evidence a packet shows: the four
+earlier kernels, Fuchsia and NetBSD needed no new votes, Linux 20 packets,
+NuttX two, OpenBSD nearly all.
+
+### Cost of this stage
+
+About 25 M Sonnet tokens: 22.3 M in the three completed batches of votes (125
+arbiter tasks), plus an interrupted batch whose 19 finished tasks were not
+metered. Per kernel, six votes cost roughly 1.5 M (NuttX) to 4 M (Linux). A
+three-vote run of a large kernel is about 1.5–2 M.
+
 ## Agreement with the references
 
 Agreement, not accuracy: the references are careful hand evaluations and a
@@ -107,7 +179,8 @@ run that could not be repeated.
   false); the remaining 80 belong to surface facts.
 - Retrieval Success@10 with the generic profile is 62.9 pooled over six kernels
   against 63.8 with the hand-written profiles. NetBSD gains 2.7 points, Linux
-  loses 5.2 (three rows), the others are unchanged.
+  loses 5.2 (three rows), the others are unchanged. (Measured before the
+  toolchain fix described under "Large kernels".)
 - Packets carry no reference score, taxonomy note or reference header.
 - A tree outside the catalogue's registry runs with `--tree` and `--arch`
   alone, and an architecture the table does not describe is refused.
@@ -131,12 +204,11 @@ a kernel of this size is three arbiters and about 0.35 M tokens.
 
 ## Not done
 
-- Linux, NetBSD and Fuchsia were not run through votes, and FreeBSD and NuttX
-  were not cloned. At roughly 2–4 M tokens per large kernel for six votes this
-  did not fit the estimate given for this work. The Linux retrieval loss and
-  FreeBSD-style `sys/<arch>` layouts are therefore untested end to end.
-- The config-file side of `--baseline` (looking up an option's value in the
-  evaluated configuration) is not implemented; baseline paths only mark the
-  evaluated board's directories as in target.
+- D is not scored against a baseline configuration: `--baseline` only marks
+  the evaluated board's directories as in target. Looking up each cited option
+  in the evaluated configuration file is the change the large-kernel results
+  call for, and it would need new votes on the packets it changes.
+- The four kernels that miss the stability bar were left as measured; no
+  definition was tuned to them.
 - Per-probe anchor tags and the lint rule on single-kernel identifiers from the
   plan were not added.

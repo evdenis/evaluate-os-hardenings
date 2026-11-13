@@ -1,0 +1,2566 @@
+# yaml-language-server: $schema=schema/evaluation.schema.json
+# freebsd: candidate evaluation produced by evalos run it2-c3-freebsd.
+# Evidence digest e9dcc7b104be8982; source ref 0f691888dc56a068f74c213bc87b32939b6b354e.
+os: freebsd
+schema_version: 1
+baseline_class: shipped-default
+default_config: 'freebsd @ 0f691888dc56a068f74c213bc87b32939b6b354e, target x86_64, baseline: sys/amd64/conf/GENERIC'
+comparator_configs: []
+
+mechanisms:
+  C1a.1:
+    status: scored
+    P: 1
+    D: 2
+    S: 2
+    A: 2
+    T: 2
+    T_age: 3
+    T_maintained: 2
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - lib/libc/secure/libc_stack_protector.c:42-69 (sentinel, ssp-path, ssp-runtime)
+        - sys/kern/stack_protector.c:8-26 (sentinel, ssp-path, ssp-runtime)
+        - lib/libc/secure/stack_protector_compat.c:7-14 (ssp-path, ssp-runtime)
+        - include/ssp/ssp.h:108 (ssp-path, ssp-runtime)
+        - lib/libc/libc_nossp.ldscript (ssp-path)
+        - lib/libc/secure/Symbol.map:3-4 (ssp-runtime)
+        - lib/libssp/Symbol.map:6-7 (ssp-runtime)
+        - lib/libssp_nonshared/libssp_nonshared.c:7-14 (ssp-runtime)
+      default_state: on in the evaluated baseline; a supported switch exists
+    commits:
+      - hash: 91c1e2bf9b52e80432919c3b47ae6bfd89294bc3
+        date: '2007-05-19'
+        description: Follow NetBSD, OpenBSD and DragonfyBSD project and add BSD-licensed SSP functions into FreeBSD libc. Use the same file n
+      - hash: 042df2e2dadea9f43b62b79ed97534c0eecf1dad
+        date: '2008-06-25'
+        description: 'Enable GCC stack protection (aka Propolice) for userland: - It is opt-out for now so as to give it maximum testing, but '
+      - hash: da2a0df59c215bf19150821eec15440f2db3f932
+        date: '2010-08-24'
+        description: Move the __stack_chk_fail_local@FBSD_1.0 compat symbol definition into the separate .o for libc_pic.a. This prevents rtl
+      - hash: 32797df534398d49325a9495e69c54297e942f10
+        date: '2016-10-12'
+        description: "Add different libc ldscript: the one without libssp -- we don't have it when MK_SSP==no."
+      - hash: be04fec42638f30f50b5b55fd8e3634c0fb89928
+        date: '2024-05-13'
+        description: Import _FORTIFY_SOURCE implementation from NetBSD
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=2: on in the
+      evaluated baseline; a supported switch exists. S=2; decisive property: nominal
+      strength of this mechanism class; not assessed per implementation. A=2: an
+      in-tree option or subsystem. T_age=3, T_maintained=2 (1 substantive commits on
+      the cited files between 2024-12-29 and 2026-06-29).
+    last_updated: '2026-07-21'
+  C1a.2:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - sys/vm/vm_map.c:4637-4713 (guard-page)
+        - lib/libthr/thread/thr_stack.c:84-261 (guard-page)
+        - sys/kern/kern_exec.c:1365-1381 (guard-page)
+        - crypto/heimdal/appl/ftp/ftpd/ftpcmd.c:442 (guard-page)
+        - crypto/heimdal/lib/asn1/asn1parse.c:452 (guard-page)
+        - crypto/heimdal/lib/com_err/parse.c:304 (guard-page)
+        - crypto/heimdal/lib/sl/slc-gram.c:295 (guard-page)
+        - crypto/krb5/src/lib/krb5/krb/deltat.c:488 (guard-page)
+      default_state: always on; the evidence shows no supported way to turn it off
+    commits:
+      - hash: bb535300dd871731b2542594a917bc2892479ca0
+        date: '2003-04-01'
+        description: "- Add libthr but don't hook it up to the regular build yet.  This is an    adaptation of libc_r for the thr system call "
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      the evidence shows no supported way to turn it off. S=2; decisive property:
+      nominal strength of this mechanism class; not assessed per implementation.
+      A=3: part of the core design. T_age=3, T_maintained=3 (19 substantive commits
+      on the cited files between 2024-12-29 and 2026-06-29).
+    last_updated: '2026-07-21'
+  C1a.3:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 0f691888dc56: 0 hits in the evaluated target, 6 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: matches exist only in code for other architectures or boards (searched 2
+      presence/enablement probes at 0f691888dc56: 0 hits in the evaluated target, 6
+      outside it).
+    last_updated: '2026-07-21'
+  C1a.4:
+    status: scored
+    P: 1
+    D: 1
+    S: 2
+    A: 2
+    T: 2
+    T_age: 2
+    T_maintained: 2
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - include/ssp/ssp.h:40-88 (fortify, fortify-path)
+        - include/ssp/string.h:55-70 (fortify, fortify-path)
+        - include/ssp/stdio.h:43-90 (fortify)
+        - crypto/openssh/openbsd-compat/kludge-fd_set.c:4-25 (fortify)
+        - include/ssp/socket.h:41-83 (fortify)
+        - include/ssp/strings.h:46-60 (fortify, fortify-path)
+        - crypto/openssh/openbsd-compat/openbsd-compat.h:373-387 (fortify)
+        - include/ssp/unistd.h:42-78 (fortify)
+      default_state: a supported switch exists and the evaluated baseline leaves it off
+    commits:
+      - hash: be04fec42638f30f50b5b55fd8e3634c0fb89928
+        date: '2024-05-13'
+        description: Import _FORTIFY_SOURCE implementation from NetBSD
+      - hash: 1f155d48f878495d31592c59cab82f975c210ad8
+        date: '2024-07-13'
+        description: 'include: ssp: fortify <sys/socket.h>'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=1: a supported
+      switch exists and the evaluated baseline leaves it off. S=2; decisive
+      property: nominal strength of this mechanism class; not assessed per
+      implementation. A=2: an in-tree option or subsystem. T_age=2, T_maintained=2
+      (1 substantive commits on the cited files between 2024-12-29 and 2026-06-29).
+    last_updated: '2026-07-21'
+  C1a.5:
+    status: scored
+    P: 1
+    D: 1
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - sys/kern/subr_asan.c:7-109 (kasan, san-path)
+        - sys/kern/subr_csan.c:50-86 (kasan, san-path)
+        - sys/kern/subr_msan.c:11-116 (kasan, san-path)
+        - sys/sys/asan.h:7-43 (kasan, san-path)
+        - share/man/man9/Makefile:1404-1418 (kasan)
+        - sys/amd64/amd64/apic_vector.S:77-135 (kasan)
+        - sys/amd64/amd64/exception.S:283-846 (kasan)
+        - sys/amd64/amd64/pmap.c:459-471 (kasan)
+      default_state: a supported switch exists and the evaluated baseline leaves it off
+    commits:
+      - hash: 0786f79c1fc7d0b7da683cf30a5168e7d8a09a75
+        date: '1995-12-14'
+        description: Add a section 9 about the kernel to out man pages.
+      - hash: 0cb5357037c0169cb546365878afe601bd2d6c8b
+        date: '2019-11-20'
+        description: Import the NetBSD Kernel Concurrency Sanitizer (KCSAN) runtime.
+      - hash: 38da497a4dfcf1979c8c2b0e9f3fa0564035c147
+        date: '2021-04-13'
+        description: Add the KASAN runtime
+      - hash: a422084abbda10edc0b591021536a7c9c6d0c8b4
+        date: '2021-08-10'
+        description: Add the KMSAN runtime
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=1: a supported
+      switch exists and the evaluated baseline leaves it off. S=2; decisive
+      property: nominal strength of this mechanism class; not assessed per
+      implementation. A=2: an in-tree option or subsystem. T_age=3, T_maintained=3
+      (34 substantive commits on the cited files between 2024-12-29 and 2026-06-29).
+    last_updated: '2026-07-21'
+  C1a.6:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires mte, which the evaluated target (x86_64) does not
+      provide.
+    last_updated: '2026-07-21'
+  C1a.7:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 2
+    T_age: 3
+    T_maintained: 2
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - sys/kern/kern_ubsan.c:281-286 (ubsan-bounds, ubsan-path)
+        - sys/compat/linuxkpi/common/include/linux/compiler.h:48-57 (ubsan-bounds)
+        - sys/compat/linuxkpi/common/include/linux/overflow.h:501-577 (ubsan-bounds)
+        - lib/libclang_rt/ubsan_minimal/Makefile (ubsan-path)
+        - lib/libclang_rt/ubsan_standalone/Makefile (ubsan-path)
+        - lib/libclang_rt/ubsan_standalone/Makefile.depend (ubsan-path)
+        - lib/libclang_rt/ubsan_standalone_cxx/Makefile (ubsan-path)
+        - lib/libclang_rt/ubsan_standalone_cxx/Makefile.depend (ubsan-path)
+      default_state: always on; the evidence shows no supported way to turn it off
+    commits:
+      - hash: fb142d88715c407bebf777730d5bd6cbf73e2bc7
+        date: '2017-12-23'
+        description: 'Next step in updating llvm/clang build glue: make libclang_rt build.'
+      - hash: 0645126fae62300fe587199cf8eade00842cb9c1
+        date: '2018-11-06'
+        description: Import the NetBSD micro ubsan code for the kernel.
+      - hash: 8287045ddeb8782fc748a17d51577630b920168f
+        date: '2020-05-27'
+        description: 'linuxkpi: Add overflow.h'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      the evidence shows no supported way to turn it off. S=2; decisive property:
+      nominal strength of this mechanism class; not assessed per implementation.
+      A=3: part of the core design. T_age=3, T_maintained=2 (7 substantive commits
+      on the cited files between 2024-12-29 and 2026-06-29).
+    last_updated: '2026-07-21'
+  C1b.1:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - sys/dev/ocs_fc/ocs_hw.c:3362-4163 (uaf-quarantine)
+        - sys/vm/uma_dbg.c:58-120 (uaf-poison)
+        - sys/vm/uma_core.c:1610-3545 (uaf-poison, uaf-quarantine)
+        - sys/compat/linuxkpi/common/src/linux_slab.c:88-202 (uaf-quarantine)
+        - UPDATING:34-84 (uaf-quarantine)
+        - share/dict/web2a:44318-45184 (uaf-quarantine)
+        - sys/dev/ocs_fc/ocs_hw.h:584-1170 (uaf-quarantine)
+        - sys/compat/linuxkpi/common/include/linux/slab.h:100-104 (uaf-quarantine)
+      default_state: always on; the evidence shows no supported way to turn it off
+    commits:
+      - hash: 53dfde793f6d3c26ed04f6e38ce0484abe038fbc
+        date: '1998-12-15'
+        description: This file contains minimal instructions for the moderately clueful to update their systems from prior versions of FreeBS
+      - hash: 8355f576a9f4134b657e43879516395f16daa371
+        date: '2002-03-19'
+        description: This is the first part of the new kernel memory allocator.  This replaces malloc(9) and vm_zone with a slab like allocat
+      - hash: 8efc4eff000ffdefa1e2aec2db6c3394ab96dc93
+        date: '2002-04-30'
+        description: Add a new UMA debugging facility.  This will overwrite freed memory with 0xdeadc0de and then check for it just before me
+      - hash: 14c5024db875e0a4104b0203f3d202eb3042230c
+        date: '2017-03-08'
+        description: Cleanup the LinuxKPI slab implementation.
+      - hash: ef270ab1b656486947b3b4aaec9bc0a6b5d6af21
+        date: '2018-03-30'
+        description: Bring in the Broadcom/Emulex Fibre Channel driver, ocs_fc(4).
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      the evidence shows no supported way to turn it off. S=2; decisive property:
+      nominal strength of this mechanism class; not assessed per implementation.
+      A=3: part of the core design. T_age=3, T_maintained=3 (97 substantive commits
+      on the cited files between 2024-12-29 and 2026-06-29).
+    last_updated: '2026-07-21'
+  C1b.2:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 2
+    T_age: 3
+    T_maintained: 2
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - sys/kern/kern_malloc.c:84-768 (freelist-hard)
+        - crypto/krb5/src/util/verto/ev.c:3901-4010 (alloc-check)
+        - sys/vm/memguard.c:261-388 (alloc-check)
+        - sys/vm/redzone.c:101-131 (freelist-hard)
+        - sys/vm/redzone.h:35-36 (freelist-hard)
+        - sys/vm/uma_dbg.c:31-53 (freelist-hard)
+        - sys/vm/uma_core.c:97-5847 (alloc-check, freelist-hard)
+        - crypto/heimdal/lib/hx509/ChangeLog:1480-1683 (alloc-check)
+      default_state: always on; the evidence shows no supported way to turn it off
+    commits:
+      - hash: e4eb384b477fe50f3c35034be62d8bf7a04e88c9
+        date: '2005-01-21'
+        description: 'Bring in MemGuard, a very simple and small replacement allocator designed to help detect tamper-after-free scenarios, a '
+      - hash: 847a2a17167996abbc61d81db3de86b92cab3fde
+        date: '2006-01-31'
+        description: "Add buffer corruption protection (RedZone) for kernel's malloc(9). It detects both: buffer underflows and buffer overflo"
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      the evidence shows no supported way to turn it off. S=2; decisive property:
+      nominal strength of this mechanism class; not assessed per implementation.
+      A=3: part of the core design. T_age=3, T_maintained=2 (5 substantive commits
+      on the cited files between 2024-12-29 and 2026-06-29).
+    last_updated: '2026-07-21'
+  C1b.3:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 2
+    T_age: 3
+    T_maintained: 2
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - sys/sys/refcount.h:39-105 (refcount-path, refcount-sat)
+        - sys/compat/linuxkpi/common/include/linux/refcount.h:50-79 (refcount-path, refcount-sat)
+        - sys/dev/mlx5/mlx5_core/mlx5_fs_core.c:364-1346 (refcount-sat)
+        - crypto/openssl/include/internal/refcount.h (refcount-path)
+        - sys/compat/linuxkpi/common/include/linux/kref.h (refcount-path)
+        - sbin/hastd/refcnt.h (refcount-path)
+        - share/man/man9/Makefile:1901 (refcount-sat)
+        - sys/sys/file.h:322 (refcount-sat)
+      default_state: always on; the evidence shows no supported way to turn it off
+    commits:
+      - hash: d6fe50b6b9aed17f7a6847f8b3da2f3a5d088b29
+        date: '2005-09-27'
+        description: Add a simple reference count API that is simply a thin wrapper API around atomic operations on ints.
+      - hash: 4efd5dd70dd2ff7d6bef4d805bbc89e833bf995c
+        date: '2020-05-25'
+        description: 'linuxkpi: Add refcount.h'
+      - hash: e23731db48ef9c6568d4768b1f87d48514339faa
+        date: '2024-07-22'
+        description: 'mlx5en: add IPSEC_OFFLOAD support'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      the evidence shows no supported way to turn it off. S=2; decisive property:
+      nominal strength of this mechanism class; not assessed per implementation.
+      A=3: part of the core design. T_age=3, T_maintained=2 (1 substantive commits
+      on the cited files between 2024-12-29 and 2026-06-29).
+    last_updated: '2026-07-21'
+  C1b.4:
+    status: scored
+    P: 1
+    D: 1
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - crypto/heimdal/base/heimqueue.h:58-78 (list-hard)
+        - crypto/heimdal/lib/asn1/asn1_queue.h:58-78 (list-hard)
+        - crypto/openssh/openbsd-compat/sys-queue.h:176-325 (list-hard)
+        - sys/sys/queue.h:118-149 (list-hard)
+        - UPDATING:2449-2452 (list-hard)
+        - usr.sbin/bsdinstall/scripts/fetchmissingdists:102-125 (list-hard)
+        - sys/conf/NOTES:422-428 (list-hard)
+        - sys/conf/options:64-65 (list-hard)
+      default_state: a supported switch exists and the evaluated baseline leaves it off
+    commits:
+      - hash: 53dfde793f6d3c26ed04f6e38ce0484abe038fbc
+        date: '1998-12-15'
+        description: This file contains minimal instructions for the moderately clueful to update their systems from prior versions of FreeBS
+      - hash: 4b17dab0ba7675679933f9f3d4aed1cd28dd0393
+        date: '2002-10-29'
+        description: Vendor import of OpenSSH-portable 3.5p1.
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=1: a supported
+      switch exists and the evaluated baseline leaves it off. S=2; decisive
+      property: nominal strength of this mechanism class; not assessed per
+      implementation. A=2: an in-tree option or subsystem. T_age=3, T_maintained=3
+      (91 substantive commits on the cited files between 2024-12-29 and 2026-06-29).
+    last_updated: '2026-07-21'
+  C1b.5:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires mte, which the evaluated target (x86_64) does not
+      provide.
+    last_updated: '2026-07-21'
+  C1c.1:
+    status: scored
+    P: 1
+    D: 1
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - share/mk/bsd.lib.mk:145-149 (auto-init)
+        - share/mk/bsd.prog.mk:69-73 (auto-init)
+        - sys/conf/kern.mk:338-340 (auto-init)
+        - crypto/openssh/configure.ac:240 (auto-init)
+        - share/mk/bsd.lib.mk:145-146 (auto-init-flag)
+        - share/mk/bsd.prog.mk:69-70 (auto-init-flag)
+        - sys/conf/kern.mk:338 (auto-init-flag)
+      default_state: a supported switch exists and the evaluated baseline leaves it off
+    commits:
+      - hash: 6b30bfd370bfb64c47f70629e5691c45eac1eecb
+        date: '1996-10-08'
+        description: Oops, forgot to cvs add bsd.kern.mk.
+      - hash: 83d2307d00b1f24dddf918c6651fb440d6863bf9
+        date: '2002-06-27'
+        description: Vendor import of OpenSSH 3.3p1.
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=1: a supported
+      switch exists and the evaluated baseline leaves it off. S=2; decisive
+      property: nominal strength of this mechanism class; not assessed per
+      implementation. A=2: an in-tree option or subsystem. T_age=3, T_maintained=3
+      (20 substantive commits on the cited files between 2024-12-29 and 2026-06-29).
+    last_updated: '2026-07-21'
+  C1c.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - sys/amd64/vmm/intel/vmx.c:990-1150 (zero-alloc)
+        - sys/cam/cam_xpt.c:3891-4604 (zero-alloc)
+        - sys/cam/ctl/ctl.c:984-1956 (zero-alloc)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 0f691888dc56: 2859
+      hits in the evaluated target, 240 outside it).
+    last_updated: '2026-07-21'
+  C1d.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 0f691888dc56: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 0f691888dc56: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C1d.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 0f691888dc56: 0 hits in the evaluated target, 2 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: matches exist only in code for other architectures or boards (searched 2
+      presence/enablement probes at 0f691888dc56: 0 hits in the evaluated target, 2
+      outside it).
+    last_updated: '2026-07-21'
+  C1d.3:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 0f691888dc56: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 0f691888dc56: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C1e.1:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - sys/amd64/amd64/pmap.c:6616-6793 (nx-bit)
+        - sys/security/mac/mac_process.c:234-357 (nx-bit)
+        - sys/kern/kern_exec.c:1266-1397 (nx-bit, wx-policy)
+        - sys/vm/vm_map.c:1643-5236 (nx-bit)
+        - sys/kern/vfs_vnops.c:3093-3164 (nx-bit)
+        - crypto/openssh/openbsd-compat/sha1.c:44-46 (wx-policy)
+        - sys/kern/imgact_elf.c:2972-2990 (nx-bit)
+        - sys/kern/kern_proc.c:2494-2719 (nx-bit)
+      default_state: always on; the evidence shows no supported way to turn it off
+    commits:
+      - hash: 5b81b6b301437eb9a6df491c829475bd29ae5d6c
+        date: '1993-06-12'
+        description: Initial import, 0.1 + pk 0.2.4-B1
+      - hash: 7bc825000332d8d98dc1e71e7f41f6f3008b51c1
+        date: '2002-07-30'
+        description: Stubs for the TrustedBSD MAC system calls to permit TrustedBSD MAC userland code to operate on kernel's from the main tr
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      the evidence shows no supported way to turn it off. S=2; decisive property:
+      nominal strength of this mechanism class; not assessed per implementation.
+      A=3: part of the core design. T_age=3, T_maintained=3 (76 substantive commits
+      on the cited files between 2024-12-29 and 2026-06-29).
+    last_updated: '2026-07-21'
+  C1e.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 0f691888dc56: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 0f691888dc56: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C1e.3:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - crypto/heimdal/ChangeLog.2002:553-565 (immutable)
+        - crypto/heimdal/lib/hx509/ChangeLog:927-937 (immutable)
+        - crypto/openssl/crypto/modes/asm/aes-gcm-riscv64-zvkb-zvkg-zvkned.pl:79-680 (immutable)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 3 presence/enablement probes at 0f691888dc56: 128
+      hits in the evaluated target, 65 outside it).
+    last_updated: '2026-07-21'
+  C1e.4:
+    status: scored
+    P: 1
+    D: 3
+    S: 3
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - sys/amd64/amd64/initcpu.c:307-326 (smep)
+        - sys/amd64/amd64/pmap.c:2109-2117 (smep)
+        - sys/dev/drm2/drm_crtc_helper.c:993-1084 (smep)
+        - sys/x86/include/specialreg.h:82-479 (smep)
+        - sys/amd64/amd64/locore.S (smep-path)
+        - sys/amd64/amd64/xen-locore.S (smep-path)
+        - sys/amd64/linux/linux_locore.asm (smep-path)
+        - sys/amd64/linux32/linux32_locore.asm (smep-path)
+      default_state: always on; the evidence shows no supported way to turn it off
+    commits:
+      - hash: 5b81b6b301437eb9a6df491c829475bd29ae5d6c
+        date: '1993-06-12'
+        description: Initial import, 0.1 + pk 0.2.4-B1
+      - hash: a8e282d6c33a2f504a06e579150eb33a7abab821
+        date: '1997-03-22'
+        description: Oops, I forgot to `cvs add'.  This file is a part of new CPU identification and initialization routines.
+      - hash: 2c7879ea84b08a108da3bed4bc901a8e53a03a41
+        date: '2012-03-19'
+        description: Copy i386 specialreg.h to x86 and merge with amd64 specialreg.h. Replace amd64/i386/pc98 specialreg.h with stubs.
+      - hash: e27f8719698efb2ddc197caac633aa3b97e2ac1b
+        date: '2012-05-22'
+        description: Add the code for new Intel GPU driver, which supports GEM, KMS and works with new generations of GPUs (IronLake, SandyBr
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      the evidence shows no supported way to turn it off. S=3; decisive property:
+      nominal strength of this mechanism class; not assessed per implementation.
+      A=3: part of the core design. T_age=3, T_maintained=3 (44 substantive commits
+      on the cited files between 2024-12-29 and 2026-06-29).
+    last_updated: '2026-07-21'
+  C1e.5:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - ObsoleteFiles.inc:939-1479 (meta-isolation)
+        - stand/libofw/ofw_disk.c:80-106 (meta-isolation)
+        - sys/dev/usb/usb_device.c:2510-2564 (meta-isolation)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 0f691888dc56: 125
+      hits in the evaluated target, 1 outside it).
+    last_updated: '2026-07-21'
+  C1e.6:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - include/gssapi/gssapi.h:74-103 (xonly)
+        - sys/amd64/amd64/sys_machdep.c:764-781 (xonly)
+        - sys/x86/include/segments.h:175-180 (xonly)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 0f691888dc56: 26 hits
+      in the evaluated target, 11 outside it).
+    last_updated: '2026-07-21'
+  C1e.7:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - sys/compat/linux/linux_file.c:1484 (mseal)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 0f691888dc56: 1 hits
+      in the evaluated target, 0 outside it).
+    last_updated: '2026-07-21'
+  C1e.8:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 2
+    T_age: 3
+    T_maintained: 2
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - sys/amd64/include/asmacros.h:60-61 (trapsled)
+        - sys/x86/x86/identcpu.c:1237-1254 (trapsled)
+        - crypto/krb5/src/lib/gssapi/krb5/gssapiP_krb5.h:484 (trapsled)
+        - crypto/krb5/src/lib/gssapi/krb5/util_crypt.c:711 (trapsled)
+        - lib/libc/amd64/string/memccpy.S:33 (trapsled)
+        - lib/libc/amd64/string/memchr.S:33 (trapsled)
+        - lib/libc/amd64/string/memcmp.S:43 (trapsled)
+        - lib/libc/amd64/string/memmove.S:36 (trapsled)
+      default_state: always on; the evidence shows no supported way to turn it off
+    commits:
+      - hash: 0967373e1c0b42e519f4debc37b2e2a05c785122
+        date: '1993-11-13'
+        description: First steps in rewriting locore.s, and making info useful when the machine panics.
+      - hash: b184bc75f3ed8907b4ee9c4438a43b497b3a8880
+        date: '1996-07-08'
+        description: "Fix something that's been bugging me for a long time: move the CPU type identification code out of machdep.c and into a "
+      - hash: fc0e38a7a67a6d43095efb00cf19ee5f95dcf710
+        date: '2023-12-02'
+        description: 'lib/libc/amd64/string: add memccpy scalar, baseline implementation'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      the evidence shows no supported way to turn it off. S=2; decisive property:
+      nominal strength of this mechanism class; not assessed per implementation.
+      A=3: part of the core design. T_age=3, T_maintained=2 (3 substantive commits
+      on the cited files between 2024-12-29 and 2026-06-29).
+    last_updated: '2026-07-21'
+  C1e.9:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - sys/dev/sdhci/sdhci_fdt_gpio.c:48-257 (cr-pin)
+        - sys/dev/mmc/mmc_fdt_helpers.c:266-344 (cr-pin)
+        - sys/dev/mmc/mmc_helpers.h:37 (cr-pin)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 1 presence/enablement probes at 0f691888dc56: 14 hits
+      in the evaluated target, 0 outside it).
+    last_updated: '2026-07-21'
+  C1f.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 0f691888dc56: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 0f691888dc56: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C2a.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - ObsoleteFiles.inc:1013-3615 (sw-cfi)
+        - lib/libclang_rt/cfi_diag/Makefile (cfi-path)
+        - sys/kern/kern_ubsan.c:572-575 (sw-cfi)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 3 presence/enablement probes at 0f691888dc56: 21 hits
+      in the evaluated target, 0 outside it).
+    last_updated: '2026-07-21'
+  C2a.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - lib/libpmc/pmu-events/arch/x86/emeraldrapids/uncore-memory.json:2408 (ibt)
+        - sys/x86/include/specialreg.h:87 (ibt)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 0f691888dc56: 2 hits
+      in the evaluated target, 0 outside it).
+    last_updated: '2026-07-21'
+  C2a.3:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires arm64, bti, which the evaluated target (x86_64)
+      does not provide.
+    last_updated: '2026-07-21'
+  C2b.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - stand/defs.mk:152 (scs-flag)
+        - sys/conf/kern.mk:146 (scs-flag)
+        - sys/modules/linux64/Makefile:61 (scs-flag)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 3 presence/enablement probes at 0f691888dc56: 3 hits
+      in the evaluated target, 0 outside it).
+    last_updated: '2026-07-21'
+  C2b.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - sys/amd64/linux/linux_dummy_machdep.c:64 (shstk)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 0f691888dc56: 1 hits
+      in the evaluated target, 0 outside it).
+    last_updated: '2026-07-21'
+  C2b.3:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires arm64, pac, which the evaluated target (x86_64)
+      does not provide.
+    last_updated: '2026-07-21'
+  C2b.4:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires arm64, gcs, which the evaluated target (x86_64)
+      does not provide.
+    last_updated: '2026-07-21'
+  C2c.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 1 presence/enablement probes at 0f691888dc56: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 1
+      presence/enablement probes at 0f691888dc56: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C3a.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - sys/dev/random/random_infra.c:47 (kaslr)
+        - crypto/openssh/INSTALL:31 (kaslr-knob)
+        - crypto/openssh/configure.ac:1961 (kaslr-knob)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 3 presence/enablement probes at 0f691888dc56: 6 hits
+      in the evaluated target, 1 outside it).
+    last_updated: '2026-07-21'
+  C3a.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - crypto/heimdal/configure:24639-25010 (fgkaslr)
+        - usr.bin/chat/chat.c:57-71 (fgkaslr)
+        - crypto/krb5/src/util/et/ISSUES:24 (fgkaslr)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 0f691888dc56: 8 hits
+      in the evaluated target, 0 outside it).
+    last_updated: '2026-07-21'
+  C3b.1:
+    status: scored
+    P: 1
+    D: 1
+    S: 2
+    A: 2
+    T: 2
+    T_age: 3
+    T_maintained: 2
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - sys/net/dlt.h:1177-1645 (kpti)
+        - share/dict/web2a:19604-31154 (kpti)
+        - sys/tools/sound/feeder_rate_mkfilter.awk:449-461 (kpti)
+        - share/dict/web2:101028 (kpti)
+        - share/misc/pci_vendors:22262 (kpti)
+        - sys/amd64/amd64/pmap.c:2934 (kpti)
+        - sys/amd64/include/proc.h:88 (kpti)
+        - usr.bin/proccontrol/proccontrol.c:69 (kpti)
+      default_state: a supported switch exists and the evaluated baseline leaves it off
+    commits:
+      - hash: a20970a6086d68305153a84c6620c79222b1a05a
+        date: '2000-12-07'
+        description: Add a PCI vendor/device database, used by pciconf (and available for use by other tools as well).
+      - hash: 90da2b2859b259fca1ab223931f549a72e21a3a5
+        date: '2009-06-07'
+        description: Sound Mega-commit. Expect further cleanup until code freeze.
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=1: a supported
+      switch exists and the evaluated baseline leaves it off. S=2; decisive
+      property: nominal strength of this mechanism class; not assessed per
+      implementation. A=2: an in-tree option or subsystem. T_age=3, T_maintained=2
+      (8 substantive commits on the cited files between 2024-12-29 and 2026-06-29).
+    last_updated: '2026-07-21'
+  C3b.2:
+    status: scored
+    P: 1
+    D: 3
+    S: 3
+    A: 3
+    T: 2
+    T_age: 3
+    T_maintained: 2
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - sys/amd64/amd64/support.S:770-1038 (smap)
+        - sys/amd64/linux/linux_support.S:38-131 (smap)
+        - sys/amd64/linux32/linux32_support.S:38-131 (smap)
+        - sys/cddl/dev/dtrace/amd64/dtrace_asm.S:261-338 (smap)
+        - sys/dev/xen/privcmd/privcmd.c:280-488 (smap)
+        - usr.bin/vi/vi_extern.h:114-138 (smap)
+        - sys/amd64/amd64/trap.c:744-859 (smap)
+        - sys/amd64/include/cpufunc.h:862-872 (smap)
+      default_state: always on; the evidence shows no supported way to turn it off
+    commits:
+      - hash: 0967373e1c0b42e519f4debc37b2e2a05c785122
+        date: '1993-11-13'
+        description: First steps in rewriting locore.s, and making info useful when the machine panics.
+      - hash: 1c182de9a99afd152c548bda64ab626a1b9f5a3e
+        date: '2007-05-23'
+        description: Move futex support code from <arch>/support.s into linux compat directory. Implement all futex atomic operations in asse
+      - hash: 91eaf3e1831d805c9cffd85818a70213d9007e07
+        date: '2008-05-23'
+        description: Custom DTrace kernel module files plus FreeBSD-specific DTrace providers.
+      - hash: bf7313e3b79a97459a499380221cde238271b028
+        date: '2014-10-22'
+        description: 'xen: implement the privcmd user-space device'
+      - hash: b2f587918da62b013eb5fc4fc36cf747a6394a3f
+        date: '2015-05-24'
+        description: Add preliminary support for x86-64 Linux binaries.
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      the evidence shows no supported way to turn it off. S=3; decisive property:
+      nominal strength of this mechanism class; not assessed per implementation.
+      A=3: part of the core design. T_age=3, T_maintained=2 (2 substantive commits
+      on the cited files between 2024-12-29 and 2026-06-29).
+    last_updated: '2026-07-21'
+  C3c.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - crypto/openssh/kexmlkem768x25519.c:85-184 (zero-free)
+        - crypto/openssh/sk-usbhid.c:349-1421 (zero-free)
+        - crypto/openssh/ssh-keygen.c:334-1506 (zero-free)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 0f691888dc56: 554
+      hits in the evaluated target, 12 outside it).
+    last_updated: '2026-07-21'
+  C3c.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - sys/dev/ath/if_ath.c:6758 (stackleak)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 0f691888dc56: 1 hits
+      in the evaluated target, 0 outside it).
+    last_updated: '2026-07-21'
+  C3c.3:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - crypto/openssh/ChangeLog:4647-5517 (zero-regs)
+        - sys/dev/qlnx/qlnxe/reg_addr.h:3398-55382 (zero-regs)
+        - crypto/openssh/configure.ac:230-238 (zero-regs)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 0f691888dc56: 48 hits
+      in the evaluated target, 0 outside it).
+    last_updated: '2026-07-21'
+  C3d.1:
+    status: scored
+    P: 1
+    D: 1
+    S: 2
+    A: 2
+    T: 2
+    T_age: 3
+    T_maintained: 2
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - share/dict/web2a:4876-15232 (kptr-restrict)
+        - sbin/dmesg/dmesg.c:107-115 (kptr-restrict)
+        - tools/regression/priv/priv_msgbuf.c:31-45 (kptr-restrict)
+        - tools/tools/sysdoc/tunables.mdoc:955-1665 (kptr-restrict)
+        - share/dict/web2:47085 (kptr-restrict)
+        - sys/dev/bnxt/bnxt_re/ib_verbs.c:3442 (kptr-restrict)
+        - usr.sbin/bsdinstall/scripts/hardening:72 (kptr-restrict)
+        - sys/kern/kern_priv.c:89-191 (kptr-knob)
+      default_state: a supported switch exists and the evaluated baseline leaves it off
+    commits:
+      - hash: 8fae3551ec46402adf7ab034cf9e02bcbc7ca8ee
+        date: '1994-05-26'
+        description: BSD 4.4 Lite sbin Sources
+      - hash: 085eeed760e69ce0a9a81926768d45bf4f29b798
+        date: '2005-03-01'
+        description: Add sysdoc, a small set of scripts which will parse a kernel binary and modules to rip out the available sysctls.  It wi
+      - hash: d903306a267227e32733712fef0c11e71c31b459
+        date: '2007-09-09'
+        description: Enhance and expand kernel privilege regression tests in support of work present in FreeBSD 7.0 to refine the kernel priv
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=1: a supported
+      switch exists and the evaluated baseline leaves it off. S=2; decisive
+      property: nominal strength of this mechanism class; not assessed per
+      implementation. A=2: an in-tree option or subsystem. T_age=3, T_maintained=2
+      (3 substantive commits on the cited files between 2024-12-29 and 2026-06-29).
+    last_updated: '2026-07-21'
+  C3d.2:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - share/dict/web2a:4876-15232 (diag-restrict)
+        - sys/kern/kern_prot.c:1830-2257 (diag-restrict)
+        - sys/kern/kern_jail.c:235-5454 (diag-restrict)
+        - sys/kern/kern_mib.c:417-460 (diag-restrict)
+        - libexec/rc/rc.d/securelevel:5-20 (diag-restrict)
+        - sys/kern/subr_kdb.c:147-535 (diag-restrict)
+        - tools/tools/sysdoc/tunables.mdoc:1141-1662 (diag-restrict)
+        - usr.sbin/bsdconfig/security/include/messages.subr:27-48 (diag-restrict)
+      default_state: always on; the evidence shows no supported way to turn it off
+    commits:
+      - hash: 45ec3b383832e0e21e98feb8ce57f657ea522212
+        date: '1996-04-07'
+        description: Move the "mib" variables out to their own file.
+      - hash: 75c13541908625d7ee0894cc03f96ab773f7dae2
+        date: '1999-04-28'
+        description: This Implements the mumbled about "Jail" feature.
+      - hash: 9d62501fd8278c7cde01dcb4d0f2b3c7c757bf86
+        date: '2001-06-16'
+        description: Import the NetBSD 1.5 RC system.
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      the evidence shows no supported way to turn it off. S=2; decisive property:
+      nominal strength of this mechanism class; not assessed per implementation.
+      A=3: part of the core design. T_age=3, T_maintained=3 (49 substantive commits
+      on the cited files between 2024-12-29 and 2026-06-29).
+    last_updated: '2026-07-21'
+  C4.2:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 1
+    T_age: 3
+    T_maintained: 1
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - crypto/openssh/sandbox-capsicum.c:24-92 (caps, caps-path)
+        - lib/libc/capability/Makefile.inc:8-14 (caps, caps-path)
+        - lib/libcapsicum/Makefile:1-8 (caps, caps-path)
+        - sys/kern/kern_priv.c:95-138 (caps, caps-path)
+        - sys/kern/sys_capability.c:66-135 (caps, caps-path)
+        - sys/sys/capsicum.h:328-494 (caps, caps-path)
+        - crypto/openssh/configure.ac:560-3903 (caps)
+        - crypto/openssh/openbsd-compat/port-solaris.c:279-286 (caps)
+      default_state: always on; the evidence shows no supported way to turn it off
+    commits:
+      - hash: 800c94083290dc4b38138b28cfc03ee77de4ff79
+        date: '2006-11-06'
+        description: Add a new priv(9) kernel interface for checking the availability of privilege for threads and credentials.  Unlike the e
+      - hash: 96fcc75fdf74e8ecc798405021f9c9b3c8e01c0d
+        date: '2011-03-01'
+        description: Add initial support for Capsicum's Capability Mode to the FreeBSD kernel, compiled conditionally on options CAPABILITIES
+      - hash: 7008be5bd7341259037f383434a72960413cfeb8
+        date: '2013-09-05'
+        description: Change the cap_rights_t type from uint64_t to a structure that we can extend in the future in a backward compatible (API
+      - hash: 42a859525652decb08bba47ffaceb769d394175e
+        date: '2013-12-02'
+        description: 'Please welcome casperd daemon. It (and its services) will be responsible for giving access to functionality that is not '
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      the evidence shows no supported way to turn it off. S=2; decisive property:
+      nominal strength of this mechanism class; not assessed per implementation.
+      A=3: part of the core design. T_age=3, T_maintained=1 (0 substantive commits
+      on the cited files between 2024-12-29 and 2026-06-29).
+    last_updated: '2026-07-21'
+  C4.3:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 2
+    T_age: 3
+    T_maintained: 2
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - crypto/openssh/sandbox-seccomp-filter.c:56-521 (filter-path, syscall-filter)
+        - crypto/openssh/clientloop.c:940-967 (syscall-filter)
+        - crypto/openssh/configure.ac:560-3703 (syscall-filter)
+        - share/dict/web2a:9740-41180 (syscall-filter)
+        - sys/sys/capsicum.h:355-494 (filter-path, syscall-filter)
+        - usr.bin/diff/diffreg.c:67-250 (syscall-filter)
+        - crypto/openssh/platform-pledge.c:33-63 (filter-path, syscall-filter)
+        - crypto/openssh/sandbox-capsicum.c:24-105 (filter-path, syscall-filter)
+      default_state: always on; the evidence shows no supported way to turn it off
+    commits:
+      - hash: 83d2307d00b1f24dddf918c6651fb440d6863bf9
+        date: '2002-06-27'
+        description: Vendor import of OpenSSH 3.3p1.
+      - hash: b1f78b60bfdaf18119abbb453f46f13052c8739a
+        date: '2014-03-16'
+        description: 'Rename capability.h to capsicum.h: the original name conflicts with the draft POSIX.1e capability.h used on some systems'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      the evidence shows no supported way to turn it off. S=2; decisive property:
+      nominal strength of this mechanism class; not assessed per implementation.
+      A=3: part of the core design. T_age=3, T_maintained=2 (3 substantive commits
+      on the cited files between 2024-12-29 and 2026-06-29).
+    last_updated: '2026-07-21'
+  C4.5:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - sbin/veriexec/veriexec.c:38-114 (mod-restrict)
+        - sys/security/mac_veriexec/mac_veriexec.c:84-187 (mod-restrict)
+        - include/Makefile:56-441 (mod-restrict)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 1 presence/enablement probes at 0f691888dc56: 151
+      hits in the evaluated target, 1 outside it).
+    last_updated: '2026-07-21'
+  C4.6:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - sys/kern/kern_jail.c:85-123 (domains, domains-path)
+        - sys/kern/kern_jaildesc.c:75-152 (domains, domains-path)
+        - sys/sys/jail.h:90-183 (domains, domains-path)
+        - sys/sys/jaildesc.h:43-80 (domains, domains-path)
+        - crypto/openssh/session.c:1321-1356 (domains)
+        - crypto/openssh/ssh-keygen.c:3368-3677 (domains)
+        - crypto/openssh/sshsig.c:356-659 (domains)
+        - lib/clang/liblldb/LLDBWrapLua.cpp:1032-1410 (domains)
+      default_state: always on; the evidence shows no supported way to turn it off
+    commits:
+      - hash: 75c13541908625d7ee0894cc03f96ab773f7dae2
+        date: '1999-04-28'
+        description: This Implements the mumbled about "Jail" feature.
+      - hash: a04a10f8915401e0ac20dce0ade6c5b6e1bb13da
+        date: '2000-05-15'
+        description: Initial import of OpenSSH v2.1.
+      - hash: 851dc7f859c23cab09a348bca03ab655534fb7e0
+        date: '2025-09-04'
+        description: 'jail: add jail descriptors'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      the evidence shows no supported way to turn it off. S=2; decisive property:
+      nominal strength of this mechanism class; not assessed per implementation.
+      A=3: part of the core design. T_age=3, T_maintained=3 (31 substantive commits
+      on the cited files between 2024-12-29 and 2026-06-29).
+    last_updated: '2026-07-21'
+  C4.7:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - sys/kern/kern_prot.c:808-852 (cred-hard, cred-path)
+        - sys/fs/nfs/nfs_commonkrpc.c:708-799 (cred-hard)
+        - sys/fs/nfsclient/nfs_clrpcops.c:6452-7539 (cred-hard)
+        - sys/kern/kern_jail.c:235-3073 (cred-hard)
+        - sys/kern/vfs_export.c:240-490 (cred-hard)
+        - sys/kern/vfs_mount.c:145-2173 (cred-hard)
+        - sys/nlm/nlm_advlock.c:251-434 (cred-hard)
+        - sys/security/audit/audit_syscalls.c:501-719 (cred-hard)
+      default_state: always on; the evidence shows no supported way to turn it off
+    commits:
+      - hash: 75c13541908625d7ee0894cc03f96ab773f7dae2
+        date: '1999-04-28'
+        description: This Implements the mumbled about "Jail" feature.
+      - hash: 9ec7b004d0edbf800e5b875353109a36b997b0a3
+        date: '2009-05-04'
+        description: "Add the experimental nfs subtree to the kernel, that includes \tsupport for NFSv4 as well as NFSv2 and 3. \tIt lives in 3 "
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      the evidence shows no supported way to turn it off. S=2; decisive property:
+      nominal strength of this mechanism class; not assessed per implementation.
+      A=3: part of the core design. T_age=3, T_maintained=3 (70 substantive commits
+      on the cited files between 2024-12-29 and 2026-06-29).
+    last_updated: '2026-07-21'
+  C4.8:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - sys/dev/acpica/acpi_pcib.c:58-200 (pinsyscall)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 0f691888dc56: 3 hits
+      in the evaluated target, 0 outside it).
+    last_updated: '2026-07-21'
+  C5a.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - cddl/lib/libdtrace/ip.d:204-218 (driver-iso)
+        - cddl/lib/libdtrace/nfs.d:44-86 (driver-iso)
+        - cddl/lib/libdtrace/sctp.d:116-158 (driver-iso)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 3 presence/enablement probes at 0f691888dc56: 2182
+      hits in the evaluated target, 129 outside it).
+    last_updated: '2026-07-21'
+  C5a.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - lib/clang/libllvm/Makefile:189-2102 (ext-iso)
+        - sys/dev/ixgbe/ixgbe_82599.c:214-2343 (ext-iso)
+        - sys/dev/ixgbe/ixgbe_x550.c:2601-2700 (ext-iso)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 1 presence/enablement probes at 0f691888dc56: 39 hits
+      in the evaluated target, 0 outside it).
+    last_updated: '2026-07-21'
+  C5a.3:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 2
+    T_age: 3
+    T_maintained: 2
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - sys/net/bpf.c:287-2343 (bpf-path, bpf-verifier)
+        - tools/regression/bpf/bpf_filter/bpf_test.c:91-228 (bpf-path, bpf-verifier)
+        - sys/net/bpf.h:419-436 (bpf-path, bpf-verifier)
+        - sbin/ipf/ipf/bpf_filter.c:176-465 (bpf-path, bpf-verifier)
+        - sys/net/bpf_filter.c:174-547 (bpf-path, bpf-verifier)
+        - sys/net/bpf_jitter.h:47 (bpf-path, bpf-verifier)
+        - tools/regression/bpf/bpf_filter/Makefile:48 (bpf-path, bpf-verifier)
+        - libexec/rbootd/bpf.c (bpf-path)
+      default_state: always on; the evidence shows no supported way to turn it off
+    commits:
+      - hash: b0729b181a6c7d621beb06fcd929047eb8e83019
+        date: '2008-08-18'
+        description: Add simple bpf(9) regression tests and test cases.
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      the evidence shows no supported way to turn it off. S=2; decisive property:
+      nominal strength of this mechanism class; not assessed per implementation.
+      A=3: part of the core design. T_age=3, T_maintained=2 (7 substantive commits
+      on the cited files between 2024-12-29 and 2026-06-29).
+    last_updated: '2026-07-21'
+  C5b.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 0f691888dc56: 0 hits in the evaluated target, 3 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: matches exist only in code for other architectures or boards (searched 2
+      presence/enablement probes at 0f691888dc56: 0 hits in the evaluated target, 3
+      outside it).
+    last_updated: '2026-07-21'
+  C5b.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - sys/amd64/sgx/sgx.c:41-108 (key-enclave, key-path)
+        - crypto/libecc/scripts/crossbuild.sh:97-118 (key-enclave)
+        - lib/libc/gen/fmtmsg.c:48-140 (key-enclave)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 0f691888dc56: 360
+      hits in the evaluated target, 31 outside it).
+    last_updated: '2026-07-21'
+  C5c.1:
+    status: scored
+    P: 1
+    D: 1
+    S: 2
+    A: 2
+    T: 2
+    T_age: 3
+    T_maintained: 2
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - sys/dev/iommu/busdma_iommu.c:68-274 (iommu, iommu-path)
+        - sys/dev/iommu/iommu.h:66-167 (iommu, iommu-path)
+        - sys/dev/iommu/iommu_gas.c:61-235 (iommu, iommu-path)
+        - sys/x86/iommu/amd_drv.c:71-544 (iommu, iommu-path)
+        - sys/x86/iommu/amd_reg.h:133-223 (iommu, iommu-path)
+        - sys/x86/iommu/intel_ctx.c:71-306 (iommu, iommu-path)
+        - sys/x86/iommu/intel_fault.c:96-165 (iommu, iommu-path)
+        - sys/x86/iommu/intel_idpgtbl.c:81-257 (iommu, iommu-path)
+      default_state: a supported switch exists and the evaluated baseline leaves it off
+    commits:
+      - hash: 86be9f0dd5f5aeff00ca4a7411250f5ded912563
+        date: '2013-10-28'
+        description: Import the driver for VT-d DMAR hardware, as specified in the revision 1.3 of Intelб╝ Virtualization Technology for Dire
+      - hash: 59e37c8a54091ba40db199cd9c200f10683b2af2
+        date: '2020-07-14'
+        description: Start splitting-out the Intel DMAR busdma backend to a generic place, so it can be used on other IOMMU systems.
+      - hash: 0a9bec17447c1256b046a03dbf5cd40ced437b56
+        date: '2024-04-12'
+        description: 'x86/iommu/amd_reg.h: AMD IOMMU registers definitions'
+      - hash: 0f5116d7efe33c81f0b24b56eec78af37898f500
+        date: '2024-05-12'
+        description: AMD IOMMU driver
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=1: a supported
+      switch exists and the evaluated baseline leaves it off. S=2; decisive
+      property: nominal strength of this mechanism class; not assessed per
+      implementation. A=2: an in-tree option or subsystem. T_age=3, T_maintained=2
+      (8 substantive commits on the cited files between 2024-12-29 and 2026-06-29).
+    last_updated: '2026-07-21'
+  C5c.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - sys/cam/ata/ata_pmp.c:139-347 (intra-kernel, intra-path)
+        - crypto/openssl/crypto/bn/asm/sparcv9a-mont.pl:126-215 (intra-kernel)
+        - crypto/openssl/crypto/md5/asm/md5-sparcv9.pl:308-330 (intra-kernel)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 0f691888dc56: 225
+      hits in the evaluated target, 2 outside it).
+    last_updated: '2026-07-21'
+  C5c.3:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires mte, which the evaluated target (x86_64) does not
+      provide.
+    last_updated: '2026-07-21'
+  C5d.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - cddl/lib/libdtrace/ip.d:204-218 (microkernel)
+        - cddl/lib/libdtrace/nfs.d:44-86 (microkernel)
+        - cddl/lib/libdtrace/sctp.d:116-158 (microkernel)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 3 presence/enablement probes at 0f691888dc56: 1107
+      hits in the evaluated target, 11 outside it).
+    last_updated: '2026-07-21'
+  C5d.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - sys/security/mac/mac_internal.h:65-80 (compartment, compartment-path)
+        - sys/security/mac_biba/mac_biba.c:88-632 (compartment, compartment-path)
+        - sys/security/mac_mls/mac_mls.c:89-597 (compartment, compartment-path)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 0f691888dc56: 664
+      hits in the evaluated target, 9 outside it).
+    last_updated: '2026-07-21'
+  C5e.1:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 2
+    T_age: 3
+    T_maintained: 2
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - sys/sys/watchdog.h:39-64 (fault-path, fault-recover)
+        - sys/dev/watchdog/watchdog.c:48-84 (fault-path, fault-recover)
+        - usr.sbin/watchdogd/watchdogd.c:33-235 (fault-path, fault-recover)
+        - share/misc/pci_vendors:6865-30089 (fault-recover)
+        - sys/dev/amdsbwd/amdsbwd.c:30-64 (fault-recover)
+        - sys/dev/arcmsr/arcmsr.h:2144-2213 (fault-recover)
+        - sys/dev/atkbdc/psm.c:469-1255 (fault-recover)
+        - sys/dev/bnxt/bnxt_en/hsi_struct_def.h:1385-11733 (fault-recover)
+      default_state: always on; the evidence shows no supported way to turn it off
+    commits:
+      - hash: a20970a6086d68305153a84c6620c79222b1a05a
+        date: '2000-12-07'
+        description: Add a PCI vendor/device database, used by pciconf (and available for use by other tools as well).
+      - hash: e6258fb7749eeb2bef1603d5716287fc3a3c8efb
+        date: '2003-02-27'
+        description: Add header file defining a simple, yet expressive watchdog interface which can be implemented on all the watchdog hardwa
+      - hash: 370c3cb57cb5163d6847a6824b2720554e33754a
+        date: '2003-06-26'
+        description: '- Add a software watchdog facility.'
+      - hash: 3e2c971172f16c3dbf180df5c63b16ed56ff2cdd
+        date: '2004-02-28'
+        description: Add a generic watchdog facility which through a single device entry in /dev controls all available watchdog implementati
+      - hash: 5022f21bd974c740b9052f149fb31745dc602965
+        date: '2009-11-30'
+        description: 'amdsbwd: new driver for AMD SB600/SB7xx watchdog timer'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      the evidence shows no supported way to turn it off. S=2; decisive property:
+      nominal strength of this mechanism class; not assessed per implementation.
+      A=3: part of the core design. T_age=3, T_maintained=2 (9 substantive commits
+      on the cited files between 2024-12-29 and 2026-06-29).
+    last_updated: '2026-07-21'
+  C5e.2:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - sys/kern/kern_racct.c:46-77 (cpu-budget, sched-path)
+        - sys/kern/kern_rctl.c:31-65 (cpu-budget, sched-path)
+        - share/misc/pci_vendors:15344-15460 (cpu-budget)
+        - sys/compat/linuxkpi/common/include/net/mac80211.h:1899-1928 (cpu-budget)
+        - sys/compat/linuxkpi/common/src/linux_80211.c:366-571 (cpu-budget)
+        - sys/dev/bnxt/bnxt_re/ib_verbs.c:3946-4709 (cpu-budget)
+        - sys/dev/bnxt/bnxt_re/qplib_fp.c:303-434 (cpu-budget)
+        - sys/dev/cxgb/cxgb_sge.c:694-2820 (cpu-budget)
+      default_state: always on; the evidence shows no supported way to turn it off
+    commits:
+      - hash: a20970a6086d68305153a84c6620c79222b1a05a
+        date: '2000-12-07'
+        description: Add a PCI vendor/device database, used by pciconf (and available for use by other tools as well).
+      - hash: 097055e26d9459c7def70856aab62b77d627511d
+        date: '2011-03-29'
+        description: Add racct.  It's an API to keep per-process, per-jail, per-loginclass and per-loginclass resource accounting information
+      - hash: ec125fbbc5b9f92be4cffec770e6312d38aa98b7
+        date: '2011-03-30'
+        description: Add rctl.  It's used by racct to take user-configurable actions based on the set of rules it maintains and the current r
+      - hash: 6b4cac814e32f3b307720d6b880939fb1f21f3ac
+        date: '2021-12-26'
+        description: 'LinuxKPI: add 802.11 compat code'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      the evidence shows no supported way to turn it off. S=2; decisive property:
+      nominal strength of this mechanism class; not assessed per implementation.
+      A=3: part of the core design. T_age=3, T_maintained=3 (169 substantive commits
+      on the cited files between 2024-12-29 and 2026-06-29).
+    last_updated: '2026-07-21'
+  C5e.3:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 2
+    T_age: 3
+    T_maintained: 2
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - crypto/openssh/sandbox-rlimit.c:1-70 (quota, quota-path)
+        - sys/kern/kern_racct.c:46-75 (quota, quota-path)
+        - sys/kern/kern_rctl.c:31-65 (quota, quota-path)
+        - sys/kern/kern_resource.c:50-596 (quota, quota-path)
+        - sys/sys/resource.h:99-105 (quota, quota-path)
+        - sys/sys/resourcevar.h:53-104 (quota, quota-path)
+        - sys/ufs/ufs/quota.h:51-93 (quota, quota-path)
+        - lib/libutil/quotafile.c:36-512 (quota, quota-path)
+      default_state: always on; the evidence shows no supported way to turn it off
+    commits:
+      - hash: 097055e26d9459c7def70856aab62b77d627511d
+        date: '2011-03-29'
+        description: Add racct.  It's an API to keep per-process, per-jail, per-loginclass and per-loginclass resource accounting information
+      - hash: ec125fbbc5b9f92be4cffec770e6312d38aa98b7
+        date: '2011-03-30'
+        description: Add rctl.  It's used by racct to take user-configurable actions based on the set of rules it maintains and the current r
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      the evidence shows no supported way to turn it off. S=2; decisive property:
+      nominal strength of this mechanism class; not assessed per implementation.
+      A=3: part of the core design. T_age=3, T_maintained=2 (8 substantive commits
+      on the cited files between 2024-12-29 and 2026-06-29).
+    last_updated: '2026-07-21'
+  C6.1:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 1
+    T_age: 3
+    T_maintained: 1
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - lib/libsecureboot/efi/efi_variables.c:33-59 (secure-boot, secure-boot-path)
+        - sys/security/mac_veriexec/mac_veriexec.c:84-162 (secure-boot, secure-boot-path)
+        - lib/libsecureboot/pass_manifest.c:127-139 (secure-boot, secure-boot-path)
+        - sbin/veriexec/veriexec.c:38-114 (secure-boot, secure-boot-path)
+        - sys/security/mac_veriexec_parser/mac_veriexec_parser.c:46-452 (secure-boot, secure-boot-path)
+        - include/Makefile:56-384 (secure-boot)
+        - sys/dev/bnxt/bnxt_en/hsi_struct_def.h:2150-68955 (secure-boot)
+        - lib/libsecureboot/efi/include/Guid/GlobalVariable.h:145-171 (secure-boot, secure-boot-path)
+      default_state: always on; the evidence shows no supported way to turn it off
+    commits:
+      - hash: fb47a3769c514735bceb2822a64e5e70c3d2f7a4
+        date: '2018-06-20'
+        description: MAC/veriexec implements a verified execution environment using the MAC framework.
+      - hash: eb12b8ea5e7fd3b2dd6386de0e96185d94f57249
+        date: '2019-02-26'
+        description: Add verifying manifest loader for mac_veriexec
+      - hash: 13ea0450a9c8742119d36f3bf8f47accdce46e54
+        date: '2019-03-06'
+        description: Extend libsecureboot(old libve) to obtain trusted certificates from UEFI and implement revocation
+      - hash: b0fefb25c558179e9f9c7f0d375c6a03fb567eb9
+        date: '2019-04-03'
+        description: Create kernel module to parse Veriexec manifest based on envs
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      the evidence shows no supported way to turn it off. S=2; decisive property:
+      nominal strength of this mechanism class; not assessed per implementation.
+      A=3: part of the core design. T_age=3, T_maintained=1 (0 substantive commits
+      on the cited files between 2024-12-29 and 2026-06-29).
+    last_updated: '2026-07-21'
+  C6.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - crypto/openssh/Makefile.in:338-743 (measured-boot)
+        - crypto/openssh/PROTOCOL.u2f:19-158 (measured-boot)
+        - crypto/openssl/crypto/objects/obj_dat.h:2725-4335 (measured-boot)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 0f691888dc56: 99 hits
+      in the evaluated target, 8 outside it).
+    last_updated: '2026-07-21'
+  C6.3:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - sys/security/mac_veriexec/mac_veriexec.c:84-162 (code-signing, signing-path)
+        - sbin/veriexec/veriexec.c:38-114 (code-signing, signing-path)
+        - sys/security/mac_veriexec_parser/mac_veriexec_parser.c:46-452 (code-signing, signing-path)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 0f691888dc56: 281
+      hits in the evaluated target, 5 outside it).
+    last_updated: '2026-07-21'
+  C6.4:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - crypto/openssl/crypto/modes/asm/aes-gcm-riscv64-zvkb-zvkg-zvkned.pl:79-680 (runtime-integrity)
+        - crypto/openssl/crypto/modes/asm/aesni-gcm-x86_64.pl:82-205 (runtime-integrity)
+        - crypto/openssl/crypto/modes/asm/ghash-c64xplus.pl:31-94 (runtime-integrity)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 0f691888dc56: 257
+      hits in the evaluated target, 19 outside it).
+    last_updated: '2026-07-21'
+  C6.5:
+    status: scored
+    P: 1
+    D: 1
+    S: 2
+    A: 2
+    T: 1
+    T_age: 3
+    T_maintained: 1
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - sys/security/mac_veriexec/mac_veriexec.c:62-113 (exec-integrity, exec-integrity-path)
+        - sys/security/mac_veriexec_parser/mac_veriexec_parser.c:43-445 (exec-integrity, exec-integrity-path)
+        - sys/security/mac_veriexec/mac_veriexec.h:44-156 (exec-integrity, exec-integrity-path)
+        - sbin/veriexec/veriexec.c:38-114 (exec-integrity, exec-integrity-path)
+        - sys/dev/veriexec/verified_exec.c:50-274 (exec-integrity, exec-integrity-path)
+        - include/Makefile:56-269 (exec-integrity)
+        - sbin/ipf/libipf/load_hashnode.c:22-38 (exec-integrity)
+        - sbin/ipf/libipf/printhashnode.c:15-39 (exec-integrity)
+      default_state: a supported switch exists and the evaluated baseline leaves it off
+    commits:
+      - hash: ed7b25da7828ebf46eb180ed5fd94f8ce42cc90d
+        date: '2018-06-20'
+        description: Device for user space to interface with MAC/veriexec.
+      - hash: fb47a3769c514735bceb2822a64e5e70c3d2f7a4
+        date: '2018-06-20'
+        description: MAC/veriexec implements a verified execution environment using the MAC framework.
+      - hash: eb12b8ea5e7fd3b2dd6386de0e96185d94f57249
+        date: '2019-02-26'
+        description: Add verifying manifest loader for mac_veriexec
+      - hash: b0fefb25c558179e9f9c7f0d375c6a03fb567eb9
+        date: '2019-04-03'
+        description: Create kernel module to parse Veriexec manifest based on envs
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=1: a supported
+      switch exists and the evaluated baseline leaves it off. S=2; decisive
+      property: nominal strength of this mechanism class; not assessed per
+      implementation. A=2: an in-tree option or subsystem. T_age=3, T_maintained=1
+      (0 substantive commits on the cited files between 2024-12-29 and 2026-06-29).
+    last_updated: '2026-07-21'
+  C7a.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - sys/netpfil/ipfw/ip_fw_table_algo.c:366-833 (spectre-v1)
+        - sys/compat/linuxkpi/common/include/linux/nospec.h:6 (spectre-v1, v1-path)
+        - crypto/openssl/crypto/x509/v3_ncons.c:830-851 (spectre-v1)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 0f691888dc56: 30 hits
+      in the evaluated target, 1 outside it).
+    last_updated: '2026-07-21'
+  C7a.2:
+    status: scored
+    P: 1
+    D: 1
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - crypto/openssl/crypto/modes/asm/ghash-ia64.pl:265-361 (spectre-v2)
+        - crypto/openssl/crypto/sha/asm/sha512-c64xplus.pl:37-217 (spectre-v2)
+        - sys/x86/x86/cpu_machdep.c:396-1126 (spectre-v2)
+        - crypto/openssl/crypto/sha/asm/sha512-parisc.pl:373-632 (spectre-v2)
+        - sys/amd64/amd64/exception.S:675-1045 (spectre-v2)
+        - crypto/openssl/crypto/aes/asm/bsaes-armv7.pl:1057-2439 (spectre-v2)
+        - crypto/openssl/crypto/sha/asm/sha512-ppc.pl:472-567 (spectre-v2)
+        - sys/dev/psci/smccc.c:117-127 (spectre-v2)
+      default_state: a supported switch exists and the evaluated baseline leaves it off
+    commits:
+      - hash: 0967373e1c0b42e519f4debc37b2e2a05c785122
+        date: '1993-11-13'
+        description: First steps in rewriting locore.s, and making info useful when the machine panics.
+      - hash: dfe7b3bfbc2ab48792576631a937004db3e9452d
+        date: '2015-04-22'
+        description: 'Move some common code from sys/amd64/amd64/machdep.c and sys/i386/i386/machdep.c to new file sys/x86/x86/cpu_machdep.c. '
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=1: a supported
+      switch exists and the evaluated baseline leaves it off. S=2; decisive
+      property: nominal strength of this mechanism class; not assessed per
+      implementation. A=2: an in-tree option or subsystem. T_age=3, T_maintained=3
+      (11 substantive commits on the cited files between 2024-12-29 and 2026-06-29).
+    last_updated: '2026-07-21'
+  C7a.3:
+    status: scored
+    P: 1
+    D: 1
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - sys/x86/x86/cpu_machdep.c:1174-1240 (ssb)
+        - sys/dev/psci/smccc.c:131-137 (ssb)
+        - sys/dev/psci/smccc.h:76-88 (ssb)
+        - sys/x86/include/specialreg.h:447-889 (ssb)
+        - sys/amd64/amd64/machdep.c:1475 (ssb)
+        - sys/compat/linprocfs/linprocfs.c:286 (ssb)
+        - sys/amd64/amd64/machdep.c:1475 (ssb-knob)
+      default_state: a supported switch exists and the evaluated baseline leaves it off
+    commits:
+      - hash: 5b81b6b301437eb9a6df491c829475bd29ae5d6c
+        date: '1993-06-12'
+        description: Initial import, 0.1 + pk 0.2.4-B1
+      - hash: 2c7879ea84b08a108da3bed4bc901a8e53a03a41
+        date: '2012-03-19'
+        description: Copy i386 specialreg.h to x86 and merge with amd64 specialreg.h. Replace amd64/i386/pc98 specialreg.h with stubs.
+      - hash: dfe7b3bfbc2ab48792576631a937004db3e9452d
+        date: '2015-04-22'
+        description: 'Move some common code from sys/amd64/amd64/machdep.c and sys/i386/i386/machdep.c to new file sys/x86/x86/cpu_machdep.c. '
+      - hash: f651b5252702fbcaf6d2f69b51e2c6b6f9bdd4a0
+        date: '2018-06-13'
+        description: Add support for the ARM SMC Calling Convention (SMCCC). This is a method to call into the firmware in a similar way to t
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=1: a supported
+      switch exists and the evaluated baseline leaves it off. S=2; decisive
+      property: nominal strength of this mechanism class; not assessed per
+      implementation. A=2: an in-tree option or subsystem. T_age=3, T_maintained=3
+      (26 substantive commits on the cited files between 2024-12-29 and 2026-06-29).
+    last_updated: '2026-07-21'
+  C7a.4:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - sys/dev/sfxge/common/siena_mac.c:45-71 (sls)
+        - sys/dev/sfxge/common/siena_nic.c:321-364 (sls)
+        - share/syscons/fonts/iso07-8x14.fnt:61-70 (sls)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 0f691888dc56: 18 hits
+      in the evaluated target, 0 outside it).
+    last_updated: '2026-07-21'
+  C7b.1:
+    status: xref
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: null
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: 'xref: scored under C3b.1; not counted here.'
+    last_updated: '2026-07-21'
+  C7b.2:
+    status: scored
+    P: 1
+    D: 2
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - sys/amd64/vmm/intel/vmx.c:222-954 (l1tf)
+        - sys/amd64/amd64/trap.c:167-1175 (l1tf)
+        - share/dict/web2:72434 (l1tf)
+        - sys/amd64/amd64/exception.S:938 (l1tf)
+        - sys/amd64/amd64/pmap.c:2509 (l1tf)
+        - sys/compat/linprocfs/linprocfs.c:286 (l1tf)
+        - sys/x86/include/specialreg.h:622 (l1tf)
+        - sys/amd64/vmm/intel/vmx.c:931 (l1tf-knob)
+      default_state: on in the evaluated baseline; a supported switch exists
+    commits:
+      - hash: 5b81b6b301437eb9a6df491c829475bd29ae5d6c
+        date: '1993-06-12'
+        description: Initial import, 0.1 + pk 0.2.4-B1
+      - hash: 0967373e1c0b42e519f4debc37b2e2a05c785122
+        date: '1993-11-13'
+        description: First steps in rewriting locore.s, and making info useful when the machine panics.
+      - hash: 366f60834ff8ef709f132fe8976c96a5e2caace9
+        date: '2011-05-13'
+        description: Import of bhyve hypervisor and utilities, part 1.   vmm.ko - kernel module for VT-x, VT-d and hypervisor control   bhyve
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=2: on in the
+      evaluated baseline; a supported switch exists. S=2; decisive property: nominal
+      strength of this mechanism class; not assessed per implementation. A=2: an
+      in-tree option or subsystem. T_age=3, T_maintained=3 (59 substantive commits
+      on the cited files between 2024-12-29 and 2026-06-29).
+    last_updated: '2026-07-21'
+  C7c.1:
+    status: scored
+    P: 1
+    D: 1
+    S: 2
+    A: 2
+    T: 2
+    T_age: 3
+    T_maintained: 2
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - crypto/krb5/src/lib/krb5/os/sendto_kdc.c:96-326 (mds)
+        - crypto/openssl/crypto/evp/evp_key.c:88-128 (mds)
+        - sbin/hastd/hastd.c:1072-1106 (mds)
+        - sys/dev/proto/proto_busdma.c:117-251 (mds)
+        - sys/fs/nfs/nfs_commonkrpc.c:455-1229 (mds)
+        - sys/fs/nfsclient/nfs_clrpcops.c:5240-6329 (mds)
+        - sys/fs/nfsserver/nfs_nfsdport.c:603-5130 (mds)
+        - sys/fs/nfsserver/nfs_nfsdstate.c:7805-8324 (mds)
+      default_state: a supported switch exists and the evaluated baseline leaves it off
+    commits:
+      - hash: 9ec7b004d0edbf800e5b875353109a36b997b0a3
+        date: '2009-05-04'
+        description: "Add the experimental nfs subtree to the kernel, that includes \tsupport for NFSv4 as well as NFSv2 and 3. \tIt lives in 3 "
+      - hash: 32115b105a35dad980c0b6aabd958ab574a69bc9
+        date: '2010-02-18'
+        description: Please welcome HAST - Highly Avalable Storage.
+      - hash: 4f027abddb02c5b6df045e359a96728b3cd7a09e
+        date: '2015-06-06'
+        description: 'DMA support part 1: DMA tag create & destroy'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=1: a supported
+      switch exists and the evaluated baseline leaves it off. S=2; decisive
+      property: nominal strength of this mechanism class; not assessed per
+      implementation. A=2: an in-tree option or subsystem. T_age=3, T_maintained=2
+      (3 substantive commits on the cited files between 2024-12-29 and 2026-06-29).
+    last_updated: '2026-07-21'
+  C7c.2:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 2
+    T_age: 3
+    T_maintained: 2
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - sys/x86/x86/mp_x86.c:147-153 (stibp)
+        - sys/compat/linprocfs/linprocfs.c:285 (stibp)
+        - sys/dev/qlnx/qlnxe/reg_addr.h:5291 (stibp)
+        - tools/tools/sysdoc/tunables.mdoc:1231 (stibp)
+        - tools/tools/sysdoc/tunables.mdoc:1231 (smt-knob)
+      default_state: always on; the evidence shows no supported way to turn it off
+    commits:
+      - hash: 06ab4b95d8d6d157947262bdfaf2024a447e41ee
+        date: '2000-04-20'
+        description: Move the linprocfs bits under the rest of the i386 linux compatibility code.
+      - hash: 085eeed760e69ce0a9a81926768d45bf4f29b798
+        date: '2005-03-01'
+        description: Add sysdoc, a small set of scripts which will parse a kernel binary and modules to rip out the available sysctls.  It wi
+      - hash: 02c26f81a7a084b52c13b69569a065cff67aeb65
+        date: '2015-04-24'
+        description: Move common code from sys/i386/i386/mp_machdep.c and sys/amd64/amd64/mp_machdep.c, to the new common x86 source sys/x86/
+      - hash: 11e25f0da37e023dccdc0e571e0c0e5e7b11bee5
+        date: '2017-04-04'
+        description: Add 25/40/100Gigabit Ethernet Driver version v1.3.0 for Cavium Inc's. Qlogic 45000 Series Adapters
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      the evidence shows no supported way to turn it off. S=2; decisive property:
+      nominal strength of this mechanism class; not assessed per implementation.
+      A=3: part of the core design. T_age=3, T_maintained=2 (10 substantive commits
+      on the cited files between 2024-12-29 and 2026-06-29).
+    last_updated: '2026-07-21'
+  C7d.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - crypto/libecc/src/curves/prj_pt.c:1259-1578 (time-protection)
+        - crypto/libecc/src/nn/nn.c:168-272 (time-protection)
+        - crypto/libecc/src/nn/nn_div.c:29-385 (time-protection)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 0f691888dc56: 250
+      hits in the evaluated target, 11 outside it).
+    last_updated: '2026-07-21'
