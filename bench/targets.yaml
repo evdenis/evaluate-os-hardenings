@@ -12,6 +12,8 @@
 #   review_date  date T is bucketed against (defaults to the commit date)
 #   role         dev: used while tightening the skill
 #                confirm: measured only after the skill is frozen
+#                unseen: never run while the skill was being changed; its
+#                        target was written from the reference's header alone
 #                reference-only: no clone; used for checks that need no source
 
 tock:
@@ -60,5 +62,17 @@ openbsd:
 hurd: {arch: x86_64, role: reference-only}
 fiasco: {arch: x86_64, role: reference-only}
 plan9: {arch: x86_64, role: reference-only}
-freertos: {arch: armv8-m, role: reference-only}
-contiking: {arch: armv7-m, role: reference-only}
+freertos:
+  arch: armv8-m
+  baseline: [portable/GCC/ARM_CM33]
+  baseline_config: [examples/template_configuration/FreeRTOSConfig.h]
+  role: unseen
+contiking:
+  arch: armv8-m
+  baseline: [arch/cpu/nrf, arch/platform/nrf]
+  baseline_config:
+    - arch/platform/nrf/contiki-conf.h
+    - arch/cpu/nrf/nrf-conf.h
+    - arch/cpu/nrf/nrf5340-application-conf.h
+    - arch/platform/nrf/nrf5340/dk/nrf5340-dk-conf.h
+  role: unseen
