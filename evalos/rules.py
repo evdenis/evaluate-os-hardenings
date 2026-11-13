@@ -170,28 +170,24 @@ def strength(entry: dict) -> int:
     return int(entry.get("strength", NOMINAL_STRENGTH))
 
 
-def default_state(switch: bool, active: bool, opt_in: bool = False, cap: dict | None = None) -> int:
+def default_state(switch: bool, active: bool, cap: dict | None = None) -> int:
     """D from closed answers about a mechanism that is present.
 
     3  nothing turns it off: no supported switch
     2  there is a switch and the mechanism is on in the evaluated baseline
-    1  there is a switch and the baseline leaves it off — or the mechanism is
-       built in but protects only what opts in (a process, a policy, a call
-       site)
+    1  there is a switch and the baseline leaves it off
 
-    ``cap`` carries the two conventions the rubric states for every system:
-    a mechanism that hardware gates is at most 2 (it is on only where the CPU
-    has the feature), and one that is by nature per-process is scored on the
-    kernel's own posture, so its opt-in does not count against it and it is
-    at most 2 as well.
+    ``cap`` carries the two ceilings the rubric states for every system: a
+    mechanism that hardware gates is at most 2 (it is on only where the CPU
+    has the feature), and so is one that is by nature a facility processes
+    choose to use (it is scored on the kernel's own posture).
+
+    Whether a mechanism that is built in still protects only what opts in was
+    asked of the arbiters as a third question and is not scored: over 122 rows
+    it changed three results, none of them towards the reference. What a
+    search shows rarely settles it.
     """
-    per_process = bool(cap) and cap.get("reason") == "per-process"
-    if opt_in and not per_process:
-        value = 1
-    elif not switch:
-        value = 3
-    else:
-        value = 2 if active else 1
+    value = 3 if not switch else (2 if active else 1)
     if cap:
         value = min(value, int(cap["max"]))
     return value

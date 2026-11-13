@@ -17,17 +17,68 @@ from .config.resolve import ConfigFacts, Option
 
 MAX_SWITCHES = 8
 ROLES = ("presence", "enable", "anti")
+DECLARATION = "declaration"
 # Guards are read off the best-ranked hits of each role: further down the
 # ranking a file is less likely to be the mechanism and its build conditions
 # belong to whatever subsystem it happens to sit in.
 GUARD_HITS = {"presence": 5, "enable": 6, "anti": 2}
 
 
+MAX_SETTINGS = 8
+SETTING_FILES = {"presence": 5, "enable": 3}
+# A setting declared this many lines from a matched line is listed first.
+NEAR_LINES = 40
+
+
+def settings_near(facts: ConfigFacts, hits: list[dict]) -> list[dict]:
+    """Run-time settings declared in the files of the best-ranked hits.
+
+    A sysctl or boot parameter that switches a mechanism is usually declared
+    in the file that implements it. Those nearest a matched line come first.
+    """
+    found: list[tuple[int, str, int, dict]] = []
+    seen: dict[str, int] = {}
+    paths: set[str] = set()
+    for hit in hits:
+        role = hit["role"]
+        if not hit["in_target"] or role not in SETTING_FILES or hit["path"] in paths:
+            continue
+        seen[role] = seen.get(role, 0) + 1
+        if seen[role] > SETTING_FILES[role]:
+            continue
+        paths.add(hit["path"])
+        matched = [number for number, _ in hit["lines"]] or [1]
+        for setting in facts.settings(hit["path"]):
+            distance = min(abs(setting.line - number) for number in matched)
+            found.append(
+                (
+                    distance,
+                    hit["path"],
+                    setting.line,
+                    {
+                        "kind": setting.kind,
+                        "name": setting.name,
+                        "path": hit["path"],
+                        "line": setting.line,
+                        "text": setting.text,
+                        "initial": setting.initial,
+                        "hid": hit["hid"],
+                    },
+                )
+            )
+    found.sort(key=lambda item: (item[0] > NEAR_LINES, item[0], item[1], item[2]))
+    return [
+        {"rid": f"r{index}", **item[3]} for index, item in enumerate(found[:MAX_SETTINGS], start=1)
+    ]
+
+
 def analyse(facts: ConfigFacts, hits: list[dict]) -> tuple[list[dict], dict[str, list[dict]]]:
     """Return ``(switches, compiled)``.
 
     ``switches`` is the ranked list of candidate switches. ``compiled`` maps a
-    hit id to the options that hit is compiled under, settable or not.
+    hit id to the options that hit is compiled under, settable or not. A hit
+    with role ``declaration`` is a place where options are declared; only the
+    options named on its lines are taken from it.
     """
     found: dict[str, dict] = {}
     compiled: dict[str, list[dict]] = {}
@@ -37,12 +88,12 @@ def analyse(facts: ConfigFacts, hits: list[dict]) -> tuple[list[dict], dict[str,
 
     seen: dict[str, int] = {}
     for hit in hits:
-        if not hit["in_target"] or hit["role"] not in ROLES:
+        if not hit["in_target"] or hit["role"] not in (*ROLES, DECLARATION):
             continue
         seen[hit["role"]] = seen.get(hit["role"], 0) + 1
         numbers = [number for number, _ in hit["lines"]] or [1]
         under = []
-        ranked_high = seen[hit["role"]] <= GUARD_HITS[hit["role"]]
+        ranked_high = seen[hit["role"]] <= GUARD_HITS.get(hit["role"], 0)
         for guard in facts.guards(hit["path"], numbers) if ranked_high else ():
             option = facts.option(guard.option, hit["path"])
             if option is None:

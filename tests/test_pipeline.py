@@ -258,19 +258,15 @@ class PipelineTests(unittest.TestCase):
 
     def test_scores_follow_from_closed_answers(self) -> None:
         cases = {
-            (False, False, False): 3,  # no switch
-            (True, True, False): 2,  # switch, on in the baseline
-            (True, False, False): 1,  # switch, off
-            (False, False, True): 1,  # built in, but protects only what opts in
-            (True, True, True): 1,
+            (False, False): 3,  # no switch
+            (True, True): 2,  # switch, on in the baseline
+            (True, False): 1,  # switch, off
         }
-        for (switch, active, opt_in), wanted in cases.items():
-            self.assertEqual(rules.default_state(switch, active, opt_in), wanted)
+        for (switch, active), wanted in cases.items():
+            self.assertEqual(rules.default_state(switch, active), wanted)
         hardware = {"max": 2, "reason": "hardware-gated"}
-        self.assertEqual(rules.default_state(False, False, False, hardware), 2)
-        per_process = {"max": 2, "reason": "per-process"}
-        self.assertEqual(rules.default_state(False, False, True, per_process), 2)
-        self.assertEqual(rules.default_state(True, False, True, per_process), 1)
+        self.assertEqual(rules.default_state(False, False, hardware), 2)
+        self.assertEqual(rules.default_state(True, False, hardware), 1)
         self.assertEqual(rules.strength({}), 2)
         self.assertEqual(rules.strength({"strength": 3}), 3)
         self.assertEqual([rules.depth(d) for d in (1, 2, 3)], [2, 2, 3])
@@ -330,7 +326,8 @@ class PipelineTests(unittest.TestCase):
         pkt = pipeline.load_packet(self.space, "r9", "toy", "D-C1a.1")
         self.assertTrue(packet.verify(pkt))
         self.assertNotIn(str(self.tmp), json.dumps(pkt))
-        self.assertEqual(pkt["proposals"]["adjudicate"], ["switch", "active", "opt_in"])
+        self.assertEqual(pkt["proposals"]["adjudicate"], ["switch", "active"])
+        self.assertEqual(pkt["settings"], [])  # the toy kernel declares no run-time setting
         switch = pkt["switches"][0]
         # The option's own default is n; the baseline sets it, and that is what counts.
         self.assertEqual(
@@ -405,7 +402,6 @@ class PipelineTests(unittest.TestCase):
             "packet_sha256": pkt["sha256"],
             "switch": "s1",
             "active": True,
-            "opt_in": False,
             "gap": "none",
         }
         data.update(changes)
@@ -447,7 +443,6 @@ class PipelineTests(unittest.TestCase):
             "switch must be null, the id of a listed switch": {"switch": "s9"},
             "active must be true or false": {"active": None},
             "active must be null": {"switch": None},
-            "opt_in must be true or false": {"opt_in": "no"},
             "gap must be one of": {"gap": "more"},
         }
         for expected, change in cases.items():
@@ -461,8 +456,11 @@ class PipelineTests(unittest.TestCase):
         }
         for wanted, answer in cells.items():
             self.assertEqual(decide.resolved_cells(answer, pkt), {"D": wanted})
-        opted = self._default(pkt, "v1", opt_in=True)
-        self.assertEqual(decide.resolved_cells(opted, pkt), {"D": 1})
+        capped = {
+            **pkt,
+            "mechanism": {**pkt["mechanism"], "default_cap": {"max": 2, "reason": "x"}},
+        }
+        self.assertEqual(decide.resolved_cells(cells[3], capped), {"D": 2})
 
     def test_votes_are_aggregated_without_a_tie_breaker(self) -> None:
         self._collect("r6")

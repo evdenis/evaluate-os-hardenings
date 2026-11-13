@@ -17,7 +17,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .. import probes
-from . import bsdconf, buildcond, cpp, features, kconfig, rustcfg
+from . import bsdconf, buildcond, cpp, features, kconfig, knobs, rustcfg
 from .cond import TRUE, Cond, Truth, all_of, any_of, dependence, needs
 
 ON, OFF, UNKNOWN_STATE = "on", "off", "unknown"
@@ -74,6 +74,7 @@ class ConfigFacts:
         self._options: dict[str, Option | None] = {}
         self._states: dict[str, State] = {}
         self._conditions: dict[str, list[Cond]] = {}
+        self._settings: dict[str, list[knobs.Setting]] = {}
 
         # Kconfig
         self.kconfig = kconfig.Index()
@@ -462,6 +463,26 @@ class ConfigFacts:
         if self.machine is not None and name in self.machine.names:
             return self.option(self.machine.names[name])
         return None
+
+    # -- run-time settings ------------------------------------------------------
+
+    def settings(self, path: str) -> list[knobs.Setting]:
+        """Run-time settings a source file declares."""
+        if path not in self._settings:
+            code = path.endswith((*C_SUFFIXES, ".cc", ".inc")) and not kconfig.is_kconfig_file(path)
+            self._settings[path] = knobs.settings(self.text(path)) if code else []
+        return self._settings[path]
+
+    def declares_options(self, path: str) -> bool:
+        """Whether a file is one where options are declared or set."""
+        name = path.rsplit("/", 1)[-1]
+        return (
+            kconfig.is_kconfig_file(path)
+            or bsdconf.is_options_list(path)
+            or name == "Cargo.toml"
+            or (name.isupper() and "/conf/" in f"/{path}")
+            or (buildcond.is_cmake(path) and "config_option" in self.text(path))
+        )
 
     # -- options named on a line ----------------------------------------------
 

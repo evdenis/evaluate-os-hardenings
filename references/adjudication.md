@@ -2,23 +2,30 @@
 
 Rules settle what they can: cross-references, "not applicable" from the target
 architecture, "absent" where nothing in the evaluated target matches, the
-mechanisms a memory-safe kernel language provides, architectural depth and
-maturity. What is left is put to arbiters as closed questions:
+mechanisms a memory-safe kernel language provides, strength, architectural
+depth and maturity. What is left is put to arbiters as closed questions on
+three kinds of packet:
 
-- for a **surface fact** (`F-…`): does the surface exist — yes or no;
-- for a **mechanism**: does something in the evaluated target meet the
-  catalogue's definition of it, and if so, is there a switch and is it on in
-  the baseline.
+- a **surface fact** (`F-…`): does the surface exist — yes or no;
+- a **mechanism**: does something in the evaluated target meet the catalogue's
+  definition of it;
+- a **default state** (`D-…`), for a mechanism that may be present: which of
+  the switches the program found controls it, is the mechanism on given the
+  state shown, and does it still need an opt-in.
 
-D is computed from those answers by a fixed table. S is the catalogue's nominal
-strength of the mechanism class: it is not judged per implementation, because
-measured against reference evaluations the arbiters' strength answers did no
-better than that constant and were the largest source of disagreement between
-runs. Nobody assigns a score.
+Nobody assigns a score. D is computed from the default-state answers by a
+fixed table; the state of every option in the evaluated baseline is looked up
+by the program, not judged. S is the catalogue's nominal strength of the
+mechanism class. (A mechanism packet still asks two questions about switches
+from an earlier protocol; they are answered and stored but not scored. They
+stay until presence is next re-voted, because changing the instructions
+invalidates every stored presence vote.)
 
 A **vote** is one independent pass over every pending packet. Votes are named
 `v1`, `v2`, … A run uses three. Within a vote the packets are split into fixed
-batches; one arbiter subagent answers one batch.
+batches; one arbiter subagent answers one batch. Presence packets (facts and
+mechanisms) and default-state packets are never in the same batch: they have
+different instructions.
 
 ## Orchestrator
 
@@ -34,8 +41,12 @@ You launch arbiters and wait. You do not write, extend or explain their task.
    (which instruction file to read, which packets, where to write answers, how
    to submit). Everything the arbiter needs comes from there.
 3. When they have all returned, `$EVALOS decide status <label> --run <id>`.
-   Anything still pending means an arbiter stopped early: run step 1 again (it
-   lists only what is pending) and launch those entries.
+   Anything still pending means an arbiter stopped early, or that presence
+   votes have just made default-state packets worth asking about: run step 1
+   again (it lists only what is pending) and launch those entries. A
+   default-state packet stops being pending once presence votes are on file
+   and none of them finds the mechanism, so voting presence first and default
+   state second asks about roughly half as many packets as doing both at once.
 4. `$EVALOS decide reconcile <label> --run <id>`.
 
 Never tell an arbiter what another answered, what the rules proposed beyond
@@ -43,19 +54,22 @@ what its packet says, or what you expect. Never launch two votes in one
 subagent. If the user asks for a cold repeat, use a new run id; do not delete
 answers.
 
-The arbiters' instructions are `references/arbiter-brief.md`. Change the
-questions there and the tables in `evalos/rules.py` together, and measure
-stability again afterwards.
+The arbiters' instructions are `references/arbiter-brief.md` (facts and
+mechanisms) and `references/arbiter-brief-default.md` (default state). An
+answer is tied to the instructions it was given under: change either file and
+every stored answer of that kind is void. Change the questions and the tables
+in `evalos/rules.py` together, and measure stability again afterwards.
 
 ## How votes are combined
 
 - **Fact** — the surface is absent only if every vote says `no`.
 - **Presence** — the majority. An even split falls back on the rule's proposal.
-- **D** — the median of the values the present-votes' answers give (the lower
-  one of two). A cited switch counts only when the hit comes from an option
-  probe or lies in a build or configuration file; a switch cited in ordinary
-  source is read as "no switch". Arbiters disagree about those, and they were
-  every remaining difference in D between runs.
+- **D** — per vote: 1 if the mechanism protects only what opts in; 3 if no
+  switch controls it; otherwise 2 if it is active in the baseline and 1 if
+  not. Then the median over the votes (the lower one of two). Two ceilings
+  from the rubric are catalogue fields (`default_cap` in `probes/generic.yaml`):
+  a hardware-gated mechanism and a per-process facility score at most 2, and
+  for the latter the opt-in answer is ignored.
 - **S** — the catalogue's nominal value. **A** — from D. **T** — from history.
 - **N/A** — a mechanism is not applicable when its surface fact is `no`,
   whatever was voted on it.

@@ -10,9 +10,9 @@ Two kinds of packet are voted on:
 
 fact        does a surface exist in this kernel: ``yes`` or ``no``
 mechanism   is it present as the catalogue defines it
-default     for a mechanism that may be present: which of the switches the
-            program found controls it, is the mechanism on given the state
-            shown, and does it still need an opt-in
+default     for a mechanism that may be present: which of the switches and
+            run-time settings the program found controls it, and is the
+            mechanism on given the state shown
 
 Scores are not asked for. D is computed from the default-state answers by a
 fixed table (``rules.default_state``); S is the catalogue's nominal value, A
@@ -138,20 +138,22 @@ def validate(decision: dict, pkt: dict) -> list[str]:
 
 def _validate_default(decision: dict, pkt: dict) -> list[str]:
     errors: list[str] = []
-    known = {item["sid"] for item in pkt["switches"]} | {hit["hid"] for hit in pkt["hits"]}
+    known = (
+        {item["sid"] for item in pkt["switches"]}
+        | {item["rid"] for item in pkt["settings"]}
+        | {hit["hid"] for hit in pkt["hits"]}
+    )
     switch = decision.get("switch")
     if switch is not None and switch not in known:
         errors.append(
-            "switch must be null, the id of a listed switch (s1, s2, …) or the id of a hit "
-            "that shows a run-time setting"
+            "switch must be null, the id of a listed switch (s1, …), of a listed run-time "
+            "setting (r1, …), or of a hit whose own lines show the switch"
         )
     active = decision.get("active")
     if switch is None and active is not None:
         errors.append("active must be null when there is no switch")
     if switch is not None and not isinstance(active, bool):
         errors.append("active must be true or false when a switch is given")
-    if not isinstance(decision.get("opt_in"), bool):
-        errors.append("opt_in must be true or false")
     if decision.get("gap", "none") not in DEFAULT_GAPS:
         errors.append(f"gap must be one of {DEFAULT_GAPS}")
     return errors
@@ -166,7 +168,6 @@ def resolved_cells(decision: dict, pkt: dict) -> dict:
             "D": rules.default_state(
                 decision["switch"] is not None,
                 bool(decision["active"]),
-                bool(decision["opt_in"]),
                 pkt["mechanism"].get("default_cap"),
             )
         }
@@ -371,24 +372,31 @@ def settle_default(pkt: dict, votes: list[dict]) -> dict:
     most of the votes behind that value named."""
     values = [resolved_cells(vote, pkt)["D"] for vote in votes]
     settled = _median(values)
-    names = {item["sid"]: item for item in pkt["switches"]}
     behind: dict[str, int] = {}
     for vote, value in zip(votes, values, strict=True):
         if value == settled and vote["switch"] is not None:
             behind[vote["switch"]] = behind.get(vote["switch"], 0) + 1
-    out: dict = {"D": settled, "opt_in_votes": sum(bool(vote["opt_in"]) for vote in votes)}
+    out: dict = {"D": settled}
     if behind:
         chosen = min(behind, key=lambda key: (-behind[key], key))
-        if chosen in names:
-            out["switch"] = {
-                "name": names[chosen]["name"],
-                "state": names[chosen]["state"],
-                "why": names[chosen]["why"],
-            }
-        else:
-            hit = next(hit for hit in pkt["hits"] if hit["hid"] == chosen)
-            out["switch"] = {"name": f"run-time setting in {hit['path']}", "state": None, "why": ""}
+        out["switch"] = describe_switch(pkt, chosen)
     return out
+
+
+def describe_switch(pkt: dict, chosen: str) -> dict:
+    for item in pkt["switches"]:
+        if item["sid"] == chosen:
+            return {"name": item["name"], "state": item["state"], "why": item["why"]}
+    for item in pkt["settings"]:
+        if item["rid"] == chosen:
+            name = item["name"] or item["text"][:60]
+            return {
+                "name": f"{item['kind']} {name} ({item['path']}:{item['line']})",
+                "state": None,
+                "why": "",
+            }
+    hit = next(hit for hit in pkt["hits"] if hit["hid"] == chosen)
+    return {"name": f"a setting shown in {hit['path']}", "state": None, "why": ""}
 
 
 def settle_mechanism(

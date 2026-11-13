@@ -20,10 +20,11 @@ from .config.resolve import ConfigFacts
 
 SCHEMA = "evalos.packet/4"
 FACT_SCHEMA = "evalos.fact/1"
-DEFAULT_SCHEMA = "evalos.default/1"
+DEFAULT_SCHEMA = "evalos.default/2"
 DEFAULT_PREFIX = "D-"
 # Hits restated in a default-state packet beyond those a switch touches.
 DEFAULT_CONTEXT_HITS = 4
+DEFAULT_DECLARATION_FILES = 5
 DEFAULT_LINES = 3
 DEFAULT_LINE_CHARS = 160
 FACT_PREFIX = "F-"
@@ -352,6 +353,41 @@ def build_fact(
     return body
 
 
+def _declaration_hits(
+    facts: ConfigFacts, hits: list[dict], results: Sequence[probes.ProbeResult]
+) -> list[dict]:
+    """Places where options are declared that any probe of the mechanism hit.
+
+    The ranking that fills a mechanism's packet favours code. The entry that
+    declares the mechanism's own option often matches a probe too, further
+    down; it is what a default-state packet most needs.
+    """
+    have = {hit["path"] for hit in hits}
+    scores: dict[str, int] = {}
+    lines: dict[str, set[tuple[int, str]]] = {}
+    for result in results:
+        if result.probe.role not in ("presence", "enable"):
+            continue
+        for hit in result.files:
+            if not hit.in_target or hit.path in have or not facts.declares_options(hit.path):
+                continue
+            scores[hit.path] = scores.get(hit.path, 0) + result.probe.weight * hit.count
+            lines.setdefault(hit.path, set()).update(hit.lines)
+    best = sorted(scores, key=lambda path: (-scores[path], path))[:DEFAULT_DECLARATION_FILES]
+    return [
+        {
+            "hid": f"k{index:02d}",
+            "role": switches.DECLARATION,
+            "path": path,
+            "in_target": True,
+            "lines": [[number, text] for number, text in sorted(lines[path])][
+                : probes.MAX_LINES_PER_FILE
+            ],
+        }
+        for index, path in enumerate(best, start=1)
+    ]
+
+
 def build_default(
     *,
     os_id: str,
@@ -360,6 +396,7 @@ def build_default(
     entry: dict,
     profile: probes.Profile,
     presence: dict,
+    results: Sequence[probes.ProbeResult],
     facts: ConfigFacts,
     pins: dict,
     baseline: list[dict],
@@ -370,15 +407,18 @@ def build_default(
     under, and lists the switches found on them with their state in the
     evaluated baseline. The hit ids are those of the mechanism's own packet.
     """
-    found, compiled = switches.analyse(facts, presence["hits"])
+    hits = [*presence["hits"], *_declaration_hits(facts, presence["hits"], results)]
+    found, compiled = switches.analyse(facts, hits)
+    settings = switches.settings_near(facts, presence["hits"])
     wanted = set(compiled)
     for item in found:
         wanted.update(gate["hid"] for gate in item["gates"])
         wanted.update(item["named_in"])
     context = 0
     shown = []
-    for hit in presence["hits"]:
-        if not hit["in_target"] or hit["role"] not in switches.ROLES:
+    wanted.update(item["hid"] for item in settings)
+    for hit in hits:
+        if not hit["in_target"] or hit["role"] not in (*switches.ROLES, switches.DECLARATION):
             continue
         is_context = hit["role"] == "presence" and context < DEFAULT_CONTEXT_HITS
         context += hit["role"] == "presence"
@@ -409,7 +449,8 @@ def build_default(
         "target": {**_target(profile), "baseline_config": baseline},
         "hits": shown,
         "switches": found,
-        "proposals": {"adjudicate": ["switch", "active", "opt_in"]},
+        "settings": settings,
+        "proposals": {"adjudicate": ["switch", "active"]},
     }
     body["sha256"] = digest(body)
     return body

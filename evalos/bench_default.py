@@ -88,7 +88,7 @@ def interim_d(default: dict, votes: list[dict]) -> int | None:
                 break
         if state is None:
             state = 2 * voted_on > len(cited)
-        return rules.default_state(True, state, False, cap)
+        return rules.default_state(True, state, cap)
     support = Counter(hid for vote in present for hid in vote["evidence"])
     evidence = {hid for hid, count in support.items() if 2 * count >= len(present)}
     states = []
@@ -97,8 +97,8 @@ def interim_d(default: dict, votes: list[dict]) -> int | None:
         if gates:
             states.append(all(state is not False for state in gates))
     if not states:
-        return rules.default_state(False, False, False, cap)
-    return rules.default_state(True, any(states), False, cap)
+        return rules.default_state(False, False, cap)
+    return rules.default_state(True, any(states), cap)
 
 
 def check_os(

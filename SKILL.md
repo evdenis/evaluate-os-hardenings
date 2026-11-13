@@ -8,7 +8,7 @@ description: >
   it with a reference. Works on any kernel tree given a target architecture.
   Use when asked to evaluate, re-evaluate, score, check or compare kernel
   hardening of an OS, or to measure how reproducible an evaluation is.
-argument-hint: "run <label> --arch <arch> [--tree <path>] [--baseline <path>…] | status <label> | check | diff <run> | stability <label> | bench"
+argument-hint: "run <label> --arch <arch> [--tree <path>] [--baseline <path>…] [--baseline-config <file>…] | status <label> | check | diff <run> | stability <label> | bench"
 ---
 
 # evaluate-os
@@ -19,11 +19,19 @@ in this directory computes everything that can be computed. A model is asked
 only closed questions, only about a fixed evidence packet, and never for a
 score.
 
-A run needs two things and nothing else about the system: a **source tree**
-checked out at the commit to evaluate, and the **target** — an architecture
-(`--arch`, one of those in `probes/profiles.yaml`) and optionally the in-tree
-paths of the evaluated board, SoC or configuration (`--baseline`, repeatable).
-There are no per-system profiles, hints or probes.
+A run needs a **source tree** checked out at the commit to evaluate and the
+**target**, and nothing else about the system:
+
+- `--arch` — the architecture, one of those in `probes/profiles.yaml`;
+- `--baseline` (repeatable) — in-tree paths of the evaluated board or SoC;
+- `--baseline-config` (repeatable) — the configuration that defines "default":
+  a `.config` or fragment, a BSD machine file such as `GENERIC`, a CMake cache
+  script, a Cargo manifest, a C configuration header. It may live outside the
+  tree. Without one, every option's own declared default applies.
+
+There are no per-system profiles, hints or probes. Give the baseline
+configuration whenever one exists: D is scored under it, and without it a
+distribution kernel is scored as if nobody had configured it.
 
 ```bash
 EVALOS="uv run --project <this skill's directory> python -m evalos"
@@ -72,15 +80,17 @@ command; stop and report if one fails.
    system in the catalogue's registry, `$EVALOS clone <label> | sh` creates it
    under `sources/<label>`; any other tree is passed with `--tree`.
 2. **Collect** — `$EVALOS collect <label> --run <id> --arch <arch>
-   [--baseline <path>]… [--tree <path>]`. Runs every probe, derives history,
-   settles by rule what needs no judgement, and writes one packet per mechanism
-   and per surface fact under `runs/<id>/packets/<label>/`. It prints how many
-   go to the arbiters. No model is involved; the same inputs give the same
-   bytes.
+   [--baseline <path>]… [--baseline-config <file>]… [--tree <path>]`. Runs
+   every probe, derives history, settles by rule what needs no judgement, looks
+   up how each option it finds is set in the baseline, and writes packets under
+   `runs/<id>/packets/<label>/`: one per surface fact, one per mechanism, and a
+   default-state packet (`D-…`) for each mechanism that goes to the vote. No
+   model is involved; the same inputs give the same bytes.
 3. **Votes** — read `references/adjudication.md` and follow it: three
    independent votes, each a set of arbiter subagents launched from
-   `$EVALOS decide prompts`. `$EVALOS decide status <label> --run <id>` must
-   show nothing pending before moving on.
+   `$EVALOS decide prompts`, first on presence, then on the default state of
+   what the presence votes leave possible. `$EVALOS decide status <label>
+   --run <id>` must show nothing pending before moving on.
 4. **Reconcile** — `$EVALOS decide reconcile <label> --run <id>` settles every
    fact and mechanism, prints agreement between the votes and writes
    `runs/<id>/agreement-<label>.json`. Exit status 2 means votes are missing.
@@ -113,7 +123,8 @@ from the user and is never part of `run`.
 ## When something is off
 
 - `collect` refuses a tree with local changes, a baseline path that is not in
-  the tree, and an architecture `probes/profiles.yaml` does not describe. Add
+  the tree, a baseline configuration it cannot find, and an architecture
+  `probes/profiles.yaml` does not describe. Add
   the architecture there (its name vocabulary and hardware) rather than
   borrowing another one.
 - `decide submit` rejects an answer that does not fit its packet; the arbiter

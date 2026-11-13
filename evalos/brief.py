@@ -109,7 +109,7 @@ def _render_default(pkt: dict) -> str:
                 f"    - compiled only when `{item['option']}` is {item['when']}{kind}; "
                 f"in the baseline it is {item['state']} ({item['via']})"
             )
-    lines += ["", "## Switches the program found", ""]
+    lines += ["", "## Build options the program found", ""]
     if not pkt["switches"]:
         lines.append("None: no user-settable option gates these hits or is named on them.")
     for item in pkt["switches"]:
@@ -127,6 +127,17 @@ def _render_default(pkt: dict) -> str:
         lines.append(
             f"- **{item['sid']}** `{item['name']}` — {item['text']}; {declared}; "
             f"**in the baseline: {item['state']}** ({item['why']}); " + "; ".join(relation)
+        )
+    lines += ["", "## Run-time settings declared in these files", ""]
+    if not pkt["settings"]:
+        lines.append("None found.")
+    for item in pkt["settings"]:
+        initial = (
+            f"initial value: {item['initial']}" if item["initial"] else "initial value not shown"
+        )
+        lines.append(
+            f"- **{item['rid']}** {item['kind']} `{item['name']}` at `{item['path']}`:"
+            f"{item['line']} (file of {item['hid']}) — `{item['text']}`; {initial}"
         )
     return "\n".join(lines).rstrip() + "\n"
 

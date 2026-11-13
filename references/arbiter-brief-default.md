@@ -13,73 +13,81 @@ Only the packets you were given and this file. Do not open the source tree or
 any other file, do not use the web, and do not use what you remember about
 this system or any other. Read all your packets first, then answer.
 
-A packet has three parts:
+A packet has four parts:
 
 - the mechanism's **definition** — what counts as it and what does not;
-- **where it was found** — the hits (`h01`, …) with the lines that matched,
-  and under each hit what it is compiled under, if anything;
-- **the switches the program found** (`s1`, …) — options a user can set that
+- **where it was found** — the hits (`h01`, …; `k01`, … are places where
+  options are declared) with the lines that matched, and under each hit what
+  it is compiled under, if anything;
+- **build options** the program found (`s1`, …) — options a user can set that
   gate those hits or are named on them. For each: where it is declared and
   its state in the evaluated baseline (`on`, `off` or `unknown`), with the
-  line that state comes from.
+  line that state comes from;
+- **run-time settings** declared in the same files (`r1`, …) — sysctls,
+  tunables, boot or command-line parameters — with the declaration and, where
+  the file shows it, the initial value.
 
-The states are looked up, not guessed. Take them as given.
+The states and initial values are looked up, not guessed. Take them as given.
 
-## The three answers
+## The two answers
 
 **1. `switch`** — what turns *this mechanism* off, or leaves it out of the
 kernel:
 
-- the id of a listed switch (`s2`) when that option controls the mechanism as
+- the id of a build option (`s2`) when that option controls the mechanism as
   defined: with it changed, the mechanism is gone or inactive;
-- the id of a hit (`h05`) when the hit's own lines show a run-time setting
-  that turns the mechanism off (a sysctl, a boot or command-line option, a
-  tunable) and no listed switch does;
-- `null` when neither exists.
+- the id of a run-time setting (`r1`) when that setting turns the mechanism on
+  or off;
+- the id of a hit (`h05`, `k02`) only when the hit's own lines show such a
+  switch and nothing listed does;
+- `null` when none exists.
 
-A listed switch is not automatically the answer. Many options gate a file for
-reasons that have nothing to do with the mechanism: the subsystem the file
-belongs to, a driver, a debugging aid, an unrelated feature the same file also
-implements. Choose a switch only if it controls the mechanism in the
-definition. If several do, choose the one that names the mechanism most
-directly; among equals, the lowest id.
+A listed option or setting is not automatically the answer. Many options gate
+a file for reasons that have nothing to do with the mechanism: the subsystem
+the file belongs to, a driver, a debugging aid, an unrelated feature the same
+file also implements; and a file declares many settings. Choose one only if
+it controls the mechanism in the definition. If several do:
+
+1. prefer the one whose name or description names the mechanism most
+   directly;
+2. between a build option and a run-time setting for the same mechanism,
+   prefer the build option if it is `off` (the mechanism is not built), and
+   the run-time setting otherwise (it decides whether what is built runs);
+3. among equals, the lowest id.
 
 An option that only selects between variants of the mechanism, all of which
-meet the definition, is not a switch for it.
+meet the definition, is not a switch for it. A setting that only tunes a
+size, a count or a rate is not a switch either.
 
 **2. `active`** — only when you gave a switch: is the mechanism on in the
-evaluated baseline, given the state shown?
+evaluated baseline?
 
-- For a listed switch, read its state and what the option means. Usually
+- For a build option, read its state and what the option means. Usually
   `on` means active. It means the opposite when the option's sense is
   negative (a name such as `NO_…`, `…_NONE`, `…_DISABLE`, `INSECURE`), or when
   the hits are compiled only when it is *not* set.
-- For a hit showing a run-time setting, read the default the lines show and
-  decide whether that default leaves the mechanism on.
-- If the state is `unknown` and the lines do not settle it, answer `false`.
+- For a run-time setting, read the initial value and what the setting means:
+  is the mechanism on with that value? A setting whose name says "disable"
+  and whose value is zero leaves the mechanism on.
+- If the state is `unknown`, or the initial value is not shown, and the lines
+  do not settle it, answer `false`.
 
 `null` when `switch` is `null`.
 
-**3. `opt_in`** — `true` only when a hit shows that the mechanism, even built
-in and switched on, protects only what explicitly asks for it: a process must
-make a call to enable it for itself, an administrator must load a policy or
-rule, or each call site must pass a flag. The hit must show that interface.
-`false` otherwise, including when you merely suspect it.
-
 **`gap`** — `none`, or `switch-not-shown` if you believe a switch exists that
-the packet does not show, or `state-not-shown` if the state you needed was
-`unknown`.
+the packet does not show, or `state-not-shown` if the state or initial value
+you needed was missing.
 
 ```json
-{"id": "D-C1a.1", "switch": "s1", "active": true, "opt_in": false, "gap": "none"}
+{"id": "D-C1a.1", "switch": "s1", "active": true, "gap": "none"}
 ```
 
 ```json
-{"id": "D-C1b.3", "switch": null, "active": null, "opt_in": false, "gap": "none"}
+{"id": "D-C1b.3", "switch": null, "active": null, "gap": "none"}
 ```
 
 ```json
-{"id": "D-C3d.1", "switch": "h04", "active": false, "opt_in": false, "gap": "none"}
+{"id": "D-C3d.1", "switch": "r2", "active": false, "gap": "none"}
 ```
 
 ## Submitting

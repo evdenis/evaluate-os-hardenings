@@ -192,13 +192,14 @@ def collect(
         surface = None
         if mechanism in fact_of:
             surface = {"fact": fact_of[mechanism], "answer": answers[fact_of[mechanism]]}
+        results = run_all(entry["probes"])
         data = packet.build(
             os_id=name,
             mechanism=mechanism,
             tax=tax,
             entry=entry,
             profile=profile,
-            results=run_all(entry["probes"]),
+            results=results,
             repo=repo,
             ref=ref,
             review_date=review_date,
@@ -229,6 +230,7 @@ def collect(
                 entry=entry,
                 profile=profile,
                 presence=data,
+                results=results,
                 facts=config_facts,
                 pins={
                     **shared_pins,

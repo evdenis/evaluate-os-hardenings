@@ -34,11 +34,13 @@ kernel that has never been evaluated is run the same way as any other.
   and from surface facts), "absent" where nothing matches, and the mechanisms a
   memory-safe kernel language provides. Same inputs, same bytes.
 - **votes** are where a model is used, and only there. Independent arbiters
-  answer closed questions from a packet alone and cite the hits they rely on:
-  does something meet the catalogue's definition of the mechanism, is there a
-  switch, is it on. D is computed from the answers, S is the catalogue's
-  nominal strength of the mechanism class, A follows from D. Votes are
-  combined by majority and median; no arbiter sees another's answer.
+  answer closed questions from a packet alone: does something meet the
+  catalogue's definition of the mechanism; and, for its default state, which
+  of the switches the program found controls it and whether it is on given the
+  state shown. How an option is set in the evaluated baseline is looked up,
+  never judged. D is computed from the answers, S is the catalogue's nominal
+  strength of the mechanism class, A follows from D. Votes are combined by
+  majority and median; no arbiter sees another's answer.
 - **fill** writes the evaluation YAML from packets and settled cells, with
   every sentence assembled by the program: two runs that settle the same cells
   write the same bytes. **check** runs every gate; **diff** compares a run with
@@ -58,6 +60,7 @@ protocol, the arbiters' instructions and the benchmark notes.
 | `catalog/` | Snapshot of the catalogue: taxonomy, schemas, rubric (generated) |
 | `probes/generic.yaml` | Search probes, one entry per mechanism; the same for every tree |
 | `probes/facts.yaml` | Surface facts that decide "not applicable", with their probes |
+| `evalos/config/` | Readers of option systems (Kconfig, BSD config, Cargo, CMake, C macros) and of what a line is compiled under |
 | `probes/profiles.yaml` | Architecture table and the vocabulary that classifies paths |
 | `tests/` | `make test` |
 | `bench/` | Benchmark reports; `bench/targets.yaml` names the targets they use |
@@ -74,7 +77,8 @@ From a directory that holds `sources/` (kernel clones) and, optionally,
 
 ```bash
 evalos="uv run --project /path/to/evaluate-os python -m evalos"
-$evalos collect mykernel --run demo --tree /path/to/checkout --arch x86_64
+$evalos collect mykernel --run demo --tree /path/to/checkout --arch x86_64 \
+    --baseline-config /path/to/its.config
 $evalos decide prompts mykernel --run demo --out runs/demo/prompts.json
 # … one arbiter per prompt (references/adjudication.md) …
 $evalos decide reconcile mykernel --run demo

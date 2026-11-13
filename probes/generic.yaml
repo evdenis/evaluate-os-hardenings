@@ -36,10 +36,9 @@
 #                 reference evaluations, arbiters reading search hits did no
 #                 better than this constant and disagreed with each other.
 #   default_cap   a ceiling on D that the rubric states for every system:
-#                 `hardware-gated` (on only where the CPU has the feature, so
-#                 never "mandatory") or `per-process` (a facility processes
-#                 choose to use; scored on the kernel's own posture, so its
-#                 opt-in does not count against it)
+#                 `hardware-gated` (on only where the CPU has the feature or
+#                 the flaw, so never "mandatory") or `per-process` (a facility
+#                 processes choose to use; scored on the kernel's own posture)
 #   language_safe the mechanism is provided by construction when the kernel is
 #                 written in a memory-safe language (a tree fact, see facts.py):
 #                 the row is then present with D=3, A=3 and the S given here
@@ -327,6 +326,7 @@ C3a.2:
 
 C3b.1:
   definition: "Kernel page tables are separated from user page tables so kernel memory is not mapped while user code runs."
+  default_cap: {max: 2, reason: hardware-gated}
   requires_hw: [mmu, meltdown]
   probes:
     - {id: kpti, kind: regex, role: presence, spec: high, pattern: '\b(PAGE_TABLE_ISOLATION|MITIGATION_PAGE_TABLE_ISOLATION|X86_FEATURE_PTI|pti_(init|clone|check_boottime_disable|user_pagetable)|KPTI|kpti|UNMAP_KERNEL_AT_EL0|kaiser|KAISER|svs_(init|enable|pdir)|\bSVS\b|pmap_pti|pti_enable|cpu_meltdown|meltdown[_ ]?(mitig|vuln)|nopti|trampoline[_ ]?(pgd|cr3)|user_pcid|tramp_pg_dir|x86_kpti|page-table-isolation)\b'}
@@ -536,6 +536,7 @@ C7a.1:
 
 C7a.2:
   definition: "The kernel mitigates branch target injection: retpolines, IBRS or eIBRS, IBPB, branch-history clearing, return-stack filling."
+  default_cap: {max: 2, reason: hardware-gated}
   requires_hw: [speculation]
   probes:
     - {id: spectre-v2, kind: regex, role: presence, spec: high, pattern: '(?i)\b(retpoline|RETPOLINE|__x86_indirect_thunk|__x86_return_thunk|-mindirect-branch(=thunk(-extern|-inline)?)?|-mretpoline(-external-thunk)?|-mfunction-return=thunk|IBRS|eIBRS|IBPB|ibpb|SPEC_CTRL_(IBRS|STIBP|SSBD)|MSR_IA32_(SPEC_CTRL|PRED_CMD)|spectre[_ ]?v?2|SPECTRE_V2|branch[_ ]target[_ ]injection|retbleed|RETBLEED|RETHUNK|UNRET|untrain_ret|entry_ibpb|call[_ ]depth[_ ]track\w*|CALL_DEPTH_TRACKING|SRSO|srso_|BHI\b|bhi_|clear_bhb|BHB\b|spectre_bhb|X86_FEATURE_(RETPOLINE|IBRS|IBPB|RSB_|BHI_)|RSB[_ ]?(fill|stuff|clear|overwrite)\w*|FILL_RETURN_BUFFER|stuff_rsb|ARM64_(HARDEN_BRANCH_PREDICTOR|SPECTRE_V2|WORKAROUND_.*BHB)|SMCCC_ARCH_WORKAROUND_[13]|hw\.ibrs|machdep\.spectre_v2|cpu_stdext.*IBRS|x86_ras_fill|indirect[_ ]branch[_ ](predict|restrict)\w*|CVE-2017-5715)\b'}
@@ -564,6 +565,7 @@ C7b.1:
 
 C7b.2:
   definition: "The kernel mitigates L1 terminal fault: inverted page-table entries, flushing the L1 data cache when entering guests."
+  default_cap: {max: 2, reason: hardware-gated}
   requires_hw: [x86, speculation]
   probes:
     - {id: l1tf, kind: regex, role: presence, spec: high, pattern: '(?i)\b(l1tf|L1TF|X86_BUG_L1TF|l1tf_(mitigation|select_mitigation|pfn_limit)|L1D[_ ]?FLUSH|l1d_flush|MSR_IA32_FLUSH_CMD|L1D_FLUSH|vmx_l1d_flush|foreshadow|terminal[_ ]fault|PTE inversion|pte[_ ]?invert|protnone_mask|__pte_needs_invert|hw\.vmm\.vmx\.l1d_flush|machdep\.l1tf|CVE-2018-36(15|20|46)|ARCH_CAP_SKIP_VMENTRY_L1DFLUSH|flush_l1d)\b'}
@@ -571,6 +573,7 @@ C7b.2:
 
 C7c.1:
   definition: "The kernel clears microarchitectural buffers when leaving privileged code, or applies the corresponding controls, against data-sampling attacks."
+  default_cap: {max: 2, reason: hardware-gated}
   requires_hw: [x86, speculation]
   probes:
     - {id: mds, kind: regex, role: presence, spec: high, pattern: '(?i)\b(MDS\b|mds_(mitigation|select_mitigation|user_clear|idle_clear|clear_cpu_buffers)|X86_BUG_(MDS|TAA|MMIO_STALE_DATA|RFDS|GDS|SRBDS)|VERW|verw|CLEAR_CPU_BUFFERS|MD_CLEAR|X86_FEATURE_MD_CLEAR|taa_(mitigation|select_mitigation)|TSX_ASYNC_ABORT|tsx_async_abort|TSX_CTRL|tsx_(disable|init)|mmio_stale_data|MMIO_STALE_DATA|FB_CLEAR|rfds|RFDS|gather[_ ]data[_ ]sampling|\bGDS\b|srbds|microarchitectural[_ ]data[_ ]sampling|zombieload|RIDL|fallout|hw\.mds_disable|machdep\.(mds|taa)|mds_handler|CVE-2018-121(26|27|30)|CVE-2019-11(091|135))\b'}
