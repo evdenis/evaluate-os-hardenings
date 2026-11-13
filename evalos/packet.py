@@ -15,10 +15,17 @@ import json
 from collections.abc import Sequence
 from pathlib import Path
 
-from . import history, probes, rules
+from . import history, probes, rules, switches
+from .config.resolve import ConfigFacts
 
 SCHEMA = "evalos.packet/4"
 FACT_SCHEMA = "evalos.fact/1"
+DEFAULT_SCHEMA = "evalos.default/1"
+DEFAULT_PREFIX = "D-"
+# Hits restated in a default-state packet beyond those a switch touches.
+DEFAULT_CONTEXT_HITS = 4
+DEFAULT_LINES = 3
+DEFAULT_LINE_CHARS = 160
 FACT_PREFIX = "F-"
 FACT_TOP_FILES = {"surface": 10}
 FACT_EXCERPT_FILES = {"surface": 5}
@@ -340,6 +347,69 @@ def build_fact(
         "hits_by_role": by_role,
         "excerpts": _excerpts(repo, hits, by_role, FACT_EXCERPT_FILES) if to_vote else [],
         "proposals": {"fact": proposal, "adjudicate": ["answer"] if to_vote else []},
+    }
+    body["sha256"] = digest(body)
+    return body
+
+
+def build_default(
+    *,
+    os_id: str,
+    mechanism: str,
+    tax: dict,
+    entry: dict,
+    profile: probes.Profile,
+    presence: dict,
+    facts: ConfigFacts,
+    pins: dict,
+    baseline: list[dict],
+) -> dict:
+    """Assemble the default-state packet of one mechanism.
+
+    It restates the mechanism's in-target hits, each with what it is compiled
+    under, and lists the switches found on them with their state in the
+    evaluated baseline. The hit ids are those of the mechanism's own packet.
+    """
+    found, compiled = switches.analyse(facts, presence["hits"])
+    wanted = set(compiled)
+    for item in found:
+        wanted.update(gate["hid"] for gate in item["gates"])
+        wanted.update(item["named_in"])
+    context = 0
+    shown = []
+    for hit in presence["hits"]:
+        if not hit["in_target"] or hit["role"] not in switches.ROLES:
+            continue
+        is_context = hit["role"] == "presence" and context < DEFAULT_CONTEXT_HITS
+        context += hit["role"] == "presence"
+        if hit["hid"] not in wanted and not is_context:
+            continue
+        shown.append(
+            {
+                "hid": hit["hid"],
+                "role": hit["role"],
+                "path": hit["path"],
+                "lines": [[number, text[:DEFAULT_LINE_CHARS]] for number, text in hit["lines"]][
+                    :DEFAULT_LINES
+                ],
+                "compiled": compiled.get(hit["hid"], []),
+            }
+        )
+    body = {
+        "schema": DEFAULT_SCHEMA,
+        "kind": "default",
+        "key": {"os": os_id, "id": DEFAULT_PREFIX + mechanism},
+        "pins": pins,
+        "mechanism": {
+            "id": mechanism,
+            "name": tax["name"],
+            "definition": entry.get("definition"),
+            "default_cap": entry.get("default_cap"),
+        },
+        "target": {**_target(profile), "baseline_config": baseline},
+        "hits": shown,
+        "switches": found,
+        "proposals": {"adjudicate": ["switch", "active", "opt_in"]},
     }
     body["sha256"] = digest(body)
     return body

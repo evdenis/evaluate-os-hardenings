@@ -13,7 +13,8 @@ Settled by rule
   S          the catalogue's nominal strength of the mechanism class
   A          from D (see ``depth``)
   T_age, T_maintained   from history (see ``packet``)
-  D          derived from the arbiters' closed answers (see ``default_state``)
+  D          derived from the arbiters' closed answers about switches whose
+             state the program looked up (see ``default_state``, ``switches``)
 """
 
 from __future__ import annotations
@@ -169,8 +170,28 @@ def strength(entry: dict) -> int:
     return int(entry.get("strength", NOMINAL_STRENGTH))
 
 
-def default_state(switch: bool, baseline_on: bool) -> int:
-    """D from the two closed answers: is there a switch, and is it on."""
-    if not switch:
-        return 3
-    return 2 if baseline_on else 1
+def default_state(switch: bool, active: bool, opt_in: bool = False, cap: dict | None = None) -> int:
+    """D from closed answers about a mechanism that is present.
+
+    3  nothing turns it off: no supported switch
+    2  there is a switch and the mechanism is on in the evaluated baseline
+    1  there is a switch and the baseline leaves it off — or the mechanism is
+       built in but protects only what opts in (a process, a policy, a call
+       site)
+
+    ``cap`` carries the two conventions the rubric states for every system:
+    a mechanism that hardware gates is at most 2 (it is on only where the CPU
+    has the feature), and one that is by nature per-process is scored on the
+    kernel's own posture, so its opt-in does not count against it and it is
+    at most 2 as well.
+    """
+    per_process = bool(cap) and cap.get("reason") == "per-process"
+    if opt_in and not per_process:
+        value = 1
+    elif not switch:
+        value = 3
+    else:
+        value = 2 if active else 1
+    if cap:
+        value = min(value, int(cap["max"]))
+    return value

@@ -1,0 +1,486 @@
+"""The configuration readers, each on a small synthetic tree.
+
+Nothing here names a real kernel: every case is the file format itself.
+"""
+
+import tempfile
+import typing
+import unittest
+from pathlib import Path
+
+from evalos import probes, switches
+from evalos import workspace as ws
+from evalos.config import bsdconf, buildcond, cpp, features, kconfig, rustcfg
+from evalos.config.cond import all_of, dependence, needs, negate, sym
+from evalos.config.resolve import ConfigFacts, Option, State
+
+
+class ConditionTests(unittest.TestCase):
+    def test_only_an_option_that_matters_counts(self) -> None:
+        cond = all_of([sym("A"), negate(sym("B"))])
+        off = {"A": False, "B": False}.get
+        self.assertEqual(dependence(cond, "A", off), 1)
+        self.assertEqual(dependence(cond, "B", off), 0)  # A is off: B changes nothing
+        on = {"A": True, "B": False}.get
+        self.assertEqual(dependence(cond, "B", on), -1)
+
+    def test_an_unknown_guard_does_not_hide_an_option(self) -> None:
+        cond = all_of([negate(sym("HEADER_GUARD")), sym("A")])
+        self.assertEqual(dependence(cond, "A", {"A": True}.get), 1)
+
+    def test_what_stands_in_the_way_of_a_false_condition(self) -> None:
+        both_off = all_of([sym("A"), sym("B"), negate(sym("C"))])
+        self.assertEqual(
+            needs(both_off, True, {"A": False, "B": False, "C": False}.get), {("A", 1), ("B", 1)}
+        )
+        self.assertEqual(needs(both_off, True, {"A": True, "B": True, "C": True}.get), {("C", -1)})
+
+
+class PreprocessorTests(unittest.TestCase):
+    SOURCE = (
+        "#ifndef GUARD_H\n"  # 1
+        "#ifdef CONFIG_A\n"  # 2
+        "int a;\n"  # 3
+        "#elif IS_ENABLED(CONFIG_B) && !defined(CONFIG_C)\n"  # 4
+        "int b;\n"  # 5
+        "#else\n"  # 6
+        "int neither;\n"  # 7
+        "#endif\n"  # 8
+        "#if VERSION > 3\n"  # 9
+        "int versioned;\n"  # 10
+        "#endif\n"  # 11
+        "#endif\n"  # 12
+    )
+
+    def test_lines_carry_the_branch_they_sit_in(self) -> None:
+        conds = cpp.line_conditions(self.SOURCE)
+        state = {"CONFIG_A": False, "CONFIG_B": True, "CONFIG_C": False}.get
+        self.assertIs(conds[2].evaluate(state), False)
+        self.assertIsNone(conds[4].evaluate(state))  # true but for the unknown header guard
+        self.assertEqual(dependence(conds[4], "CONFIG_B", state), 1)
+        self.assertEqual(dependence(conds[4], "CONFIG_A", state), -1)
+        self.assertEqual(dependence(conds[4], "CONFIG_C", state), -1)
+        self.assertEqual(dependence(conds[6], "CONFIG_B", state), -1)
+        self.assertEqual(conds[9].names(), {"GUARD_H"})  # a version test names no option
+
+
+class KconfigTests(unittest.TestCase):
+    TEXT = (
+        "config ARCH_TOY\n"
+        "\tdef_bool y\n"
+        "\tselect HAVE_CANARY if WIDE\n"
+        "\n"
+        "config WIDE\n"
+        "\tdef_bool y\n"
+        "\n"
+        "config HAVE_CANARY\n"
+        "\tbool\n"
+        "\n"
+        "config CANARY\n"
+        '\tbool "Stack canaries"\n'
+        "\tdepends on HAVE_CANARY\n"
+        "\tdepends on $(cc-option,-fstack-protector)\n"
+        "\tdefault y\n"
+        "\thelp\n"
+        "\t  if you read this as an if block the parser is wrong\n"
+        "\n"
+        "config AUDIT\n"
+        '\tbool "Audit"\n'
+        "\n"
+        "config LIMIT\n"
+        '\tint "A limit"\n'
+        "\tdefault 16\n"
+        "\n"
+        "choice\n"
+        '\tprompt "Randomisation"\n'
+        "\tdefault RAND_NONE\n"
+        "config RAND_NONE\n"
+        '\tbool "none"\n'
+        "config RAND_FULL\n"
+        '\tbool "full"\n'
+        "endchoice\n"
+        "\n"
+        "if AUDIT\n"
+        "config AUDIT_TREE\n"
+        '\tbool "Audit trees"\n'
+        "\tdefault y\n"
+        "endif\n"
+    )
+
+    def setUp(self) -> None:
+        self.index = kconfig.Index()
+        self.index.add_file("Kconfig", self.TEXT)
+
+    def test_a_prompt_makes_a_symbol_settable(self) -> None:
+        self.assertTrue(self.index.symbols["CANARY"].settable)
+        self.assertFalse(self.index.symbols["HAVE_CANARY"].settable)
+        self.assertEqual(self.index.symbol_at("Kconfig", 14), "CANARY")
+        self.assertEqual(self.index.symbol_at("Kconfig", 17), "CANARY")  # help text
+
+    def test_defaults_dependencies_selects_and_choices(self) -> None:
+        value = self.index.evaluator({})
+        self.assertEqual(value("HAVE_CANARY")[0], True)  # selected
+        self.assertEqual(value("CANARY")[0], True)
+        self.assertEqual(value("AUDIT")[0], False)  # prompt, no default
+        self.assertEqual(value("AUDIT_TREE")[0], False)  # default y inside "if AUDIT"
+        self.assertEqual(value("RAND_NONE")[0], True)
+        self.assertEqual(value("RAND_FULL")[0], False)
+        self.assertEqual(self.index.evaluator({"AUDIT": True})("AUDIT_TREE")[0], True)
+
+    def test_dotconfig(self) -> None:
+        entries = kconfig.parse_dotconfig('CONFIG_A=y\n# CONFIG_B is not set\nCONFIG_C="x"\n')
+        self.assertEqual(entries, {"A": ("y", 1), "B": (None, 2), "C": ("x", 3)})
+        self.assertTrue(kconfig.looks_like_dotconfig("# CONFIG_B is not set\n"))
+
+
+class BsdTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.root = Path(tempfile.mkdtemp(prefix="evalos-bsd-"))
+        conf = self.root / "sys" / "arch" / "toy" / "conf"
+        conf.mkdir(parents=True)
+        (self.root / "sys" / "conf").mkdir()
+        (conf / "std.toy").write_text("options BASE\nselect kern\n")
+        (conf / "DEFAULTS").write_text("options FROM_DEFAULTS\n")
+        (conf / "GENERIC").write_text(
+            'include "arch/toy/conf/std.toy"\n'
+            "options  SVS            # on\n"
+            "options  PAX=1, ASLR\n"
+            "#options KASAN          # commented out\n"
+            "no options BASE\n"
+            "wd0 at ata? disable\n"
+            "sd0 at scsi?\n"
+        )
+
+    def test_machine_file(self) -> None:
+        path = self.root / "sys/arch/toy/conf/GENERIC"
+        machine = bsdconf.read_machine(self.root, path, "sys/arch/toy/conf/GENERIC")
+        self.assertEqual(machine.state("SVS")[0], True)
+        self.assertEqual(machine.state("ASLR")[0], True)
+        self.assertEqual(machine.state("FROM_DEFAULTS")[0], True)
+        self.assertEqual(
+            machine.state("KASAN"), (False, "commented out in sys/arch/toy/conf/GENERIC:4")
+        )
+        self.assertEqual(machine.state("BASE")[0], False)  # removed again
+        self.assertEqual(machine.state("NEVER")[0], False)
+        self.assertIn("sd", machine.enabled)
+        self.assertNotIn("wd", machine.enabled)
+        self.assertIn("kern", machine.standard)
+        self.assertEqual(
+            machine.files[1:], ["sys/arch/toy/conf/DEFAULTS", "sys/arch/toy/conf/std.toy"]
+        )
+
+    def test_declarations_and_file_lists(self) -> None:
+        files = bsdconf.FileList()
+        bsdconf.read_file_list(
+            "sys/conf/files",
+            "defflag opt_kasan.h KASAN\n"
+            "defparam PAX ASLR\n"
+            "file kern/subr_asan.c kasan\n"
+            "file kern/subr_pool.c kern & !kasan needs-flag\n",
+            "sys",
+            files,
+        )
+        bsdconf.read_file_list(
+            "sys/conf/files.toy",
+            'kern/subr_cov.c optional kcov \\\n\tcompile-with "x"\nkern/main.c standard\n',
+            "sys",
+            files,
+        )
+        self.assertEqual(sorted(files.declared), ["ASLR", "KASAN", "PAX"])
+        on = {"kern": True, "kasan": False, "kcov": False}.get
+        self.assertIs(files.conditions["sys/kern/subr_asan.c"][0].evaluate(on), False)
+        self.assertIs(files.conditions["sys/kern/subr_pool.c"][0].evaluate(on), True)
+        self.assertEqual(files.conditions["sys/kern/subr_cov.c"][0].names(), {"kcov"})
+        self.assertIs(files.conditions["sys/kern/main.c"][0].evaluate(on), True)
+        self.assertEqual(
+            bsdconf.read_options_list(
+                "sys/conf/options", "KASAN\topt_global.h\n# x\nDDB opt_ddb.h\n"
+            ),
+            {"KASAN": ("sys/conf/options", 1), "DDB": ("sys/conf/options", 3)},
+        )
+        self.assertEqual(
+            list(bsdconf.read_options_manual("share/man/man4/options.4", ".It Cd option DDB\n")),
+            ["DDB"],
+        )
+
+
+class BuildFileTests(unittest.TestCase):
+    def test_kbuild_rules(self) -> None:
+        text = (
+            "obj-y += always.o\n"
+            "obj-$(CONFIG_KASAN) += kasan/\n"
+            "obj-$(CONFIG_SIG) += sig.o\n"
+            "sig-$(CONFIG_SIG_FORCE) += force.o\n"
+            "ifeq ($(CONFIG_DEBUG),y)\n"
+            "CSRCS += debug.c\n"
+            "endif\n"
+        )
+        state = {"CONFIG_KASAN": False, "CONFIG_SIG": True, "CONFIG_SIG_FORCE": False}.get
+        rules = dict(
+            (stem, buildcond.object_conditions("Makefile", text, stem))
+            for stem in ("always", "kasan/", "force", "debug", "absent")
+        )
+        self.assertIs(rules["always"][0][0].evaluate(state), True)
+        self.assertEqual(rules["kasan/"][0][0].names(), {"CONFIG_KASAN"})
+        self.assertEqual(rules["force"][0][0].names(), {"CONFIG_SIG", "CONFIG_SIG_FORCE"})
+        self.assertEqual(rules["debug"][0][0].names(), {"CONFIG_DEBUG"})
+        self.assertEqual(rules["absent"], [])
+
+    def test_flag_lines_and_cmake_helpers(self) -> None:
+        make = "ifdef CONFIG_CANARY\nflags-$(CONFIG_STRONG) += -fstack-protector-strong\nendif\n"
+        self.assertEqual(
+            buildcond.line_condition("Makefile", make, 2).names(),
+            {"CONFIG_CANARY", "CONFIG_STRONG"},
+        )
+        cmake = "if(NOT CONFIG_FLAT)\nzephyr_sources_ifdef(CONFIG_CANARY\n  canary.c)\nendif()\n"
+        cond = buildcond.object_conditions("CMakeLists.txt", cmake, "canary")[0][0]
+        self.assertIs(cond.evaluate({"CONFIG_FLAT": True, "CONFIG_CANARY": True}.get), False)
+        self.assertIs(cond.evaluate({"CONFIG_FLAT": False, "CONFIG_CANARY": True}.get), True)
+
+
+class SmallFormatTests(unittest.TestCase):
+    def test_cargo(self) -> None:
+        text = (
+            '[features]\ndefault = ["acpi", "smp"] # x\n'
+            'acpi = []\nsmp = ["cpu"]\ncpu = []\npti = []\n'
+        )
+        known, enabled, lines = features.cargo_features(text)
+        self.assertEqual(sorted(known), ["acpi", "cpu", "pti", "smp"])
+        self.assertEqual(enabled, {"acpi", "smp", "cpu"})
+        self.assertEqual(lines["pti"], 6)
+        self.assertEqual(
+            features.cargo_requested(
+                '[dependencies]\nkernel = { path = "..", features = ["pti"] }\n'
+            ),
+            {"pti"},
+        )
+
+    def test_cmake_tables(self) -> None:
+        text = (
+            'config_option(KernelFast FASTPATH "fast path" DEFAULT ON)\n'
+            "config_option(\n    KernelMcs KERNEL_MCS\n"
+            '    "mixed (criticality) support"\n    DEFAULT OFF\n    DEPENDS "KernelFast"\n)\n'
+        )
+        found = {item["name"]: item for item in features.cmake_options(text)}
+        self.assertEqual(found["KernelFast"]["default"], "ON")
+        self.assertEqual(found["KernelMcs"]["c_name"], "CONFIG_KERNEL_MCS")
+        self.assertEqual(found["KernelMcs"]["default"], "OFF")
+        cache = features.cmake_cache(
+            'set(KernelFast OFF CACHE BOOL "")\ninclude(${X}/base.cmake)\n'
+        )
+        self.assertEqual(cache["KernelFast"][0], "OFF")
+        self.assertIs(features.cmake_truth("OFF"), False)
+
+    def test_default_macros(self) -> None:
+        text = (
+            "#ifndef GUARD_H\n#define GUARD_H\n"
+            "#ifndef configUSE_MPU\n    #define configUSE_MPU    0\n#endif\n"
+            "#ifndef configCHECK\n#define configCHECK ( 2U ) /* x */\n#endif\n"
+        )
+        self.assertEqual(
+            [(name, value) for name, value, _ in features.default_macros(text)],
+            [("configUSE_MPU", "0"), ("configCHECK", "( 2U )")],
+        )
+        self.assertIs(features.macro_truth("0"), False)
+        self.assertIs(features.macro_truth("( 2U )"), True)
+        self.assertIsNone(features.macro_truth("sizeof(x)"))
+
+    def test_rust_cfg(self) -> None:
+        text = (
+            '#[cfg(feature = "pti")]\n'  # 1
+            "pub fn map() {\n"  # 2
+            "    work();\n"  # 3
+            "}\n"  # 4
+            "pub fn always() {\n"  # 5
+            '    if cfg!(not(feature = "debug")) { quiet(); }\n'  # 6
+            "}\n"  # 7
+            '#[cfg(all(feature = "smp", target_arch = "x86_64"))]\n'  # 8
+            "static CPUS: usize = 4;\n"  # 9
+            "static AFTER: usize = 1;\n"  # 10
+        )
+        conds = rustcfg.line_conditions(text)
+        self.assertEqual(conds[2].names(), {"feature:pti"})
+        self.assertEqual(conds[4].names(), set())
+        self.assertEqual(dependence(conds[5], "feature:debug", {}.get), -1)
+        self.assertEqual(conds[8].names(), {"feature:smp"})
+        self.assertEqual(conds[9].names(), set())
+
+
+class FactsTests(unittest.TestCase):
+    """The resolver over whole (tiny) trees, and the switch list built on it."""
+
+    def _tree(self, files: dict[str, str]) -> Path:
+        root = Path(tempfile.mkdtemp(prefix="evalos-facts-"))
+        for name, text in files.items():
+            (root / name).parent.mkdir(parents=True, exist_ok=True)
+            (root / name).write_text(text)
+        return root
+
+    def _facts(
+        self, files: dict[str, str], baseline: list[str], arch: str = "x86_64"
+    ) -> ConfigFacts:
+        root = self._tree(files)
+        profile = probes.load_profile(ws.PROBES_DIR, arch)
+        return ConfigFacts(root, sorted(files), profile, [(name, root / name) for name in baseline])
+
+    KCONFIG_TREE: typing.ClassVar[dict[str, str]] = {
+        "Kconfig": (
+            'config CANARY\n\tbool "Stack canaries"\n\tdefault y\n\n'
+            'config KASAN\n\tbool "Sanitizer"\n\n'
+            "config HAVE_CANARY\n\tdef_bool y\n\n"
+            'config STACK_SIZE\n\tint "Stack size"\n\tdefault 4096\n'
+        ),
+        "kernel/Makefile": "obj-y += main.o\nobj-$(CONFIG_KASAN) += kasan.o\n",
+        "kernel/main.c": (
+            "#ifdef CONFIG_CANARY\nvoid __stack_chk_fail(void);\n#endif\n"
+            "#if defined(CONFIG_HAVE_CANARY)\nint probe;\n#endif\nint plain;\n"
+        ),
+        "kernel/kasan.c": "void check(void) {}\n",
+        "configs/full.config": "CONFIG_KASAN=y\n# CONFIG_CANARY is not set\n"
+        + "".join(f"CONFIG_PAD{n}=y\n" for n in range(kconfig.FULL_CONFIG_ENTRIES)),
+        "configs/fragment.config": "CONFIG_KASAN=y\n",
+    }
+
+    def test_a_full_configuration_states_everything(self) -> None:
+        facts = self._facts(self.KCONFIG_TREE, ["configs/full.config"])
+        canary = facts.option("CONFIG_CANARY")
+        assert canary is not None
+        self.assertEqual((canary.settable, facts.state(canary).state), (True, "off"))
+        self.assertIn("not set in configs/full.config:2", facts.state(canary).why)
+        self.assertFalse(_option(facts, "CONFIG_HAVE_CANARY").settable)  # no prompt
+        self.assertFalse(_option(facts, "CONFIG_STACK_SIZE").settable)  # a parameter
+        self.assertEqual(_state(facts, "CONFIG_HAVE_CANARY").state, "off")  # absent
+        self.assertIsNone(facts.option("CONFIG_UNDECLARED"))
+
+    def test_a_fragment_leaves_the_rest_to_declared_defaults(self) -> None:
+        facts = self._facts(self.KCONFIG_TREE, ["configs/fragment.config"])
+        self.assertEqual(_state(facts, "CONFIG_CANARY").state, "on")
+        self.assertIn("declared default y", _state(facts, "CONFIG_CANARY").why)
+        self.assertEqual(_state(facts, "CONFIG_KASAN").state, "on")
+        none = self._facts(self.KCONFIG_TREE, [])
+        self.assertEqual(_state(none, "CONFIG_KASAN").state, "off")
+
+    def test_guards_and_the_switch_list(self) -> None:
+        facts = self._facts(self.KCONFIG_TREE, ["configs/fragment.config"])
+        self.assertEqual(
+            [(g.option, g.polarity) for g in facts.guards("kernel/main.c", [2])],
+            [("CONFIG_CANARY", 1)],
+        )
+        self.assertEqual(facts.guards("kernel/main.c", [7]), [])
+        guards = facts.guards("kernel/kasan.c", [1])
+        self.assertEqual([(g.option, g.polarity) for g in guards], [("CONFIG_KASAN", 1)])
+        self.assertIn("build rule kernel/Makefile:2", guards[0].via)
+        hits = [
+            _hit("h01", "presence", "kernel/main.c", [(2, "void __stack_chk_fail(void);")]),
+            _hit("h02", "presence", "kernel/main.c", [(5, "int probe;")]),
+            _hit("h03", "enable", "Kconfig", [(1, "config CANARY")]),
+            _hit(
+                "h04", "presence", "kernel/kasan.c", [(1, "void check(void) {}")], in_target=False
+            ),
+        ]
+        found, compiled = switches.analyse(facts, hits)
+        self.assertEqual(
+            [(s["sid"], s["name"], s["state"]) for s in found], [("s1", "CONFIG_CANARY", "on")]
+        )
+        self.assertEqual(found[0]["gates"], [{"hid": "h01", "when": "set"}])
+        self.assertEqual(found[0]["named_in"], ["h03"])
+        # The internal symbol gates h02 but is not offered as a switch.
+        self.assertEqual(compiled["h02"][0]["option"], "CONFIG_HAVE_CANARY")
+        self.assertFalse(compiled["h02"][0]["settable"])
+
+    def test_bsd_tree(self) -> None:
+        files = {
+            "sys/conf/files": "defflag KASAN\nfile kern/subr_asan.c kasan\nfile kern/main.c\n",
+            "sys/conf/options": "DIAGNOSTIC\topt_global.h\n",
+            "sys/arch/toy/conf/GENERIC": (
+                "machine toy\nident GENERIC\noptions DIAGNOSTIC\n#options KASAN\nmaxusers 8\n"
+            ),
+            "sys/kern/subr_asan.c": "void asan(void) {}\n",
+            "sys/kern/main.c": (
+                "#ifdef DIAGNOSTIC\nvoid check(void);\n#endif\n#ifndef INSECURE\nint s;\n#endif\n"
+            ),
+        }
+        facts = self._facts(files, ["sys/arch/toy/conf/GENERIC"])
+        self.assertEqual(_state(facts, "KASAN").state, "off")
+        self.assertEqual(_state(facts, "DIAGNOSTIC").state, "on")
+        self.assertEqual(
+            [(g.option, g.polarity) for g in facts.guards("sys/kern/subr_asan.c", [1])],
+            [("KASAN", 1)],
+        )
+        self.assertEqual(
+            [(g.option, g.polarity) for g in facts.guards("sys/kern/main.c", [2])],
+            [("DIAGNOSTIC", 1)],
+        )
+        self.assertEqual(facts.guards("sys/kern/main.c", [5]), [])  # INSECURE is not declared
+        named = facts.named("sys/kern/main.c", [(1, "#ifdef DIAGNOSTIC"), (2, "DIAGNOSTIC check")])
+        self.assertEqual([option.key for option in named], ["DIAGNOSTIC"])
+
+    def test_cargo_cmake_and_default_macro_trees(self) -> None:
+        cargo = self._facts(
+            {
+                "Cargo.toml": '[features]\ndefault = ["smp"]\nsmp = []\npti = []\n',
+                "src/pti.rs": '#[cfg(feature = "pti")]\npub fn map() {\n    x();\n}\n',
+            },
+            ["Cargo.toml"],
+        )
+        self.assertEqual(
+            [(g.option, g.polarity) for g in cargo.guards("src/pti.rs", [3])], [("feature:pti", 1)]
+        )
+        self.assertEqual(_state(cargo, "feature:pti", "src/pti.rs").state, "off")
+        self.assertEqual(_state(cargo, "feature:smp", "src/pti.rs").state, "on")
+
+        cmake = self._facts(
+            {
+                "config.cmake": 'config_option(KernelPrinting PRINTING "print" DEFAULT ON)\n',
+                "configs/verified.cmake": 'set(KernelPrinting OFF CACHE BOOL "")\n',
+                "src/print.c": "#ifdef CONFIG_PRINTING\nvoid put(void);\n#endif\n",
+            },
+            ["configs/verified.cmake"],
+        )
+        self.assertEqual(
+            [(g.option, g.polarity) for g in cmake.guards("src/print.c", [2])],
+            [("KernelPrinting", 1)],
+        )
+        self.assertEqual(_state(cmake, "KernelPrinting").state, "off")
+
+        macros = self._facts(
+            {
+                "include/defaults.h": "#ifndef configUSE_MPU\n#define configUSE_MPU 0\n#endif\n",
+                "port.c": (
+                    "#if ( configUSE_MPU == 1 )\nvoid wrap(void);\n#endif\n"
+                    "#if configUSE_MPU\nint m;\n#endif\n"
+                ),
+                "Config.h": "#define configUSE_MPU 1\n",
+            },
+            ["Config.h"],
+        )
+        option = macros.option("configUSE_MPU")
+        assert option is not None
+        self.assertEqual((option.system, macros.state(option).state), ("cmacro", "on"))
+        self.assertEqual(
+            [(g.option, g.polarity) for g in macros.guards("port.c", [5])], [("configUSE_MPU", 1)]
+        )
+
+
+def _option(facts: ConfigFacts, name: str, near: str | None = None) -> Option:
+    option = facts.option(name, near)
+    assert option is not None, name
+    return option
+
+
+def _state(facts: ConfigFacts, name: str, near: str | None = None) -> State:
+    return facts.state(_option(facts, name, near))
+
+
+def _hit(hid: str, role: str, path: str, lines: list, in_target: bool = True) -> dict:
+    return {
+        "hid": hid,
+        "role": role,
+        "path": path,
+        "in_target": in_target,
+        "lines": [[number, text] for number, text in lines],
+    }
+
+
+if __name__ == "__main__":
+    unittest.main()

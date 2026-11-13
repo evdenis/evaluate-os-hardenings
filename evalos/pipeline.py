@@ -8,13 +8,15 @@ Running it twice over the same inputs writes the same bytes.
 
 from __future__ import annotations
 
+import hashlib
 import json
 from collections.abc import Sequence
 from pathlib import Path
 
 from . import catalog, doctor, facts, history, packet, probes, scoring_core
+from .config.resolve import ConfigFacts
 from .evidence import is_git_repo
-from .workspace import PROBES_DIR, Workspace
+from .workspace import PROBES_DIR, SKILL_ROOT, Workspace
 
 
 def run_dir(space: Workspace, run_id: str) -> Path:
@@ -40,6 +42,7 @@ def collect(
     *,
     arch: str,
     baseline: Sequence[str] = (),
+    baseline_config: Sequence[str] = (),
     tree: Path | None = None,
     review_date: str | None = None,
     mechanisms: list[str] | None = None,
@@ -49,8 +52,10 @@ def collect(
 
     The inputs are the tree at its checked-out commit and the description of
     the evaluated target: an architecture and, optionally, the baseline paths
-    (the evaluated board's directories). ``name`` only labels the output; no
-    behaviour depends on it.
+    (the evaluated board's directories) and baseline configuration files (what
+    "default" means for D: a ``.config``, a machine file, a cache script…;
+    inside the tree or not). ``name`` only labels the output; no behaviour
+    depends on it.
     """
     repo = tree or space.sources / name
     if not is_git_repo(repo):
@@ -71,11 +76,26 @@ def collect(
             or history.run_git(repo, "show", "-s", "--format=%cs", "HEAD").strip()
         )
 
+    config_files: list[tuple[str, Path]] = []
+    config_pins: list[dict] = []
+    for item in baseline_config:
+        path = next(
+            (base / item for base in (repo, Path.cwd(), SKILL_ROOT) if (base / item).is_file()),
+            None,
+        )
+        if path is None:
+            raise SystemExit(f"baseline configuration not found: {item}")
+        config_files.append((item, path))
+        config_pins.append({"path": item, "sha256": hashlib.sha256(path.read_bytes()).hexdigest()})
+
     profile = probes.load_profile(PROBES_DIR, arch, baseline)
     catalogue = probes.load_probes(PROBES_DIR)
     fact_catalogue = facts.load(PROBES_DIR)
     fact_of = facts.by_mechanism(fact_catalogue)
     files = probes.tracked_files(repo)
+    config_facts = ConfigFacts(repo, files, profile, config_files)
+    for pin in config_pins:
+        pin["kind"] = config_facts.baseline_kinds.get(pin["path"], "unrecognised")
     tree_info = facts.tree_facts(repo, files, profile)
     memory_safe = bool(tree_info["memory-safe-language"]["value"])
     tree_history = (
@@ -165,6 +185,7 @@ def collect(
 
     wanted = mechanisms or list(taxonomy["mechanisms"])
     index: dict[str, dict] = {}
+    default_index: dict[str, dict] = {}
     for mechanism in wanted:
         tax = taxonomy["mechanisms"][mechanism]
         entry = catalogue.get(mechanism, {"probes": []})
@@ -199,19 +220,47 @@ def collect(
             "adjudicate": data["proposals"]["adjudicate"],
             "bytes": store(data),
         }
+        if data["proposals"]["adjudicate"]:
+            # Whatever the vote on presence, the facts D rests on are fixed now.
+            default = packet.build_default(
+                os_id=name,
+                mechanism=mechanism,
+                tax=tax,
+                entry=entry,
+                profile=profile,
+                presence=data,
+                facts=config_facts,
+                pins={
+                    **shared_pins,
+                    "baseline_config": config_pins,
+                    "mechanism_sha256": packet.digest(packet.mechanism_view(tax, entry)),
+                    "presence_evidence": packet.evidence_digest(data),
+                },
+                baseline=[{"path": pin["path"], "kind": pin["kind"]} for pin in config_pins],
+            )
+            default_index[default["key"]["id"]] = {
+                "sha256": default["sha256"],
+                "switches": len(default["switches"]),
+                "adjudicate": default["proposals"]["adjudicate"],
+                "bytes": store(default),
+            }
 
     tools = doctor.tool_versions()
     manifest = {
         "schema": "evalos.run/3",
         "os": name,
-        "pins": {**shared_pins, **run_inputs},
+        "pins": {**shared_pins, **run_inputs, "baseline_config": config_pins},
         "tools": {key: tools[key] for key in ("git", "rg")},
         "skill": skill_version(),
         "tree": {**tree_info, "history": tree_history},
         "facts": fact_index,
         "packets": index,
+        "defaults": default_index,
         "packets_sha256": packet.digest(
-            {key: value["sha256"] for key, value in {**fact_index, **index}.items()}
+            {
+                key: value["sha256"]
+                for key, value in {**fact_index, **index, **default_index}.items()
+            }
         ),
     }
     (root / f"manifest-{name}.json").write_text(packet.canonical(manifest), encoding="utf-8")
@@ -245,7 +294,7 @@ def load_packet(space: Workspace, run_id: str, os_id: str, item: str) -> dict:
 def load_items(space: Workspace, run_id: str, os_id: str) -> tuple[dict, dict[str, dict]]:
     """The manifest and every packet of a run: facts first, then mechanisms."""
     manifest = load_manifest(space, run_id, os_id)
-    names = [*manifest.get("facts", {}), *manifest["packets"]]
+    names = [*manifest.get("facts", {}), *manifest["packets"], *manifest.get("defaults", {})]
     return manifest, {item: load_packet(space, run_id, os_id, item) for item in names}
 
 
@@ -257,9 +306,12 @@ def summary(manifest: dict) -> str:
         key = f"{item['presence']} ({item['rule']})"
         by_value[key] = by_value.get(key, 0) + 1
     facts_index = manifest.get("facts", {})
+    defaults = manifest.get("defaults", {})
     to_decide = sum(1 for item in packets.values() if item["adjudicate"])
     facts_to_decide = sum(1 for item in facts_index.values() if item["adjudicate"])
-    total_bytes = sum(item["bytes"] for item in [*packets.values(), *facts_index.values()])
+    total_bytes = sum(
+        item["bytes"] for item in [*packets.values(), *facts_index.values(), *defaults.values()]
+    )
     safe = manifest["tree"]["memory-safe-language"]
     lines = [
         f"{manifest['os']}: {len(packets)} mechanisms and {len(facts_index)} facts, "
@@ -267,6 +319,15 @@ def summary(manifest: dict) -> str:
         f"the arbiters; digest {manifest['packets_sha256'][:16]}",
         f"  memory-safe kernel language: {'yes' if safe['value'] else 'no'} "
         f"({safe['share_bp'] / 100:.1f}% of core code)",
+        "  baseline configuration: "
+        + (
+            ", ".join(
+                f"{pin['path']} ({pin['kind']})" for pin in manifest["pins"]["baseline_config"]
+            )
+            or "none given; declared defaults apply"
+        ),
+        f"  default-state packets: {len(defaults)}, "
+        f"{sum(1 for item in defaults.values() if item['switches'])} with a switch found",
     ]
     lines += [
         f"  fact {key.removeprefix('F-'):<22} {item['answer'] or 'to vote'} ({item['rule']})"

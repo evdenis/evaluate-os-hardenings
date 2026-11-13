@@ -22,6 +22,7 @@ def load(path: Path | None = None) -> dict[str, dict]:
         name: {
             "arch": entry["arch"],
             "baseline": list(entry.get("baseline") or []),
+            "baseline_config": list(entry.get("baseline_config") or []),
             "review_date": entry.get("review_date"),
             "role": entry.get("role", "dev"),
         }

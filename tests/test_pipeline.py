@@ -27,9 +27,15 @@ from evalos import workspace as ws
 from . import fixtures
 
 FILES = {
-    "kernel/guard.c": "void __stack_chk_fail(void) { panic(); }\nint stack_canary;\n",
+    "kernel/guard.c": (
+        "#ifdef CONFIG_STACKPROTECTOR\n"
+        "void __stack_chk_fail(void) { panic(); }\nint stack_canary;\n"
+        "#endif\n"
+    ),
     "kernel/main.c": "int main(void) { return 0; }\n",
     "Makefile": "CFLAGS += -fstack-protector-strong\n",
+    "Kconfig": 'config STACKPROTECTOR\n\tbool "Stack protector"\n\tdefault n\n',
+    "configs/toy.config": "CONFIG_STACKPROTECTOR=y\n",
     "arch/other/guard.c": "void __stack_chk_fail(void);\n",
     "tests/guard_test.c": "void __stack_chk_fail(void);\n",
 }
@@ -251,10 +257,20 @@ class PipelineTests(unittest.TestCase):
         )
 
     def test_scores_follow_from_closed_answers(self) -> None:
-        self.assertEqual(
-            [rules.default_state(*case) for case in ((False, False), (True, True), (True, False))],
-            [3, 2, 1],
-        )
+        cases = {
+            (False, False, False): 3,  # no switch
+            (True, True, False): 2,  # switch, on in the baseline
+            (True, False, False): 1,  # switch, off
+            (False, False, True): 1,  # built in, but protects only what opts in
+            (True, True, True): 1,
+        }
+        for (switch, active, opt_in), wanted in cases.items():
+            self.assertEqual(rules.default_state(switch, active, opt_in), wanted)
+        hardware = {"max": 2, "reason": "hardware-gated"}
+        self.assertEqual(rules.default_state(False, False, False, hardware), 2)
+        per_process = {"max": 2, "reason": "per-process"}
+        self.assertEqual(rules.default_state(False, False, True, per_process), 2)
+        self.assertEqual(rules.default_state(True, False, True, per_process), 1)
         self.assertEqual(rules.strength({}), 2)
         self.assertEqual(rules.strength({"strength": 3}), 3)
         self.assertEqual([rules.depth(d) for d in (1, 2, 3)], [2, 2, 3])
@@ -274,12 +290,19 @@ class PipelineTests(unittest.TestCase):
     # -- collect → decide → fill → check -------------------------------------
 
     def _collect(self, run: str) -> dict:
-        return pipeline.collect(self.space, self.taxonomy, "toy", run, arch="x86_64")
+        return pipeline.collect(
+            self.space,
+            self.taxonomy,
+            "toy",
+            run,
+            arch="x86_64",
+            baseline_config=["configs/toy.config"],
+        )
 
     def test_collect_is_byte_reproducible(self) -> None:
         first, second = self._collect("r1"), self._collect("r2")
         self.assertEqual(first["packets_sha256"], second["packets_sha256"])
-        for item in [*first["facts"], *first["packets"]]:
+        for item in [*first["facts"], *first["packets"], *first["defaults"]]:
             one = pipeline.packet_path(self.tmp / "runs" / "r1", "toy", item).read_bytes()
             two = pipeline.packet_path(self.tmp / "runs" / "r2", "toy", item).read_bytes()
             self.assertEqual(one, two)
@@ -296,6 +319,42 @@ class PipelineTests(unittest.TestCase):
         # scores, no notes about other systems.
         self.assertNotIn("peers", pkt)
         self.assertNotIn("scoring_notes", pkt["mechanism"])
+
+    def test_default_state_packets_carry_looked_up_facts(self) -> None:
+        manifest = self._collect("r9")
+        self.assertEqual(
+            [(pin["path"], pin["kind"]) for pin in manifest["pins"]["baseline_config"]],
+            [("configs/toy.config", "configuration fragment")],
+        )
+        self.assertEqual(list(manifest["defaults"]), ["D-C1a.1"])  # one per voted mechanism
+        pkt = pipeline.load_packet(self.space, "r9", "toy", "D-C1a.1")
+        self.assertTrue(packet.verify(pkt))
+        self.assertNotIn(str(self.tmp), json.dumps(pkt))
+        self.assertEqual(pkt["proposals"]["adjudicate"], ["switch", "active", "opt_in"])
+        switch = pkt["switches"][0]
+        # The option's own default is n; the baseline sets it, and that is what counts.
+        self.assertEqual(
+            (switch["sid"], switch["name"], switch["state"]), ("s1", "CONFIG_STACKPROTECTOR", "on")
+        )
+        self.assertIn("configs/toy.config:1", switch["why"])
+        self.assertEqual(switch["declared"], "Kconfig:1")
+        guarded = next(hit for hit in pkt["hits"] if hit["path"] == "kernel/guard.c")
+        self.assertIn({"hid": guarded["hid"], "when": "set"}, switch["gates"])
+        self.assertEqual(guarded["compiled"][0]["option"], "CONFIG_STACKPROTECTOR")
+        presence = pipeline.load_packet(self.space, "r9", "toy", "C1a.1")
+        self.assertIn(guarded["hid"], [hit["hid"] for hit in presence["hits"]])
+        # Without the baseline file the declared default applies, and only the
+        # default-state packet changes.
+        bare = pipeline.collect(self.space, self.taxonomy, "toy", "r10", arch="x86_64")
+        other = pipeline.load_packet(self.space, "r10", "toy", "D-C1a.1")
+        self.assertEqual(other["switches"][0]["state"], "off")
+        self.assertEqual(
+            packet.evidence_digest(pipeline.load_packet(self.space, "r10", "toy", "C1a.1")),
+            packet.evidence_digest(presence),
+        )
+        self.assertNotEqual(
+            bare["defaults"]["D-C1a.1"]["sha256"], manifest["defaults"]["D-C1a.1"]["sha256"]
+        )
 
     def test_collect_settles_what_needs_no_judgement(self) -> None:
         manifest = self._collect("r5")
@@ -337,6 +396,21 @@ class PipelineTests(unittest.TestCase):
         data.update(changes)
         return data
 
+    def _default(self, pkt: dict, slot: str, **changes) -> dict:
+        data = {
+            "schema": decide.SCHEMA,
+            "os": "toy",
+            "id": pkt["key"]["id"],
+            "arbiter": slot,
+            "packet_sha256": pkt["sha256"],
+            "switch": "s1",
+            "active": True,
+            "opt_in": False,
+            "gap": "none",
+        }
+        data.update(changes)
+        return data
+
     def test_answers_are_validated_against_their_packet(self) -> None:
         self._collect("r3")
         pkt = pipeline.load_packet(self.space, "r3", "toy", "C1a.1")
@@ -363,35 +437,67 @@ class PipelineTests(unittest.TestCase):
             any("settled by rule" in e for e in decide.validate({"id": "C1a.2"}, settled))
         )
 
+    def test_default_state_answers_are_closed(self) -> None:
+        self._collect("r11")
+        pkt = pipeline.load_packet(self.space, "r11", "toy", "D-C1a.1")
+        self.assertEqual(decide.validate(self._default(pkt, "v1"), pkt), [])
+        by_hit = self._default(pkt, "v1", switch=pkt["hits"][0]["hid"])
+        self.assertEqual(decide.validate(by_hit, pkt), [])  # a run-time setting shown in a hit
+        cases = {
+            "switch must be null, the id of a listed switch": {"switch": "s9"},
+            "active must be true or false": {"active": None},
+            "active must be null": {"switch": None},
+            "opt_in must be true or false": {"opt_in": "no"},
+            "gap must be one of": {"gap": "more"},
+        }
+        for expected, change in cases.items():
+            with self.subTest(expected):
+                errors = decide.validate(self._default(pkt, "v1", **change), pkt)
+                self.assertTrue(any(expected in e for e in errors), errors)
+        cells = {
+            2: self._default(pkt, "v1"),
+            1: self._default(pkt, "v1", active=False),
+            3: self._default(pkt, "v1", switch=None, active=None),
+        }
+        for wanted, answer in cells.items():
+            self.assertEqual(decide.resolved_cells(answer, pkt), {"D": wanted})
+        opted = self._default(pkt, "v1", opt_in=True)
+        self.assertEqual(decide.resolved_cells(opted, pkt), {"D": 1})
+
     def test_votes_are_aggregated_without_a_tie_breaker(self) -> None:
         self._collect("r6")
         pkt = pipeline.load_packet(self.space, "r6", "toy", "C1a.1")
-        always = self._answer(pkt, "v1", switch=None, baseline_on=None)  # D=3
-        usual = self._answer(pkt, "v2")  # D=2
+        default = pipeline.load_packet(self.space, "r6", "toy", "D-C1a.1")
+        here = self._answer(pkt, "v1")
         gone = self._answer(pkt, "v3", present=False, switch=None, baseline_on=None)
-        cells = decide.settle_mechanism(pkt, [always, usual, usual], None)
+        switched = self._default(default, "v1")  # D=2
+        always = self._default(default, "v2", switch=None, active=None)  # D=3
+
+        settled = decide.settle_default(default, [switched, always, switched])
+        self.assertEqual((settled["D"], settled["switch"]["name"]), (2, "CONFIG_STACKPROTECTOR"))
+        self.assertEqual(settled["switch"]["state"], "on")
+        self.assertEqual(decide.settle_default(default, [always, always, switched])["D"], 3)
+        self.assertNotIn("switch", decide.settle_default(default, [always, always, switched]))
+
+        cells = decide.settle_mechanism(pkt, [here, here, gone], None, settled)
         self.assertEqual(
             (cells["presence"], cells["D"], cells["S"], cells["A"]), ("present", 2, 2, 2)
         )
-        cells = decide.settle_mechanism(pkt, [always, always, usual], None)
-        self.assertEqual((cells["D"], cells["A"]), (3, 3))
-        # A switch cited in ordinary source is not a switch.
-        in_source = next(h for h in pkt["hits"] if h["path"] == "kernel/guard.c")["hid"]
-        self.assertFalse(decide.shows_switch(pkt, in_source))
-        self.assertTrue(decide.shows_switch(pkt, usual["switch"]))
-        loose = self._answer(pkt, "v1", switch=in_source)
-        self.assertEqual(decide.resolved_cells(loose, pkt)["D"], 3)
-        cells = decide.settle_mechanism(pkt, [usual, gone, gone], None)
+        with self.assertRaises(LookupError):  # present, but nobody was asked about D
+            decide.settle_mechanism(pkt, [here, here, here], None)
+        cells = decide.settle_mechanism(pkt, [here, gone, gone], None, settled)
         self.assertEqual((cells["presence"], cells["rule"]), ("absent", "R-P0-VOTE"))
         self.assertNotIn("D", cells)
         # An even split falls back on the rule's proposal (present, here).
-        self.assertEqual(decide.settle_mechanism(pkt, [usual, gone], None)["presence"], "present")
+        self.assertEqual(
+            decide.settle_mechanism(pkt, [here, gone], None, settled)["presence"], "present"
+        )
         # The surface does not exist: not applicable, whatever was voted.
         surfaced = {**pkt, "surface": {"fact": "kernel-heap", "answer": None}}
-        for votes in ([gone, gone, usual], [usual, usual, usual]):
-            cells = decide.settle_mechanism(surfaced, votes, {"answer": "no"})
+        for votes in ([gone, gone, here], [here, here, here]):
+            cells = decide.settle_mechanism(surfaced, votes, {"answer": "no"}, settled)
             self.assertEqual((cells["presence"], cells["rule"]), ("na", "R-NA-SURFACE"))
-        cells = decide.settle_mechanism(surfaced, [usual, usual, gone], {"answer": "yes"})
+        cells = decide.settle_mechanism(surfaced, [here, here, gone], {"answer": "yes"}, settled)
         self.assertEqual((cells["presence"], cells["fact"]), ("present", "kernel-heap"))
 
         fact = {"proposals": {"fact": {"answer": None, "rule": "R-FACT-VOTE"}}}
@@ -399,35 +505,64 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(decide.settle_fact(fact, [no, no, no])["answer"], "no")
         self.assertEqual(decide.settle_fact(fact, [no, yes, no])["answer"], "yes")
 
+    def test_default_state_is_asked_only_of_what_may_be_present(self) -> None:
+        self._collect("r8")
+        root = self.tmp / "runs" / "r8"
+        _, items = pipeline.load_items(self.space, "r8", "toy")
+        slots = decide.slots_for(3)
+        self.assertEqual(decide.pending(root, "toy", items, slots)["v1"], ["C1a.1", "D-C1a.1"])
+        gone = self._answer(items["C1a.1"], "v1", present=False, switch=None, baseline_on=None)
+        for slot in slots:
+            decide.write(root, {**gone, "arbiter": slot})
+        self.assertEqual(decide.pending(root, "toy", items, slots)["v1"], [])
+        result = decide.reconcile(root, "toy", items, slots)
+        self.assertEqual(result["unresolved"], [])
+        self.assertEqual(result["cells"]["C1a.1"]["presence"], "absent")
+
     def test_full_run_produces_an_evaluation_that_passes_every_gate(self) -> None:
         manifest = self._collect("r4")
         root = self.tmp / "runs" / "r4"
         _, items = pipeline.load_items(self.space, "r4", "toy")
         slots = decide.slots_for(3)
         todo = decide.pending(root, "toy", items, slots)
-        self.assertEqual(todo["v1"], ["C1a.1"])  # everything else was settled by rule
+        # Everything else was settled by rule.
+        self.assertEqual(todo["v1"], ["C1a.1", "D-C1a.1"])
         self.assertEqual(todo["v1"], todo["v3"])
-        self.assertEqual(decide.batches(items, {"C1a.1": 100}), [["C1a.1"]])
+        # Presence and default-state packets have different instructions.
+        self.assertEqual(
+            decide.batches(items, {"C1a.1": 100, "D-C1a.1": 50}), [["C1a.1"], ["D-C1a.1"]]
+        )
         self.assertEqual(decide.reconcile(root, "toy", items, slots)["unresolved"], ["C1a.1"])
 
-        pkt = items["C1a.1"]
-        answers = [
-            {key: value for key, value in self._answer(pkt, slot).items() if key != "schema"}
-            for slot in slots
-        ]
-        answers[1].update(switch=None, baseline_on=None)
+        pkt, default = items["C1a.1"], items["D-C1a.1"]
+        strip = lambda answer: {k: v for k, v in answer.items() if k != "schema"}  # noqa: E731
+        answers = [strip(self._answer(pkt, slot)) for slot in slots]
         for slot, answer in zip(slots, answers, strict=True):
             outcome = decide.submit(root, "toy", slot, items, [answer])
             self.assertEqual((outcome["stored"], outcome["problems"]), (["C1a.1"], {}))
         rejected = decide.submit(root, "toy", "v1", items, [{**answers[0], "gap": "all"}])
         self.assertIn("C1a.1", rejected["problems"])
+        # Present, so now its default state is owed.
+        self.assertEqual(decide.reconcile(root, "toy", items, slots)["unresolved"], ["D-C1a.1"])
+        self.assertEqual(decide.pending(root, "toy", items, slots)["v2"], ["D-C1a.1"])
+
+        defaults = [strip(self._default(default, slot)) for slot in slots]
+        defaults[1].update(switch=None, active=None)
+        briefs = {"presence": "brief-p", "default": "brief-d"}
+        for slot, answer in zip(slots, defaults, strict=True):
+            outcome = decide.submit(root, "toy", slot, items, [answer], briefs)
+            self.assertEqual((outcome["stored"], outcome["problems"]), (["D-C1a.1"], {}))
+        stored = decide.load(root, "toy", "v1", "D-C1a.1")
+        assert stored is not None
+        self.assertEqual(stored["brief_sha256"], "brief-d")
 
         result = decide.reconcile(root, "toy", items, slots)
         self.assertEqual(result["unresolved"], [])
         self.assertEqual(result["cells"]["C1a.1"]["D"], 2)
+        self.assertEqual(result["cells"]["C1a.1"]["switch"]["name"], "CONFIG_STACKPROTECTOR")
         self.assertEqual(result["agreement"]["presence"]["exact_pct"], 100.0)
         self.assertEqual(result["unanimous"]["D"]["unanimous_pct"], 0.0)
-        self.assertEqual([item["id"] for item in result["split"]], ["C1a.1"])
+        self.assertEqual([item["id"] for item in result["split"]], ["D-C1a.1"])
 
         evaluation = fill.build_evaluation(self.taxonomy, "toy", items, result["cells"], manifest)
         text = yaml_io.render_evaluation(evaluation)
@@ -443,11 +578,15 @@ class PipelineTests(unittest.TestCase):
             (1, 2, 2, 2, 3, 2, 2),
         )
         self.assertTrue(row["implementation"]["source_files"][0].startswith("kernel/guard.c:"))
+        self.assertIn(
+            "CONFIG_STACKPROTECTOR (on in the", row["implementation"]["config_options"][0]
+        )
+        self.assertIn("switch: CONFIG_STACKPROTECTOR", row["rationale"])
         self.assertEqual(row["commits"][0]["description"], "kernel: add stack canary")
         self.assertIn("target x86_64", yaml.safe_load(text)["default_config"])
 
-        # The same votes in another order, and a different majority vote text,
-        # give the same bytes: the YAML depends on the settled cells only.
+        # The same votes in another order give the same bytes: the YAML
+        # depends on the settled cells only.
         again = decide.reconcile(root, "toy", items, ("v3", "v1", "v2"))
         self.assertEqual(
             text,
@@ -457,25 +596,26 @@ class PipelineTests(unittest.TestCase):
         )
 
         # Answers carry over to another run when the evidence shown is the
-        # same, and not when the arbiters' instructions changed.
+        # same, and not when the instructions for that kind of packet changed.
         self._collect("r7")
         _, later = pipeline.load_items(self.space, "r7", "toy")
-        later["C1a.1"]["pins"]["review_date"] = "2026-02-02"
-        later["C1a.1"]["sha256"] = packet.digest(
-            {k: v for k, v in later["C1a.1"].items() if k != "sha256"}
+        later["D-C1a.1"]["pins"]["review_date"] = "2026-02-02"
+        later["D-C1a.1"]["sha256"] = packet.digest(
+            {k: v for k, v in later["D-C1a.1"].items() if k != "sha256"}
         )
-        self.assertNotEqual(later["C1a.1"]["sha256"], items["C1a.1"]["sha256"])
+        self.assertNotEqual(later["D-C1a.1"]["sha256"], items["D-C1a.1"]["sha256"])
         other = self.tmp / "runs" / "r7"
         for slot, answer in zip(slots, answers, strict=True):
-            decide.submit(root, "toy", slot, items, [answer], "brief-1")
-        outcome = decide.import_answers(root, items, other, "toy", later, slots, "brief-2")
-        self.assertEqual(outcome, {"imported": 0, "stale": 3})
-        outcome = decide.import_answers(root, items, other, "toy", later, slots, "brief-1")
+            decide.submit(root, "toy", slot, items, [answer], briefs)
+        changed = {"presence": "brief-p", "default": "brief-d2"}
+        outcome = decide.import_answers(root, items, other, "toy", later, slots, changed)
+        self.assertEqual(outcome, {"imported": 3, "stale": 3})  # presence only
+        outcome = decide.import_answers(root, items, other, "toy", later, slots, briefs)
         self.assertEqual(outcome, {"imported": 3, "stale": 0})
         self.assertEqual(decide.reconcile(other, "toy", later, slots)["cells"]["C1a.1"]["D"], 2)
-        carried = decide.load(other, "toy", "v1", "C1a.1")
+        carried = decide.load(other, "toy", "v1", "D-C1a.1")
         assert carried is not None
-        self.assertEqual(carried["carried_from"], items["C1a.1"]["sha256"])
+        self.assertEqual(carried["carried_from"], items["D-C1a.1"]["sha256"])
 
         # Two runs of one vote each: they differ exactly where the votes do.
         report = stability.measure(self.taxonomy, root, "toy", items, manifest, 1, slots)

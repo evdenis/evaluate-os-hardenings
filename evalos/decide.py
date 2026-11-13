@@ -9,12 +9,15 @@ applied to that exact evidence.
 Two kinds of packet are voted on:
 
 fact        does a surface exist in this kernel: ``yes`` or ``no``
-mechanism   is it present as the catalogue defines it, and if so two answers
-            about its default state: is there a switch, and is it on
+mechanism   is it present as the catalogue defines it
+default     for a mechanism that may be present: which of the switches the
+            program found controls it, is the mechanism on given the state
+            shown, and does it still need an opt-in
 
-Scores are not asked for. D is computed from the answers by a fixed table
-(``rules.default_state``); S is the catalogue's nominal value, A follows from
-D, T from history.
+Scores are not asked for. D is computed from the default-state answers by a
+fixed table (``rules.default_state``); S is the catalogue's nominal value, A
+follows from D, T from history. A mechanism packet still carries the two
+switch questions of an earlier protocol; they are no longer scored.
 Votes are combined without any arbiter seeing another: the majority for
 presence, the median for a score, and a surface is absent only if every vote
 says so. Which packets go into which batch, their order, and the exact text
@@ -24,18 +27,21 @@ of each arbiter's task are all computed (see ``brief``).
 from __future__ import annotations
 
 import json
-from functools import cache
 from itertools import combinations
 from pathlib import Path
 
-from . import diff, packet, probes, rules
-from .workspace import PROBES_DIR
+from . import diff, packet, rules
 
 SCHEMA = "evalos.decision/3"
 SLOTS = tuple(f"v{index}" for index in range(1, 7))
 DEFAULT_VOTES = 3
 # Cells compared between votes.
 VOTE_CELLS = ("answer", "presence", "D")
+DEFAULT_PREFIX = packet.DEFAULT_PREFIX
+DEFAULT_GAPS = ("none", "switch-not-shown", "state-not-shown")
+# Default-state packets are small: more of them fit what one arbiter reads.
+DEFAULT_BATCH_MAX_PACKETS = 40
+DEFAULT_BATCH_MAX_BYTES = 150_000
 YES, NO = "yes", "no"
 # What an arbiter may report as missing from a packet. Collected for catalogue
 # maintenance; never acted on inside a run.
@@ -92,6 +98,9 @@ def validate(decision: dict, pkt: dict) -> list[str]:
     if not needs_decision(pkt):
         errors.append("this packet is settled by rule; it takes no answer")
         return errors
+
+    if pkt["kind"] == "default":
+        return [*errors, *_validate_default(decision, pkt)]
     cited = _cited(decision, pkt, errors)
 
     if pkt["kind"] == "fact":
@@ -127,39 +136,41 @@ def validate(decision: dict, pkt: dict) -> list[str]:
     return errors
 
 
-@cache
-def _build_file():
-    return probes.scope_matcher(PROBES_DIR, "build")
-
-
-def shows_switch(pkt: dict, hid: str | None) -> bool:
-    """Whether a cited hit can show a switch at all.
-
-    Only a hit of an option probe (role ``enable``) or a hit in a build or
-    configuration file can. Arbiters also cite ordinary source lines as
-    switches — a board choosing one implementation, an optional argument — and
-    disagree with each other about those: over three kernels that was every
-    remaining difference in D between two runs, and counting them changed
-    agreement with reference evaluations by two cells in 37.
-    """
-    if hid is None:
-        return False
-    hit = next(item for item in pkt["hits"] if item["hid"] == hid)
-    return hit["role"] == "enable" or _build_file()(hit["path"])
+def _validate_default(decision: dict, pkt: dict) -> list[str]:
+    errors: list[str] = []
+    known = {item["sid"] for item in pkt["switches"]} | {hit["hid"] for hit in pkt["hits"]}
+    switch = decision.get("switch")
+    if switch is not None and switch not in known:
+        errors.append(
+            "switch must be null, the id of a listed switch (s1, s2, …) or the id of a hit "
+            "that shows a run-time setting"
+        )
+    active = decision.get("active")
+    if switch is None and active is not None:
+        errors.append("active must be null when there is no switch")
+    if switch is not None and not isinstance(active, bool):
+        errors.append("active must be true or false when a switch is given")
+    if not isinstance(decision.get("opt_in"), bool):
+        errors.append("opt_in must be true or false")
+    if decision.get("gap", "none") not in DEFAULT_GAPS:
+        errors.append(f"gap must be one of {DEFAULT_GAPS}")
+    return errors
 
 
 def resolved_cells(decision: dict, pkt: dict) -> dict:
     """The cell values one answer amounts to."""
     if pkt["kind"] == "fact":
         return {"answer": decision["answer"]}
-    if not decision["present"]:
-        return {"presence": rules.ABSENT}
-    return {
-        "presence": rules.PRESENT,
-        "D": rules.default_state(
-            shows_switch(pkt, decision["switch"]), bool(decision["baseline_on"])
-        ),
-    }
+    if pkt["kind"] == "default":
+        return {
+            "D": rules.default_state(
+                decision["switch"] is not None,
+                bool(decision["active"]),
+                bool(decision["opt_in"]),
+                pkt["mechanism"].get("default_cap"),
+            )
+        }
+    return {"presence": rules.PRESENT if decision["present"] else rules.ABSENT}
 
 
 def load(run_root: Path, os_id: str, slot: str, item: str) -> dict | None:
@@ -186,13 +197,13 @@ def submit(
     slot: str,
     items: dict[str, dict],
     answers: list,
-    brief_sha256: str | None = None,
+    briefs: dict[str, str] | None = None,
 ) -> dict:
     """Validate an arbiter's answers and store the ones that apply.
 
     Each answer is completed with the fields the arbiter does not choose
-    (schema, slot, packet hash) before it is validated, so an arbiter cannot
-    mislabel its own answer.
+    (schema, slot, packet hash, the hash of the instructions for that kind of
+    packet) before it is validated, so an arbiter cannot mislabel its answer.
     """
     stored: list[str] = []
     problems: dict[str, list[str]] = {}
@@ -207,7 +218,7 @@ def submit(
             "os": os_id,
             "arbiter": slot,
             "packet_sha256": pkt["sha256"],
-            "brief_sha256": brief_sha256,
+            "brief_sha256": (briefs or {}).get(batch_kind(pkt)),
         }
         errors = validate(decision, pkt)
         if errors:
@@ -225,7 +236,7 @@ def import_answers(
     os_id: str,
     items: dict[str, dict],
     slots: tuple[str, ...],
-    brief_sha256: str,
+    briefs: dict[str, str],
 ) -> dict[str, int]:
     """Carry over answers of another run that were given on identical evidence.
 
@@ -246,7 +257,8 @@ def import_answers(
             found = load(source_root, os_id, slot, item)
             if found is None:
                 continue
-            if same and found.get("brief_sha256") == brief_sha256 and usable(found, old):
+            unchanged = found.get("brief_sha256") == briefs.get(batch_kind(pkt))
+            if same and unchanged and usable(found, old):
                 carried = {
                     **found,
                     "packet_sha256": pkt["sha256"],
@@ -264,30 +276,57 @@ def import_answers(
 # ---------------------------------------------------------------------------
 
 
+def batch_kind(pkt: dict) -> str:
+    """Packets answered from the same instructions go in the same batches."""
+    return "default" if pkt["kind"] == "default" else "presence"
+
+
 def batches(items: dict[str, dict], sizes: dict[str, int]) -> list[list[str]]:
     """Split the packets that need answers into fixed batches.
 
-    Facts come first, then mechanisms in catalogue order, packed up to the
-    batch limits. The split depends only on the packets, never on which votes
-    already exist.
+    Facts come first, then mechanisms in catalogue order, then default-state
+    packets, each kind packed up to its own limits; a batch never mixes
+    presence and default-state packets, which have different instructions. The
+    split depends only on the packets, never on which votes already exist.
     """
     out: list[list[str]] = []
-    current: list[str] = []
-    current_bytes = 0
-    for item, pkt in items.items():
-        if not needs_decision(pkt):
-            continue
-        size = sizes.get(item, 0)
-        if current and (
-            len(current) >= BATCH_MAX_PACKETS or current_bytes + size > BATCH_MAX_BYTES
-        ):
+    for kind, max_packets, max_bytes in (
+        ("presence", BATCH_MAX_PACKETS, BATCH_MAX_BYTES),
+        ("default", DEFAULT_BATCH_MAX_PACKETS, DEFAULT_BATCH_MAX_BYTES),
+    ):
+        current: list[str] = []
+        current_bytes = 0
+        for item, pkt in items.items():
+            if not needs_decision(pkt) or batch_kind(pkt) != kind:
+                continue
+            size = sizes.get(item, 0)
+            if current and (len(current) >= max_packets or current_bytes + size > max_bytes):
+                out.append(current)
+                current, current_bytes = [], 0
+            current.append(item)
+            current_bytes += size
+        if current:
             out.append(current)
-            current, current_bytes = [], 0
-        current.append(item)
-        current_bytes += size
-    if current:
-        out.append(current)
     return out
+
+
+def possibly_present(run_root: Path, os_id: str, items: dict[str, dict], default_id: str) -> bool:
+    """Whether a default-state packet can still matter.
+
+    It cannot once presence votes are on file and none of them finds the
+    mechanism: D is asked only about what may be present. With no presence
+    vote yet the answer is yes, so both kinds can be voted on at once.
+    """
+    mechanism = default_id[len(DEFAULT_PREFIX) :]
+    pkt = items.get(mechanism)
+    if pkt is None:
+        return True
+    votes = [
+        found
+        for slot in SLOTS
+        if usable(found := load(run_root, os_id, slot, mechanism), pkt) and found is not None
+    ]
+    return not votes or any(vote["present"] for vote in votes)
 
 
 def pending(
@@ -297,6 +336,8 @@ def pending(
     out: dict[str, list[str]] = {slot: [] for slot in slots}
     for item, pkt in items.items():
         if not needs_decision(pkt):
+            continue
+        if pkt["kind"] == "default" and not possibly_present(run_root, os_id, items, item):
             continue
         for slot in slots:
             if not usable(load(run_root, os_id, slot, item), pkt):
@@ -325,8 +366,36 @@ def settle_fact(pkt: dict, votes: list[dict]) -> dict:
     return {"answer": answer, "rule": "R-FACT-VOTE", "yes_votes": answers.count(YES)}
 
 
-def settle_mechanism(pkt: dict, votes: list[dict], fact: dict | None) -> dict:
-    """Settle every cell of one mechanism from its packet, its votes and its fact."""
+def settle_default(pkt: dict, votes: list[dict]) -> dict:
+    """D of a present mechanism from its default-state votes, with the switch
+    most of the votes behind that value named."""
+    values = [resolved_cells(vote, pkt)["D"] for vote in votes]
+    settled = _median(values)
+    names = {item["sid"]: item for item in pkt["switches"]}
+    behind: dict[str, int] = {}
+    for vote, value in zip(votes, values, strict=True):
+        if value == settled and vote["switch"] is not None:
+            behind[vote["switch"]] = behind.get(vote["switch"], 0) + 1
+    out: dict = {"D": settled, "opt_in_votes": sum(bool(vote["opt_in"]) for vote in votes)}
+    if behind:
+        chosen = min(behind, key=lambda key: (-behind[key], key))
+        if chosen in names:
+            out["switch"] = {
+                "name": names[chosen]["name"],
+                "state": names[chosen]["state"],
+                "why": names[chosen]["why"],
+            }
+        else:
+            hit = next(hit for hit in pkt["hits"] if hit["hid"] == chosen)
+            out["switch"] = {"name": f"run-time setting in {hit['path']}", "state": None, "why": ""}
+    return out
+
+
+def settle_mechanism(
+    pkt: dict, votes: list[dict], fact: dict | None, default: dict | None = None
+) -> dict:
+    """Settle every cell of one mechanism from its packet, its votes, its fact
+    and, when it is voted present, its settled default state."""
     proposals = pkt["proposals"]
     proposal = proposals["presence"]
     cells: dict = {"rule": proposal["rule"]}
@@ -349,7 +418,9 @@ def settle_mechanism(pkt: dict, votes: list[dict], fact: dict | None) -> dict:
             presence = rules.PRESENT if 2 * len(yes) > len(answers) else rules.ABSENT
         cells["present_votes"] = len(yes)
         if presence == rules.PRESENT:
-            cells["D"] = _median([c["D"] for c in yes] or [2])
+            if default is None:
+                raise LookupError("a mechanism voted present has no settled default state")
+            cells.update(default)
             cells["S"] = proposals["S"]["value"]
             cells["rule"] = "R-P1-VOTE"
         else:
@@ -373,7 +444,10 @@ def reconcile(run_root: Path, os_id: str, items: dict[str, dict], slots: tuple[s
             continue
         decisions = [load(run_root, os_id, slot, item) for slot in slots]
         if not all(usable(decision, pkt) for decision in decisions):
-            unresolved.append(item)
+            # A default-state packet is only owed votes if its mechanism turns
+            # out present; that is checked below.
+            if pkt["kind"] != "default":
+                unresolved.append(item)
             continue
         found = [decision for decision in decisions if decision is not None]
         votes_of[item] = found
@@ -397,7 +471,14 @@ def reconcile(run_root: Path, os_id: str, items: dict[str, dict], slots: tuple[s
             if fact is None:  # its fact is still waiting for votes
                 unresolved.append(item)
                 continue
-        cells[item] = settle_mechanism(pkt, votes_of.get(item, []), fact)
+        default_id = DEFAULT_PREFIX + item
+        default = None
+        if default_id in votes_of:
+            default = settle_default(items[default_id], votes_of[default_id])
+        try:
+            cells[item] = settle_mechanism(pkt, votes_of.get(item, []), fact, default)
+        except LookupError:
+            unresolved.append(default_id)
 
     split = []
     for item in votes_of:
@@ -419,8 +500,7 @@ def reconcile(run_root: Path, os_id: str, items: dict[str, dict], slots: tuple[s
 def pairwise_agreement(per_vote: dict[str, dict[str, dict]]) -> dict:
     """Agreement between every pair of votes, pooled, per cell.
 
-    A score is compared only where both votes say present, so its figure is
-    about the score and not about presence again.
+    Presence is compared on mechanism packets, D on default-state packets.
     """
     pairs: dict[str, list[tuple]] = {cell: [] for cell in VOTE_CELLS}
     for first, second in combinations(sorted(per_vote), 2):

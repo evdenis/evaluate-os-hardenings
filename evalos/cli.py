@@ -11,6 +11,7 @@ from typing import Any
 from . import (
     __version__,
     baseline,
+    bench_default,
     bench_external,
     bench_history,
     bench_retrieval,
@@ -274,6 +275,50 @@ def cmd_bench_status(args: argparse.Namespace, space: ws.Workspace) -> int:
     return 0
 
 
+def cmd_bench_default(args: argparse.Namespace, space: ws.Workspace) -> int:
+    taxonomy = _taxonomy(space)
+    eval_dir = space.require_golden()
+    known = targets.load(args.targets)
+    results = []
+    for os_id in args.os_ids:
+        target = targets.require(known, os_id)
+        repo = space.sources / os_id
+        run_id = f"{args.run_prefix}-{os_id}"
+        _, items = _items(space, run_id, os_id)
+        baseline = []
+        for item in target["baseline_config"]:
+            path = next(
+                (
+                    base / item
+                    for base in (repo, Path.cwd(), ws.SKILL_ROOT)
+                    if (base / item).is_file()
+                ),
+                None,
+            )
+            if path is not None:
+                baseline.append((item, path))
+        results.append(
+            bench_default.check_os(
+                taxonomy,
+                eval_dir,
+                repo,
+                probes.load_profile(ws.PROBES_DIR, target["arch"], target["baseline"]),
+                baseline,
+                pipeline.run_dir(space, run_id),
+                os_id,
+                items,
+            )
+        )
+    if args.out is not None:
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(
+            json.dumps(results, indent=1, ensure_ascii=False, sort_keys=True) + "\n",
+            encoding="utf-8",
+        )
+    print(bench_default.format_report(results))
+    return 0
+
+
 def cmd_probes_lint(args: argparse.Namespace, space: ws.Workspace) -> int:
     problems = probes.lint(ws.PROBES_DIR)
     for problem in problems:
@@ -377,9 +422,11 @@ def _items(space: ws.Workspace, run_id: str, os_id: str) -> tuple[dict, dict[str
 def cmd_collect(args: argparse.Namespace, space: ws.Workspace) -> int:
     taxonomy = _taxonomy(space)
     arch, baseline, review_date = args.arch, args.baseline or [], args.review_date
+    baseline_config = args.baseline_config or []
     if arch is None:
         target = targets.require(targets.load(args.targets), args.os_id)
         arch, baseline = target["arch"], target["baseline"]
+        baseline_config = baseline_config or target["baseline_config"]
         review_date = review_date or target["review_date"]
     manifest = pipeline.collect(
         space,
@@ -388,6 +435,7 @@ def cmd_collect(args: argparse.Namespace, space: ws.Workspace) -> int:
         args.run,
         arch=arch,
         baseline=baseline,
+        baseline_config=baseline_config,
         tree=args.tree,
         review_date=review_date,
         mechanisms=args.mechanism or None,
@@ -451,7 +499,7 @@ def cmd_decide(args: argparse.Namespace, space: ws.Workspace) -> int:
         if not isinstance(items, list):
             print("the answers file must hold one JSON array")
             return 1
-        outcome = decide.submit(root, args.os_id, args.vote, packets, items, brief.brief_sha256())
+        outcome = decide.submit(root, args.os_id, args.vote, packets, items, brief.brief_hashes())
         for mechanism, errors in outcome["problems"].items():
             for error in errors:
                 print(f"{mechanism}: {error}")
@@ -474,7 +522,7 @@ def cmd_decide(args: argparse.Namespace, space: ws.Workspace) -> int:
             args.os_id,
             packets,
             slots,
-            brief.brief_sha256(),
+            brief.brief_hashes(),
         )
         print(
             f"imported {outcome['imported']} answers given on identical evidence; "
@@ -643,6 +691,14 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--json", action="store_true")
     p.set_defaults(func=cmd_bench_status)
 
+    p = sub.add_parser(
+        "bench-default", help="check option states, switch recall and D without a model"
+    )
+    p.add_argument("os_ids", nargs="+")
+    p.add_argument("--run-prefix", required=True, help="runs are named <prefix>-<os>")
+    p.add_argument("--out", type=Path, help="write the full per-row JSON here")
+    p.set_defaults(func=cmd_bench_default)
+
     p = sub.add_parser("probes-lint", help="check that every probe pattern compiles")
     p.set_defaults(func=cmd_probes_lint)
 
@@ -655,6 +711,13 @@ def build_parser() -> argparse.ArgumentParser:
         "--baseline",
         action="append",
         help="in-tree path of the evaluated board, SoC or configuration (repeatable)",
+    )
+    p.add_argument(
+        "--baseline-config",
+        action="append",
+        help="configuration file that defines the evaluated baseline for D: a .config or "
+        "fragment, a BSD machine file, a CMake cache script, a Cargo manifest, a C config "
+        "header; in the tree or not (repeatable)",
     )
     p.add_argument("--review-date", help="date T is bucketed against (default: commit date)")
     p.add_argument("--mechanism", action="append", help="limit to these mechanism ids")

@@ -15,12 +15,19 @@ from pathlib import Path
 from . import decide
 from .workspace import SKILL_ROOT
 
-BRIEF_FILE = SKILL_ROOT / "references" / "arbiter-brief.md"
+BRIEF_FILES = {
+    "presence": SKILL_ROOT / "references" / "arbiter-brief.md",
+    "default": SKILL_ROOT / "references" / "arbiter-brief-default.md",
+}
 
 
-def brief_sha256() -> str:
+def brief_sha256(kind: str = "presence") -> str:
     """Hash of the arbiters' instructions; an answer is tied to the text it was given."""
-    return hashlib.sha256(BRIEF_FILE.read_bytes()).hexdigest()
+    return hashlib.sha256(BRIEF_FILES[kind].read_bytes()).hexdigest()
+
+
+def brief_hashes() -> dict[str, str]:
+    return {kind: brief_sha256(kind) for kind in BRIEF_FILES}
 
 
 def brief_dir(run_root: Path, os_id: str) -> Path:
@@ -75,8 +82,59 @@ def _target_line(pkt: dict) -> str:
     )
 
 
+def _render_default(pkt: dict) -> str:
+    mech = pkt["mechanism"]
+    baseline = pkt["target"]["baseline_config"]
+    lines = [
+        f"# {pkt['key']['id']} — default state of: {mech['name']}",
+        "",
+        f"- definition: {mech['definition']}",
+        _target_line(pkt),
+        "- baseline configuration: "
+        + (
+            ", ".join(f"{item['path']} ({item['kind']})" for item in baseline)
+            or "none given; each option's declared default applies"
+        ),
+        "",
+        "## Where the mechanism was found",
+        "",
+    ]
+    for hit in pkt["hits"]:
+        lines.append(f"- **{hit['hid']}** [{hit['role']}] `{hit['path']}`")
+        for number, text in hit["lines"]:
+            lines.append(f"    - L{number}: `{text}`")
+        for item in hit["compiled"]:
+            kind = "" if item["settable"] else " (internal symbol, not a user switch)"
+            lines.append(
+                f"    - compiled only when `{item['option']}` is {item['when']}{kind}; "
+                f"in the baseline it is {item['state']} ({item['via']})"
+            )
+    lines += ["", "## Switches the program found", ""]
+    if not pkt["switches"]:
+        lines.append("None: no user-settable option gates these hits or is named on them.")
+    for item in pkt["switches"]:
+        relation = []
+        if item["gates"]:
+            relation.append(
+                "gates "
+                + ", ".join(f"{gate['hid']} (when {gate['when']})" for gate in item["gates"])
+            )
+        if item["named_in"]:
+            relation.append("named in " + ", ".join(item["named_in"]))
+        declared = (
+            f"declared at {item['declared']}" if item["declared"] else "not declared in a list"
+        )
+        lines.append(
+            f"- **{item['sid']}** `{item['name']}` — {item['text']}; {declared}; "
+            f"**in the baseline: {item['state']}** ({item['why']}); " + "; ".join(relation)
+        )
+    return "\n".join(lines).rstrip() + "\n"
+
+
 def render(pkt: dict) -> str:
     """Render a packet as the text an arbiter reads."""
+    if pkt["kind"] == "default":
+        return _render_default(pkt)
     if pkt["kind"] == "fact":
         fact = pkt["fact"]
         lines = [
@@ -137,10 +195,11 @@ def prompts(
         if not wanted:
             continue
         answers = answers_path(run_root, os_id, slot, index)
+        instructions = BRIEF_FILES[decide.batch_kind(packets[batch[0]])]
         files = "\n".join(f"- {brief_dir(run_root, os_id) / (m + '.md')}" for m in wanted)
         task = (
             f"You are an independent arbiter scoring kernel hardening mechanisms from fixed "
-            f"evidence. Read the instructions in {BRIEF_FILE} first and follow them exactly.\n\n"
+            f"evidence. Read the instructions in {instructions} first and follow them exactly.\n\n"
             f"Then read these {len(wanted)} evidence packets:\n{files}\n\n"
             f"Use nothing else: no other files, no source tree, no web, no memory of this "
             f"system.\n\n"

@@ -35,6 +35,11 @@
 #                 Strength is not judged per implementation: measured against
 #                 reference evaluations, arbiters reading search hits did no
 #                 better than this constant and disagreed with each other.
+#   default_cap   a ceiling on D that the rubric states for every system:
+#                 `hardware-gated` (on only where the CPU has the feature, so
+#                 never "mandatory") or `per-process` (a facility processes
+#                 choose to use; scored on the kernel's own posture, so its
+#                 opt-in does not count against it)
 #   language_safe the mechanism is provided by construction when the kernel is
 #                 written in a memory-safe language (a tree fact, see facts.py):
 #                 the row is then present with D=3, A=3 and the S given here
@@ -202,6 +207,7 @@ C1e.3:
 
 C1e.4:
   definition: "The processor is set so the kernel cannot execute memory belonging to user space (SMEP, PXN or an equivalent privileged-execute-never control)."
+  default_cap: {max: 2, reason: hardware-gated}
   strength: 3
   probes:
     - {id: smep, kind: regex, role: presence, spec: high, pattern: '\b(X86_(FEATURE|CR4)_SMEP|CR4_SMEP|CPUID.*SMEP|cpu_feature.*SMEP|SMEP\b|PXN\b|PTE_PXN|TTBR.*PXN|ARM64_.*PXN|HPD|SCTLR.*(WXN|UWXN)|ARCH_MMU_FLAG_.*USER.*EXEC|pmap_.*smep|PG_.*PXN|sstatus.*SUM|MMU_.*PXN)'}
@@ -329,6 +335,7 @@ C3b.1:
 
 C3b.2:
   definition: "The processor is set so the kernel cannot read or write user memory except through explicit, bracketed copy routines (SMAP, PAN or an equivalent)."
+  default_cap: {max: 2, reason: hardware-gated}
   strength: 3
   requires_hw: [mmu]
   probes:
@@ -376,6 +383,7 @@ C4.2:
 
 C4.3:
   definition: "A process's access to system calls can be reduced, or the system-call surface is closed by design: per-process filters or promises, or a fixed set of calls that is validated at entry and cannot be extended at run time."
+  default_cap: {max: 2, reason: per-process}
   probes:
     - {id: syscall-filter, kind: regex, role: presence, spec: high, pattern: '\b(seccomp|SECCOMP_(MODE_FILTER|RET_KILL|FILTER)|__secure_computing|prctl\(PR_SET_SECCOMP|pledge|sys_pledge|pledge_(syscall|fail|namei)|unveil|sys_unveil|capsicum|cap_enter|IN_CAPABILITY_MODE|sysfilter|syscall[_ ]?(filter|allowlist|whitelist|mask|restrict)\w*|landlock|SECURITY_LANDLOCK|SyscallFilter|syscall_driver_lookup|K_SYSCALL_LIMIT|z_syscall_verify|pinsyscall|job[_ ]policy|ZX_POL_[A-Z_]+|JobPolicy)\b'}
     - {id: syscall-surface, kind: regex, role: surface, spec: low, pattern: '\b(SYSCALL_DEFINE\d|sys_call_table|syscall_table|sysent|SYSCALL_ENTRY|svc_handler|handleSyscall|z_mrsh_|syscall_handler|do_syscall(_64)?|x86_syscall|arm64_syscall)\b'}

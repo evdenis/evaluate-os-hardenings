@@ -1,0 +1,358 @@
+"""BSD config(8): machine description files, option declarations, file lists.
+
+Three kinds of file, recognised by content:
+
+machine file   ``options FOO`` / ``device bar`` lines describing one kernel
+               (``GENERIC``). Includes are followed; a ``DEFAULTS`` file in the
+               same directory is read first, as config(8) does. An option a
+               machine file does not mention is off.
+options list   one declared option per line with the header it is written to
+               (``KASAN  opt_global.h``), or ``defflag`` / ``defparam`` /
+               ``defopt`` lines inside a file list.
+file list      which source files are built, each under a condition over
+               option and attribute names (``file kern/subr_asan.c kasan`` or
+               ``kern/subr_asan.c optional kasan``).
+
+Attribute names in file lists are lower-case; the options that provide them
+are written upper-case in machine files. Matching is case-insensitive, as in
+config(8).
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from .cond import TRUE, UNKNOWN, Cond, all_of, any_of, negate, sym
+
+_MACHINE_RE = re.compile(
+    r"^\s*(options?|device|pseudo-device|machine|ident|maxusers|cpu|makeoptions?)\s+\S", re.M
+)
+_NAME_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+# Words that end the condition of a file-list entry.
+_FILE_TAIL = (
+    "needs-flag",
+    "needs-count",
+    "compile-with",
+    "no-obj",
+    "no-implicit-rule",
+    "dependency",
+    "clean",
+    "before-depend",
+    "local",
+    "obj-prefix",
+    "warning",
+    "no-ctfconvert",
+    "profiling-routine",
+)
+
+
+def looks_like_machine_file(text: str) -> bool:
+    return len(_MACHINE_RE.findall(text[:40000])) >= 3
+
+
+@dataclass
+class Machine:
+    """What a machine file, with its includes, turns on."""
+
+    enabled: dict[str, tuple[str, int]] = field(default_factory=dict)  # lower name -> (file, line)
+    standard: set[str] = field(default_factory=set)  # selected unconditionally, not a switch
+    commented: dict[str, tuple[str, int]] = field(default_factory=dict)
+    removed: dict[str, tuple[str, int]] = field(default_factory=dict)
+    names: dict[str, str] = field(default_factory=dict)  # lower -> as written
+    files: list[str] = field(default_factory=list)
+
+    def state(self, name: str) -> tuple[bool, str]:
+        key = name.lower()
+        if key in self.enabled:
+            path, line = self.enabled[key]
+            return True, f"set in {path}:{line}"
+        if key in self.removed:
+            path, line = self.removed[key]
+            return False, f"removed in {path}:{line}"
+        if key in self.commented:
+            path, line = self.commented[key]
+            return False, f"commented out in {path}:{line}"
+        return False, "not in the baseline machine file"
+
+
+def read_machine(root: Path, path: Path, label: str, machine: Machine | None = None) -> Machine:
+    """Read a machine file and everything it includes.
+
+    ``root`` bounds where includes may resolve (the tree); ``label`` is how the
+    file is named in provenance strings.
+    """
+    machine = machine or Machine()
+    seen = {entry for entry in machine.files}
+    if label in seen or not path.is_file():
+        return machine
+    machine.files.append(label)
+    defaults = path.parent / "DEFAULTS"
+    if path.name != "DEFAULTS" and defaults.is_file():
+        read_machine(root, defaults, _relabel(label, "DEFAULTS"), machine)
+    for number, raw in enumerate(path.read_text(errors="replace").splitlines(), start=1):
+        commented = raw.lstrip().startswith("#")
+        # "#options FOO  # why" is an option left out; the trailing remark is prose.
+        body = raw.lstrip().lstrip("#") if commented else raw
+        body = body.split("#", 1)[0].strip()
+        if not body:
+            continue
+        fields = body.replace('"', " ").split()
+        keyword = fields[0]
+        if keyword == "no" and len(fields) > 2 and fields[1] in ("options", "option"):
+            if not commented:
+                for name in _option_names(fields[2:]):
+                    _remove(machine, name, label, number)
+            continue
+        if keyword in ("nooptions", "nooption", "rmoption", "rmoptions"):
+            if not commented:
+                for name in _option_names(fields[1:]):
+                    _remove(machine, name, label, number)
+            continue
+        if keyword == "include" and len(fields) > 1 and not commented:
+            target = _resolve_include(root, path, fields[1])
+            if target is not None:
+                read_machine(root, target, _label(root, target, fields[1]), machine)
+            continue
+        if keyword in ("option", "options"):
+            for name in _option_names(fields[1:]):
+                key = name.lower()
+                machine.names.setdefault(key, name)
+                if commented:
+                    machine.commented.setdefault(key, (label, number))
+                else:
+                    machine.enabled[key] = (label, number)
+                    machine.removed.pop(key, None)
+            continue
+        if commented:
+            continue
+        if keyword in ("device", "pseudo-device") and len(fields) > 1:
+            if "disable" in fields[2:]:
+                continue
+            name = re.sub(r"[0-9*?]+$", "", fields[1])
+            if name:
+                machine.enabled.setdefault(name.lower(), (label, number))
+        elif len(fields) >= 3 and fields[1] == "at":
+            if "disable" in fields[2:]:
+                continue
+            name = re.sub(r"[0-9*?]+$", "", fields[0])
+            if name:
+                machine.enabled.setdefault(name.lower(), (label, number))
+        elif keyword in ("file-system", "select") and len(fields) > 1:
+            for name in _NAME_RE.findall(" ".join(fields[1:])):
+                machine.enabled.setdefault(name.lower(), (label, number))
+                if keyword == "select":
+                    machine.standard.add(name.lower())
+    return machine
+
+
+def _option_names(fields: list[str]) -> list[str]:
+    """Names on an ``options`` line. Options are written in capitals; anything
+    else after the keyword is prose from a comment."""
+    out = []
+    for item in " ".join(fields).split(","):
+        match = _NAME_RE.match(item.strip())
+        if match and re.fullmatch(r"[A-Z][A-Z0-9_]*", match.group(0)):
+            out.append(match.group(0))
+        elif match and not out:
+            return []
+    return out
+
+
+def _remove(machine: Machine, name: str, label: str, number: int) -> None:
+    machine.enabled.pop(name.lower(), None)
+    machine.removed[name.lower()] = (label, number)
+
+
+def _label(root: Path, target: Path, written: str) -> str:
+    try:
+        return target.relative_to(root).as_posix()
+    except ValueError:
+        return written.rsplit("/", 1)[-1]
+
+
+def _relabel(label: str, target: str) -> str:
+    base = label.rsplit("/", 1)[0] if "/" in label else ""
+    name = target.rsplit("/", 1)[-1]
+    return f"{base}/{name}" if base else name
+
+
+def _resolve_include(root: Path, including: Path, target: str) -> Path | None:
+    """Includes resolve against the including file's directory, then against
+    each ancestor inside the tree (config(8) uses the kernel source root)."""
+    candidates = [including.parent / target]
+    for ancestor in including.parents:
+        candidates.append(ancestor / target)
+        if ancestor == root:
+            break
+    for candidate in candidates:
+        if candidate.is_file():
+            return candidate.resolve()
+    return None
+
+
+# ---------------------------------------------------------------------------
+# Declarations and file lists
+# ---------------------------------------------------------------------------
+
+
+def is_file_list(path: str) -> bool:
+    name = path.rsplit("/", 1)[-1]
+    return name == "files" or (name.startswith("files.") and not name.endswith((".c", ".h")))
+
+
+def is_options_list(path: str) -> bool:
+    parts = path.split("/")
+    return len(parts) >= 2 and parts[-2] == "conf" and parts[-1].startswith("options")
+
+
+def _joined(text: str) -> list[tuple[int, str]]:
+    out: list[tuple[int, str]] = []
+    pending = ""
+    start = 0
+    for number, raw in enumerate(text.splitlines(), start=1):
+        line = raw.split("#", 1)[0].rstrip()
+        if not pending:
+            start = number
+        if line.endswith("\\"):
+            pending += line[:-1] + " "
+            continue
+        out.append((start, pending + line))
+        pending = ""
+    return out
+
+
+def read_options_list(path: str, text: str) -> dict[str, tuple[str, int]]:
+    """``NAME  opt_header.h`` lines: declared options, by name."""
+    out: dict[str, tuple[str, int]] = {}
+    for number, line in _joined(text):
+        fields = line.split()
+        if fields and _NAME_RE.fullmatch(fields[0]) and (len(fields) == 1 or "." in fields[1]):
+            out.setdefault(fields[0], (path, number))
+    return out
+
+
+@dataclass
+class FileList:
+    declared: dict[str, tuple[str, int]] = field(default_factory=dict)
+    conditions: dict[str, tuple[Cond, str, int]] = field(default_factory=dict)  # path -> cond
+    # ``define kern: machdep, uvm``: what an attribute brings with it.
+    depends: dict[str, set[str]] = field(default_factory=dict)
+
+    def closure(self, names: set[str]) -> set[str]:
+        out = set(names)
+        pending = list(names)
+        while pending:
+            for dep in self.depends.get(pending.pop(), ()):
+                if dep not in out:
+                    out.add(dep)
+                    pending.append(dep)
+        return out
+
+
+def read_file_list(path: str, text: str, prefix: str, into: FileList) -> None:
+    """Add one file list. ``prefix`` is the directory its entries are relative to."""
+    for number, line in _joined(text):
+        fields = line.split()
+        if not fields:
+            continue
+        keyword = fields[0]
+        if keyword in ("defflag", "defparam", "defopt"):
+            names = [item for item in fields[1:] if not item.endswith(".h")]
+            for item in names:
+                name = item.split("=", 1)[0].rstrip(":,")
+                if item.endswith(":") or item == ":":
+                    into.declared.setdefault(name, (path, number))
+                    break  # what follows the colon are dependencies
+                if _NAME_RE.fullmatch(name):
+                    into.declared.setdefault(name, (path, number))
+            continue
+        if keyword in ("define", "device", "pseudo-device") and len(fields) >= 2:
+            body = re.sub(r"\{[^}]*\}", "", line[len(keyword) :])
+            name, _, deps = body.partition(":")
+            name = name.strip().split()[0].lower() if name.strip() else ""
+            if name:
+                into.depends.setdefault(name, set()).update(
+                    item.strip().lower() for item in deps.split(",") if item.strip()
+                )
+            continue
+        if keyword == "file" and len(fields) >= 2:
+            target, rest = fields[1], fields[2:]
+            condition = _file_condition(rest)
+        elif len(fields) >= 2 and fields[1] in ("optional", "standard", "mandatory"):
+            target = fields[0]
+            condition = TRUE if fields[1] != "optional" else _file_condition(fields[2:])
+        else:
+            continue
+        if "$" in target:
+            continue
+        full = f"{prefix}/{target}" if prefix else target
+        into.conditions[full] = (condition, path, number)
+
+
+def _file_condition(fields: list[str]) -> Cond:
+    kept: list[str] = []
+    for item in fields:
+        if item in _FILE_TAIL:
+            break
+        kept.append(item)
+    if not kept:
+        return TRUE
+    text = " ".join(kept).replace("(", " ( ").replace(")", " ) ")
+    text = text.replace("|", " | ").replace("&", " & ").replace("!", " ! ")
+    tokens = text.split()
+    position = 0
+
+    def parse_or() -> Cond:
+        nonlocal position
+        parts = [parse_and()]
+        while position < len(tokens) and tokens[position] == "|":
+            position += 1
+            parts.append(parse_and())
+        return any_of(parts)
+
+    def parse_and() -> Cond:
+        nonlocal position
+        parts = [parse_atom()]
+        while position < len(tokens) and tokens[position] not in ("|", ")"):
+            if tokens[position] == "&":
+                position += 1
+                continue
+            parts.append(parse_atom())
+        return all_of(parts)
+
+    def parse_atom() -> Cond:
+        nonlocal position
+        if position >= len(tokens):
+            return UNKNOWN
+        token = tokens[position]
+        position += 1
+        if token == "(":
+            inner = parse_or()
+            position += 1
+            return inner
+        if token == "!":
+            return negate(parse_atom())
+        return sym(token.lower())
+
+    try:
+        return parse_or()
+    except IndexError:
+        return UNKNOWN
+
+
+_MANUAL_RE = re.compile(r"^\.It Cd options?\s+([A-Za-z_][A-Za-z0-9_]*)", re.M)
+
+
+def is_options_manual(path: str) -> bool:
+    return path.rsplit("/", 1)[-1] == "options.4"
+
+
+def read_options_manual(path: str, text: str) -> dict[str, tuple[str, int]]:
+    """Options documented in an ``options(4)`` page: the only declaration some
+    trees have."""
+    out: dict[str, tuple[str, int]] = {}
+    for match in _MANUAL_RE.finditer(text):
+        out.setdefault(match.group(1), (path, text.count("\n", 0, match.start()) + 1))
+    return out

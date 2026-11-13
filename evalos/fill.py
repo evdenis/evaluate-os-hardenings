@@ -79,9 +79,9 @@ def _zero(status: str, presence: int | None, t: int | None) -> dict:
 
 
 D_TEXT = {
-    3: "always on; the evidence shows no supported way to turn it off",
-    2: "on in the evaluated baseline; a supported switch exists",
-    1: "a supported switch exists and the evaluated baseline leaves it off",
+    3: "always on; no supported way to turn it off was found",
+    2: "on in the evaluated baseline, and it can be turned off",
+    1: "off in the evaluated baseline, or protecting only what opts in",
 }
 S_TEXT = "nominal strength of this mechanism class; not assessed per implementation"
 S_TEXT_LANG = "guaranteed by the implementation language for all code written in it"
@@ -181,6 +181,14 @@ def row_for(pkt: dict, cells: dict | None, review_date: str, tree: dict) -> dict
         t_text += " (from the history of the tree as a whole)"
     sources = _citations(pkt, [], ("presence", "enable"), 8)
     options: list[str] = []
+    switch = cells.get("switch")
+    d_text = D_TEXT[d]
+    if switch:
+        described = switch["name"]
+        if switch.get("state"):
+            described += f" ({switch['state']} in the evaluated baseline: {switch['why']})"
+        options = [described]
+        d_text += f"; switch: {switch['name']}"
     if rule == "R-P1-LANG":
         share = tree["memory-safe-language"]["share_bp"] / 100
         how = (
@@ -192,7 +200,7 @@ def row_for(pkt: dict, cells: dict | None, review_date: str, tree: dict) -> dict
     else:
         how = "implemented in the evaluated target (see source_files)"
     rationale = (
-        f"P=1: {how}. D={d}: {D_TEXT[d]}. S={s}; decisive property: "
+        f"P=1: {how}. D={d}: {d_text}. S={s}; decisive property: "
         f"{S_TEXT_LANG if rule == 'R-P1-LANG' else S_TEXT}. "
         f"A={a}: {A_TEXT[a]}. {t_text}."
     )

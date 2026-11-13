@@ -7,6 +7,8 @@
 #
 #   arch         architecture revision of the evaluated target (probes/profiles.yaml)
 #   baseline     in-tree paths of the evaluated board/SoC/configuration
+#   baseline_config  files that define "default" for D: looked up in the tree,
+#                then in the working directory, then in this repository
 #   review_date  date T is bucketed against (defaults to the commit date)
 #   role         dev: used while tightening the skill
 #                confirm: measured only after the skill is frozen
@@ -15,35 +17,46 @@
 tock:
   arch: armv7-m
   baseline: [boards/nordic/nrf52840dk, chips/nrf52, chips/nrf52840, chips/nrf5x]
+  baseline_config: [boards/nordic/nrf52840dk/Cargo.toml]
   role: dev
 zephyr:
   arch: armv8-m
+  baseline_config: [bench/baselines/zephyr.conf]
   role: dev
 sel4:
   arch: armv8.0-a
   baseline: [src/plat/zynqmp, libsel4/sel4_plat_include/zynqmp, configs/AARCH64_zynqmp_verified.cmake]
+  baseline_config: [configs/AARCH64_zynqmp_verified.cmake]
   role: dev
 linux:
   arch: x86_64
+  baseline_config: [configs/kernel-x86_64-fedora-44.config]
   role: confirm
 netbsd:
   arch: x86_64
   baseline: [sys/arch/amd64/conf/GENERIC]
+  baseline_config: [sys/arch/amd64/conf/GENERIC]
   role: confirm
 fuchsia:
   arch: x86_64
   role: confirm
 redox:
   arch: x86_64
+  baseline_config: [Cargo.toml]
   role: confirm
 freebsd:
   arch: x86_64
   baseline: [sys/amd64/conf/GENERIC]
+  baseline_config: [sys/amd64/conf/GENERIC]
   role: confirm
 nuttx:
   arch: armv8-m
+  baseline_config: [bench/baselines/nuttx.conf]
   role: confirm
-openbsd: {arch: x86_64, role: reference-only}
+openbsd:
+  arch: x86_64
+  baseline_config: [sys/arch/amd64/conf/GENERIC]
+  role: confirm
 hurd: {arch: x86_64, role: reference-only}
 fiasco: {arch: x86_64, role: reference-only}
 plan9: {arch: x86_64, role: reference-only}
