@@ -1,0 +1,1417 @@
+{
+ "agreement": {
+  "D": {
+   "compared": 315,
+   "exact_pct": 87.3,
+   "kappa": 0.725
+  },
+  "answer": {
+   "compared": 105,
+   "exact_pct": 100.0,
+   "kappa": 1.0
+  },
+  "presence": {
+   "compared": 615,
+   "exact_pct": 99.2,
+   "kappa": 0.984
+  }
+ },
+ "cells": {
+  "C1a.1": {
+   "A": 2,
+   "D": 1,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE",
+   "switch": {
+    "name": "CONFIG_STACK_CANARIES",
+    "state": "off",
+    "why": "dependencies not met"
+   }
+  },
+  "C1a.2": {
+   "A": 2,
+   "D": 1,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE",
+   "switch": {
+    "name": "CONFIG_MPU_STACK_GUARD",
+    "state": "off",
+    "why": "no default applies (arch/arm/core/mpu/Kconfig:24)"
+   }
+  },
+  "C1a.3": {
+   "fact": "user-kernel-boundary",
+   "presence": "absent",
+   "rule": "R-P0-NONE"
+  },
+  "C1a.4": {
+   "A": 2,
+   "D": 2,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "fact": "c-string-surface",
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE",
+   "switch": {
+    "name": "CONFIG_FORTIFY_SOURCE_NONE",
+    "state": "off",
+    "why": "choice default is FORTIFY_SOURCE_COMPILE_TIME"
+   }
+  },
+  "C1a.5": {
+   "presence": "absent",
+   "present_votes": 0,
+   "rule": "R-P0-VOTE"
+  },
+  "C1a.6": {
+   "presence": "na",
+   "rule": "R-NA-HW"
+  },
+  "C1a.7": {
+   "A": 2,
+   "D": 1,
+   "S": 2,
+   "T_age": 2,
+   "T_maintained": 2,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE",
+   "switch": {
+    "name": "CONFIG_UBSAN",
+    "state": "off",
+    "why": "no default applies (subsys/debug/Kconfig:68)"
+   }
+  },
+  "C1b.1": {
+   "fact": "kernel-heap",
+   "presence": "absent",
+   "present_votes": 0,
+   "rule": "R-P0-VOTE"
+  },
+  "C1b.2": {
+   "A": 2,
+   "D": 2,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "fact": "kernel-heap",
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE",
+   "switch": {
+    "name": "CONFIG_SYS_HEAP_HARDENING_BASIC",
+    "state": "on",
+    "why": "choice default is SYS_HEAP_HARDENING_BASIC"
+   }
+  },
+  "C1b.3": {
+   "fact": "refcounted-objects",
+   "presence": "absent",
+   "rule": "R-P0-NONE"
+  },
+  "C1b.4": {
+   "presence": "absent",
+   "rule": "R-P0-NONE"
+  },
+  "C1b.5": {
+   "presence": "na",
+   "rule": "R-NA-HW"
+  },
+  "C1c.1": {
+   "presence": "absent",
+   "rule": "R-P0-NONE"
+  },
+  "C1c.2": {
+   "presence": "absent",
+   "present_votes": 0,
+   "rule": "R-P0-VOTE"
+  },
+  "C1d.1": {
+   "A": 2,
+   "D": 1,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE",
+   "switch": {
+    "name": "a setting shown in kernel/thread.c",
+    "state": null,
+    "why": ""
+   }
+  },
+  "C1d.2": {
+   "fact": "kernel-heap",
+   "presence": "absent",
+   "rule": "R-P0-NONE"
+  },
+  "C1d.3": {
+   "presence": "absent",
+   "rule": "R-P0-NONE"
+  },
+  "C1e.1": {
+   "A": 2,
+   "D": 2,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE",
+   "switch": {
+    "name": "CONFIG_EXECUTE_XOR_WRITE",
+    "state": "on",
+    "why": "declared default y (kernel/Kconfig:991)"
+   }
+  },
+  "C1e.2": {
+   "presence": "absent",
+   "present_votes": 0,
+   "rule": "R-P0-VOTE"
+  },
+  "C1e.3": {
+   "A": 2,
+   "D": 1,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE",
+   "switch": {
+    "name": "CONFIG_XIP",
+    "state": "off",
+    "why": "no default applies (arch/Kconfig:245)"
+   }
+  },
+  "C1e.4": {
+   "fact": "user-kernel-boundary",
+   "presence": "absent",
+   "present_votes": 1,
+   "rule": "R-P0-VOTE"
+  },
+  "C1e.5": {
+   "presence": "absent",
+   "present_votes": 0,
+   "rule": "R-P0-VOTE"
+  },
+  "C1e.6": {
+   "presence": "na",
+   "rule": "R-NA-HW"
+  },
+  "C1e.7": {
+   "presence": "na",
+   "rule": "R-NA-HW"
+  },
+  "C1e.8": {
+   "presence": "absent",
+   "present_votes": 0,
+   "rule": "R-P0-VOTE"
+  },
+  "C1e.9": {
+   "presence": "absent",
+   "rule": "R-P0-NONE"
+  },
+  "C1f.1": {
+   "presence": "absent",
+   "present_votes": 0,
+   "rule": "R-P0-VOTE"
+  },
+  "C2a.1": {
+   "presence": "absent",
+   "present_votes": 0,
+   "rule": "R-P0-VOTE"
+  },
+  "C2a.2": {
+   "presence": "na",
+   "rule": "R-NA-HW"
+  },
+  "C2a.3": {
+   "presence": "na",
+   "rule": "R-NA-HW"
+  },
+  "C2b.1": {
+   "presence": "absent",
+   "present_votes": 0,
+   "rule": "R-P0-VOTE"
+  },
+  "C2b.2": {
+   "presence": "na",
+   "rule": "R-NA-HW"
+  },
+  "C2b.3": {
+   "presence": "na",
+   "rule": "R-NA-HW"
+  },
+  "C2b.4": {
+   "presence": "na",
+   "rule": "R-NA-HW"
+  },
+  "C2c.1": {
+   "fact": "in-kernel-vm",
+   "presence": "na",
+   "rule": "R-NA-SURFACE"
+  },
+  "C3a.1": {
+   "presence": "na",
+   "rule": "R-NA-HW"
+  },
+  "C3a.2": {
+   "presence": "na",
+   "rule": "R-NA-HW"
+  },
+  "C3b.1": {
+   "presence": "na",
+   "rule": "R-NA-HW"
+  },
+  "C3b.2": {
+   "presence": "na",
+   "rule": "R-NA-HW"
+  },
+  "C3c.1": {
+   "fact": "kernel-heap",
+   "presence": "absent",
+   "present_votes": 0,
+   "rule": "R-P0-VOTE"
+  },
+  "C3c.2": {
+   "presence": "absent",
+   "present_votes": 0,
+   "rule": "R-P0-VOTE"
+  },
+  "C3c.3": {
+   "presence": "absent",
+   "present_votes": 0,
+   "rule": "R-P0-VOTE"
+  },
+  "C3d.1": {
+   "fact": "diagnostic-interface",
+   "presence": "absent",
+   "rule": "R-P0-NONE"
+  },
+  "C3d.2": {
+   "fact": "diagnostic-interface",
+   "presence": "absent",
+   "rule": "R-P0-NONE"
+  },
+  "C4.2": {
+   "presence": "absent",
+   "present_votes": 0,
+   "rule": "R-P0-VOTE"
+  },
+  "C4.3": {
+   "A": 2,
+   "D": 2,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 2,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE",
+   "switch": {
+    "name": "CONFIG_USERSPACE",
+    "state": "on",
+    "why": "CONFIG_USERSPACE=y in bench/baselines/zephyr.conf:14"
+   }
+  },
+  "C4.5": {
+   "fact": "loadable-code",
+   "presence": "absent",
+   "present_votes": 0,
+   "rule": "R-P0-VOTE"
+  },
+  "C4.6": {
+   "A": 2,
+   "D": 2,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE",
+   "switch": {
+    "name": "CONFIG_USERSPACE",
+    "state": "on",
+    "why": "CONFIG_USERSPACE=y in bench/baselines/zephyr.conf:14"
+   }
+  },
+  "C4.7": {
+   "fact": "credentials",
+   "presence": "na",
+   "rule": "R-NA-SURFACE"
+  },
+  "C4.8": {
+   "fact": "user-kernel-boundary",
+   "presence": "absent",
+   "rule": "R-P0-NONE"
+  },
+  "C5a.1": {
+   "presence": "absent",
+   "present_votes": 0,
+   "rule": "R-P0-VOTE"
+  },
+  "C5a.2": {
+   "A": 2,
+   "D": 1,
+   "S": 2,
+   "T_age": 2,
+   "T_maintained": 3,
+   "fact": "loadable-code",
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE",
+   "switch": {
+    "name": "CONFIG_LLEXT",
+    "state": "off",
+    "why": "no default applies (subsys/llext/Kconfig:4)"
+   }
+  },
+  "C5a.3": {
+   "fact": "in-kernel-vm",
+   "presence": "na",
+   "rule": "R-NA-SURFACE"
+  },
+  "C5b.1": {
+   "presence": "na",
+   "rule": "R-NA-HW"
+  },
+  "C5b.2": {
+   "A": 2,
+   "D": 2,
+   "S": 2,
+   "T_age": 2,
+   "T_maintained": 2,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE",
+   "switch": {
+    "name": "CONFIG_BUILD_WITH_TFM",
+    "state": "on",
+    "why": "CONFIG_BUILD_WITH_TFM=y in bench/baselines/zephyr.conf:16"
+   }
+  },
+  "C5c.1": {
+   "A": 3,
+   "D": 3,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE"
+  },
+  "C5c.2": {
+   "A": 2,
+   "D": 2,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE",
+   "switch": {
+    "name": "CONFIG_USERSPACE",
+    "state": "on",
+    "why": "CONFIG_USERSPACE=y in bench/baselines/zephyr.conf:14"
+   }
+  },
+  "C5c.3": {
+   "presence": "na",
+   "rule": "R-NA-HW"
+  },
+  "C5d.1": {
+   "presence": "absent",
+   "present_votes": 0,
+   "rule": "R-P0-VOTE"
+  },
+  "C5d.2": {
+   "A": 2,
+   "D": 2,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE",
+   "switch": {
+    "name": "CONFIG_USERSPACE",
+    "state": "on",
+    "why": "CONFIG_USERSPACE=y in bench/baselines/zephyr.conf:14"
+   }
+  },
+  "C5e.1": {
+   "A": 3,
+   "D": 3,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE"
+  },
+  "C5e.2": {
+   "A": 2,
+   "D": 1,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE",
+   "switch": {
+    "name": "a setting shown in kernel/timeslicing.c",
+    "state": null,
+    "why": ""
+   }
+  },
+  "C5e.3": {
+   "A": 2,
+   "D": 1,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE",
+   "switch": {
+    "name": "CONFIG_DYNAMIC_OBJECTS",
+    "state": "off",
+    "why": "no default applies (arch/Kconfig:431)"
+   }
+  },
+  "C6.1": {
+   "A": 2,
+   "D": 2,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE",
+   "switch": {
+    "name": "CONFIG_BOOTLOADER_MCUBOOT",
+    "state": "on",
+    "why": "CONFIG_BOOTLOADER_MCUBOOT=y in bench/baselines/zephyr.conf:15"
+   }
+  },
+  "C6.2": {
+   "A": 2,
+   "D": 1,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE",
+   "switch": {
+    "name": "CONFIG_TFM_PARTITION_INITIAL_ATTESTATION",
+    "state": "off",
+    "why": "no default applies (modules/trusted-firmware-m/Kconfig.tfm.partitions:44)"
+   }
+  },
+  "C6.3": {
+   "fact": "loadable-code",
+   "presence": "absent",
+   "present_votes": 0,
+   "rule": "R-P0-VOTE"
+  },
+  "C6.4": {
+   "presence": "absent",
+   "present_votes": 0,
+   "rule": "R-P0-VOTE"
+  },
+  "C6.5": {
+   "fact": "executable-loading",
+   "presence": "absent",
+   "present_votes": 0,
+   "rule": "R-P0-VOTE"
+  },
+  "C7a.1": {
+   "presence": "na",
+   "rule": "R-NA-HW"
+  },
+  "C7a.2": {
+   "presence": "na",
+   "rule": "R-NA-HW"
+  },
+  "C7a.3": {
+   "presence": "na",
+   "rule": "R-NA-HW"
+  },
+  "C7a.4": {
+   "presence": "na",
+   "rule": "R-NA-HW"
+  },
+  "C7b.1": {
+   "presence": "xref",
+   "rule": "R-XREF"
+  },
+  "C7b.2": {
+   "presence": "na",
+   "rule": "R-NA-HW"
+  },
+  "C7c.1": {
+   "presence": "na",
+   "rule": "R-NA-HW"
+  },
+  "C7c.2": {
+   "presence": "na",
+   "rule": "R-NA-HW"
+  },
+  "C7d.1": {
+   "presence": "na",
+   "rule": "R-NA-HW"
+  }
+ },
+ "facts": {
+  "c-string-surface": {
+   "answer": "yes",
+   "rule": "R-FACT-DERIVED"
+  },
+  "credentials": {
+   "answer": "no",
+   "rule": "R-FACT-VOTE",
+   "yes_votes": 0
+  },
+  "diagnostic-interface": {
+   "answer": "yes",
+   "rule": "R-FACT-VOTE",
+   "yes_votes": 6
+  },
+  "executable-loading": {
+   "answer": "yes",
+   "rule": "R-FACT-VOTE",
+   "yes_votes": 6
+  },
+  "in-kernel-vm": {
+   "answer": "no",
+   "rule": "R-FACT-NONE"
+  },
+  "kernel-heap": {
+   "answer": "yes",
+   "rule": "R-FACT-VOTE",
+   "yes_votes": 6
+  },
+  "loadable-code": {
+   "answer": "yes",
+   "rule": "R-FACT-VOTE",
+   "yes_votes": 6
+  },
+  "refcounted-objects": {
+   "answer": "yes",
+   "rule": "R-FACT-VOTE",
+   "yes_votes": 6
+  },
+  "user-kernel-boundary": {
+   "answer": "yes",
+   "rule": "R-FACT-VOTE",
+   "yes_votes": 6
+  }
+ },
+ "gaps": [
+  {
+   "gap": "default-not-shown",
+   "id": "C1a.1",
+   "vote": "v1"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1a.1",
+   "vote": "v2"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1a.1",
+   "vote": "v3"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1a.1",
+   "vote": "v4"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1a.1",
+   "vote": "v5"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1a.1",
+   "vote": "v6"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1a.2",
+   "vote": "v2"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1a.2",
+   "vote": "v3"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1a.2",
+   "vote": "v4"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1a.2",
+   "vote": "v5"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1a.2",
+   "vote": "v6"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C1b.1",
+   "vote": "v2"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C1b.1",
+   "vote": "v4"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C1b.1",
+   "vote": "v6"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C1e.1",
+   "vote": "v4"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C1e.2",
+   "vote": "v2"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C1e.2",
+   "vote": "v6"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1e.3",
+   "vote": "v1"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1e.3",
+   "vote": "v2"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1e.3",
+   "vote": "v3"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1e.3",
+   "vote": "v4"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1e.3",
+   "vote": "v5"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1e.3",
+   "vote": "v6"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C1e.4",
+   "vote": "v1"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C1e.4",
+   "vote": "v2"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C1e.4",
+   "vote": "v3"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C1e.4",
+   "vote": "v4"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C1e.4",
+   "vote": "v5"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C1e.4",
+   "vote": "v6"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C1e.5",
+   "vote": "v4"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C1e.5",
+   "vote": "v5"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C1e.5",
+   "vote": "v6"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C1f.1",
+   "vote": "v1"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C1f.1",
+   "vote": "v4"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C1f.1",
+   "vote": "v5"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C1f.1",
+   "vote": "v6"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C3c.2",
+   "vote": "v4"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C3c.3",
+   "vote": "v4"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C4.2",
+   "vote": "v2"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C4.2",
+   "vote": "v3"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C4.2",
+   "vote": "v4"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C4.2",
+   "vote": "v6"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C4.3",
+   "vote": "v1"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C4.3",
+   "vote": "v2"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C4.3",
+   "vote": "v3"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C4.3",
+   "vote": "v4"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C4.3",
+   "vote": "v5"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C4.3",
+   "vote": "v6"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C4.5",
+   "vote": "v2"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C4.5",
+   "vote": "v4"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C4.5",
+   "vote": "v6"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C4.6",
+   "vote": "v1"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C4.6",
+   "vote": "v2"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C4.6",
+   "vote": "v4"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C4.6",
+   "vote": "v5"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C4.6",
+   "vote": "v6"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C4.7",
+   "vote": "v4"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C5a.1",
+   "vote": "v1"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C5a.1",
+   "vote": "v2"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C5a.1",
+   "vote": "v3"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C5a.1",
+   "vote": "v4"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C5a.1",
+   "vote": "v5"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C5a.1",
+   "vote": "v6"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C5a.2",
+   "vote": "v1"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C5a.2",
+   "vote": "v2"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C5a.2",
+   "vote": "v3"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C5a.2",
+   "vote": "v4"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C5a.2",
+   "vote": "v5"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C5a.2",
+   "vote": "v6"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C5b.2",
+   "vote": "v1"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C5b.2",
+   "vote": "v2"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C5b.2",
+   "vote": "v3"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C5b.2",
+   "vote": "v4"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C5b.2",
+   "vote": "v5"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C5b.2",
+   "vote": "v6"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C5c.1",
+   "vote": "v4"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C5c.1",
+   "vote": "v6"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C5c.2",
+   "vote": "v3"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C5c.2",
+   "vote": "v5"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C5c.2",
+   "vote": "v6"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C5d.1",
+   "vote": "v1"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C5d.1",
+   "vote": "v2"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C5d.1",
+   "vote": "v3"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C5d.1",
+   "vote": "v4"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C5d.1",
+   "vote": "v5"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C5d.1",
+   "vote": "v6"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C5d.2",
+   "vote": "v1"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C5d.2",
+   "vote": "v3"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C5d.2",
+   "vote": "v4"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C5d.2",
+   "vote": "v5"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C5d.2",
+   "vote": "v6"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C5e.2",
+   "vote": "v1"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C5e.2",
+   "vote": "v2"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C5e.2",
+   "vote": "v4"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C5e.2",
+   "vote": "v5"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C5e.2",
+   "vote": "v6"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C6.1",
+   "vote": "v1"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C6.1",
+   "vote": "v2"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C6.1",
+   "vote": "v3"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C6.1",
+   "vote": "v5"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C6.1",
+   "vote": "v6"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C6.2",
+   "vote": "v1"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C6.2",
+   "vote": "v2"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C6.2",
+   "vote": "v3"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C6.2",
+   "vote": "v4"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C6.2",
+   "vote": "v5"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C6.2",
+   "vote": "v6"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C6.3",
+   "vote": "v2"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C6.3",
+   "vote": "v4"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C6.4",
+   "vote": "v4"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C6.5",
+   "vote": "v4"
+  },
+  {
+   "gap": "switch-not-shown",
+   "id": "D-C1b.2",
+   "vote": "v1"
+  },
+  {
+   "gap": "switch-not-shown",
+   "id": "D-C1b.2",
+   "vote": "v5"
+  },
+  {
+   "gap": "switch-not-shown",
+   "id": "D-C1e.4",
+   "vote": "v1"
+  },
+  {
+   "gap": "state-not-shown",
+   "id": "D-C1e.4",
+   "vote": "v2"
+  },
+  {
+   "gap": "switch-not-shown",
+   "id": "D-C1e.4",
+   "vote": "v3"
+  },
+  {
+   "gap": "switch-not-shown",
+   "id": "D-C1e.4",
+   "vote": "v4"
+  },
+  {
+   "gap": "state-not-shown",
+   "id": "D-C1e.4",
+   "vote": "v5"
+  },
+  {
+   "gap": "state-not-shown",
+   "id": "D-C1e.4",
+   "vote": "v6"
+  },
+  {
+   "gap": "state-not-shown",
+   "id": "D-C5e.2",
+   "vote": "v1"
+  },
+  {
+   "gap": "state-not-shown",
+   "id": "D-C5e.2",
+   "vote": "v2"
+  },
+  {
+   "gap": "state-not-shown",
+   "id": "D-C5e.2",
+   "vote": "v3"
+  },
+  {
+   "gap": "switch-not-shown",
+   "id": "D-C5e.2",
+   "vote": "v4"
+  },
+  {
+   "gap": "state-not-shown",
+   "id": "D-C5e.2",
+   "vote": "v5"
+  },
+  {
+   "gap": "state-not-shown",
+   "id": "D-C5e.2",
+   "vote": "v6"
+  },
+  {
+   "gap": "switch-not-shown",
+   "id": "D-C5e.3",
+   "vote": "v3"
+  }
+ ],
+ "split": [
+  {
+   "id": "C1e.4",
+   "votes": {
+    "v1": {
+     "presence": "absent"
+    },
+    "v2": {
+     "presence": "absent"
+    },
+    "v3": {
+     "presence": "absent"
+    },
+    "v4": {
+     "presence": "absent"
+    },
+    "v5": {
+     "presence": "absent"
+    },
+    "v6": {
+     "presence": "present"
+    }
+   }
+  },
+  {
+   "id": "D-C1b.2",
+   "votes": {
+    "v1": {
+     "D": 3
+    },
+    "v2": {
+     "D": 1
+    },
+    "v3": {
+     "D": 1
+    },
+    "v4": {
+     "D": 2
+    },
+    "v5": {
+     "D": 3
+    },
+    "v6": {
+     "D": 2
+    }
+   }
+  },
+  {
+   "id": "D-C1e.4",
+   "votes": {
+    "v1": {
+     "D": 2
+    },
+    "v2": {
+     "D": 1
+    },
+    "v3": {
+     "D": 2
+    },
+    "v4": {
+     "D": 2
+    },
+    "v5": {
+     "D": 1
+    },
+    "v6": {
+     "D": 1
+    }
+   }
+  },
+  {
+   "id": "D-C5e.1",
+   "votes": {
+    "v1": {
+     "D": 3
+    },
+    "v2": {
+     "D": 1
+    },
+    "v3": {
+     "D": 3
+    },
+    "v4": {
+     "D": 3
+    },
+    "v5": {
+     "D": 3
+    },
+    "v6": {
+     "D": 3
+    }
+   }
+  },
+  {
+   "id": "D-C5e.2",
+   "votes": {
+    "v1": {
+     "D": 1
+    },
+    "v2": {
+     "D": 1
+    },
+    "v3": {
+     "D": 1
+    },
+    "v4": {
+     "D": 3
+    },
+    "v5": {
+     "D": 1
+    },
+    "v6": {
+     "D": 1
+    }
+   }
+  },
+  {
+   "id": "D-C5e.3",
+   "votes": {
+    "v1": {
+     "D": 3
+    },
+    "v2": {
+     "D": 1
+    },
+    "v3": {
+     "D": 3
+    },
+    "v4": {
+     "D": 1
+    },
+    "v5": {
+     "D": 1
+    },
+    "v6": {
+     "D": 3
+    }
+   }
+  }
+ ],
+ "unanimous": {
+  "D": {
+   "packets": 21,
+   "unanimous_pct": 76.2
+  },
+  "answer": {
+   "packets": 7,
+   "unanimous_pct": 100.0
+  },
+  "presence": {
+   "packets": 41,
+   "unanimous_pct": 97.6
+  }
+ },
+ "unresolved": [],
+ "votes": [
+  "v1",
+  "v2",
+  "v3",
+  "v4",
+  "v5",
+  "v6"
+ ]
+}

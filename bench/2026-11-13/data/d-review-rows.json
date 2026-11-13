@@ -1,0 +1,509 @@
+[
+ {
+  "os": "sel4",
+  "mechanism": "C4.3",
+  "name": "Syscall attack surface reduction",
+  "reference_D": 3,
+  "run_D": null,
+  "why": "scored 3 (cannot be turned off), but it names an option a user can set",
+  "options": [
+   "KernelIsMCS=off"
+  ]
+ },
+ {
+  "os": "sel4",
+  "mechanism": "C5e.1",
+  "name": "Fault detection, containment and recovery",
+  "reference_D": 3,
+  "run_D": 3,
+  "why": "scored 3 (cannot be turned off), but it names an option a user can set",
+  "options": [
+   "KernelIsMCS=off"
+  ]
+ },
+ {
+  "os": "zephyr",
+  "mechanism": "C1b.2",
+  "name": "Heap metadata and allocator hardening",
+  "reference_D": 2,
+  "run_D": 1,
+  "why": "scored 2 (on by default), but every option it names is off in the baseline",
+  "options": [
+   "CONFIG_ASSERT=off",
+   "CONFIG_SYS_HEAP_HARDENING_FULL=off",
+   "CONFIG_SYS_HEAP_HARDENING_EXTREME=off"
+  ]
+ },
+ {
+  "os": "zephyr",
+  "mechanism": "C5a.1",
+  "name": "Driver fault isolation",
+  "reference_D": 1,
+  "run_D": null,
+  "why": "scored 1 (off by default), but every option it names is on in the baseline",
+  "options": [
+   "CONFIG_USERSPACE=on"
+  ]
+ },
+ {
+  "os": "zephyr",
+  "mechanism": "C5b.2",
+  "name": "Enclave-style protection of kernel key material",
+  "reference_D": 1,
+  "run_D": 2,
+  "why": "scored 1 (off by default), but every option it names is on in the baseline",
+  "options": [
+   "CONFIG_ARM_TRUSTZONE_M=on",
+   "CONFIG_BUILD_WITH_TFM=on"
+  ]
+ },
+ {
+  "os": "zephyr",
+  "mechanism": "C5d.1",
+  "name": "Architectural separation of kernel services",
+  "reference_D": 1,
+  "run_D": null,
+  "why": "scored 1 (off by default), but every option it names is on in the baseline",
+  "options": [
+   "CONFIG_BUILD_WITH_TFM=on"
+  ]
+ },
+ {
+  "os": "zephyr",
+  "mechanism": "C5e.2",
+  "name": "Temporal isolation / CPU-budget enforcement",
+  "reference_D": 2,
+  "run_D": 1,
+  "why": "scored 2 (on by default), but every option it names is off in the baseline",
+  "options": [
+   "CONFIG_TIMESLICING=unknown",
+   "CONFIG_USERSPACE_THREAD_MAY_RAISE_PRIORITY=off",
+   "CONFIG_SCHED_DEADLINE=off"
+  ]
+ },
+ {
+  "os": "zephyr",
+  "mechanism": "C6.1",
+  "name": "Verified / secure boot chain",
+  "reference_D": 1,
+  "run_D": 2,
+  "why": "scored 1 (off by default), but every option it names is on in the baseline",
+  "options": [
+   "CONFIG_BOOTLOADER_MCUBOOT=on"
+  ]
+ },
+ {
+  "os": "zephyr",
+  "mechanism": "C6.2",
+  "name": "Measured boot and remote attestation",
+  "reference_D": 1,
+  "run_D": 1,
+  "why": "scored 1 (off by default), but every option it names is on in the baseline",
+  "options": [
+   "CONFIG_BUILD_WITH_TFM=on"
+  ]
+ },
+ {
+  "os": "freebsd",
+  "mechanism": "C1a.3",
+  "name": "Hardened user-kernel copy",
+  "reference_D": 2,
+  "run_D": null,
+  "why": "scored 2 (on by default), but every option it names is off in the baseline",
+  "options": [
+   "VM_MAXUSER_ADDRESS=off"
+  ]
+ },
+ {
+  "os": "freebsd",
+  "mechanism": "C1b.3",
+  "name": "Reference count overflow protection",
+  "reference_D": 3,
+  "run_D": 3,
+  "why": "scored 3 (cannot be turned off), but it names an option a user can set",
+  "options": [
+   "INVARIANTS=off"
+  ]
+ },
+ {
+  "os": "freebsd",
+  "mechanism": "C4.5",
+  "name": "Kernel module / extension loading restrictions",
+  "reference_D": 1,
+  "run_D": null,
+  "why": "scored 1 (off by default), but every option it names is on in the baseline",
+  "options": [
+   "MAC=on"
+  ]
+ },
+ {
+  "os": "freebsd",
+  "mechanism": "C5a.3",
+  "name": "In-kernel VM sandbox (eBPF verifier + runtime)",
+  "reference_D": 2,
+  "run_D": 1,
+  "why": "scored 2 (on by default), but every option it names is off in the baseline",
+  "options": [
+   "BPF_JITTER=off"
+  ]
+ },
+ {
+  "os": "freebsd",
+  "mechanism": "C5c.1",
+  "name": "DMA / device / peripheral access isolation",
+  "reference_D": 1,
+  "run_D": 1,
+  "why": "scored 1 (off by default), but every option it names is on in the baseline",
+  "options": [
+   "IOMMU=on"
+  ]
+ },
+ {
+  "os": "freebsd",
+  "mechanism": "C7b.2",
+  "name": "L1 terminal fault mitigation (L1TF / Foreshadow)",
+  "reference_D": 2,
+  "run_D": 1,
+  "why": "scored 2 (on by default), but every option it names is off in the baseline",
+  "options": [
+   "VMM=off"
+  ]
+ },
+ {
+  "os": "linux",
+  "mechanism": "C1e.6",
+  "name": "Execute-only memory (xonly) for code segments",
+  "reference_D": 1,
+  "run_D": 2,
+  "why": "scored 1 (off by default), but every option it names is on in the baseline",
+  "options": [
+   "CONFIG_X86_INTEL_MEMORY_PROTECTION_KEYS=on"
+  ]
+ },
+ {
+  "os": "linux",
+  "mechanism": "C1e.7",
+  "name": "Immutable mappings (per-VMA seal against later mprotect/munmap)",
+  "reference_D": 1,
+  "run_D": 3,
+  "why": "scored 1 (off by default), but every option it names is on in the baseline",
+  "options": [
+   "CONFIG_64BIT=on"
+  ]
+ },
+ {
+  "os": "linux",
+  "mechanism": "C1f.1",
+  "name": "Memory-safe language usage in kernel code",
+  "reference_D": 1,
+  "run_D": 2,
+  "why": "scored 1 (off by default), but every option it names is on in the baseline",
+  "options": [
+   "CONFIG_RUST=on",
+   "CONFIG_DRM_PANIC_SCREEN_QR_CODE=on",
+   "CONFIG_BLK_DEV_RUST_NULL=on",
+   "CONFIG_AX88796B_RUST_PHY=on",
+   "CONFIG_ANDROID_BINDER_IPC=on"
+  ]
+ },
+ {
+  "os": "linux",
+  "mechanism": "C4.5",
+  "name": "Kernel module / extension loading restrictions",
+  "reference_D": 1,
+  "run_D": 1,
+  "why": "scored 1 (off by default), but every option it names is on in the baseline",
+  "options": [
+   "CONFIG_MODULE_SIG=on",
+   "CONFIG_SECURITY_LOCKDOWN_LSM=on"
+  ]
+ },
+ {
+  "os": "linux",
+  "mechanism": "C6.2",
+  "name": "Measured boot and remote attestation",
+  "reference_D": 1,
+  "run_D": 2,
+  "why": "scored 1 (off by default), but every option it names is on in the baseline",
+  "options": [
+   "CONFIG_IMA=on",
+   "CONFIG_IMA_NG_TEMPLATE=on",
+   "CONFIG_IMA_DEFAULT_HASH_SHA256=on",
+   "CONFIG_IMA_KEXEC=on",
+   "CONFIG_IMA_ARCH_POLICY=on",
+   "CONFIG_INTEGRITY=on"
+  ]
+ },
+ {
+  "os": "linux",
+  "mechanism": "C6.5",
+  "name": "Executable and object integrity verification",
+  "reference_D": 1,
+  "run_D": 2,
+  "why": "scored 1 (off by default), but every option it names is on in the baseline",
+  "options": [
+   "CONFIG_IMA=on",
+   "CONFIG_IMA_APPRAISE=on",
+   "CONFIG_IMA_APPRAISE_BOOTPARAM=on",
+   "CONFIG_IMA_APPRAISE_MODSIG=on",
+   "CONFIG_IMA_ARCH_POLICY=on",
+   "CONFIG_EVM=on"
+  ]
+ },
+ {
+  "os": "linux",
+  "mechanism": "C7a.3",
+  "name": "Speculative store bypass mitigation (Spectre v4 / SSB)",
+  "reference_D": 1,
+  "run_D": 2,
+  "why": "scored 1 (off by default), but every option it names is on in the baseline",
+  "options": [
+   "CONFIG_MITIGATION_SSB=on"
+  ]
+ },
+ {
+  "os": "linux",
+  "mechanism": "C7d.1",
+  "name": "Time protection / cache partitioning",
+  "reference_D": 1,
+  "run_D": 2,
+  "why": "scored 1 (off by default), but every option it names is on in the baseline",
+  "options": [
+   "CONFIG_X86_CPU_RESCTRL=on",
+   "CONFIG_RESCTRL_FS=on"
+  ]
+ },
+ {
+  "os": "netbsd",
+  "mechanism": "C1a.2",
+  "name": "Guard pages (stack / heap)",
+  "reference_D": 3,
+  "run_D": null,
+  "why": "scored 3 (cannot be turned off), but it names an option a user can set",
+  "options": [
+   "SVS=on",
+   "FAULT=off"
+  ]
+ },
+ {
+  "os": "netbsd",
+  "mechanism": "C1d.1",
+  "name": "Kernel stack randomization",
+  "reference_D": 2,
+  "run_D": null,
+  "why": "scored 2 (on by default), but every option it names is off in the baseline",
+  "options": [
+   "KASLR=off"
+  ]
+ },
+ {
+  "os": "netbsd",
+  "mechanism": "C1e.1",
+  "name": "W^X / DEP / NX enforcement in kernel space",
+  "reference_D": 3,
+  "run_D": null,
+  "why": "scored 3 (cannot be turned off), but it names an option a user can set",
+  "options": [
+   "PAX_MPROTECT=on"
+  ]
+ },
+ {
+  "os": "netbsd",
+  "mechanism": "C1e.3",
+  "name": "Immutable memory regions",
+  "reference_D": 1,
+  "run_D": 3,
+  "why": "scored 1 (off by default), but every option it names is on in the baseline",
+  "options": [
+   "INSECURE=on"
+  ]
+ },
+ {
+  "os": "netbsd",
+  "mechanism": "C1e.8",
+  "name": "Executable section trap fills (trapsleds)",
+  "reference_D": 2,
+  "run_D": 3,
+  "why": "scored 2 (on by default), but every option it names is off in the baseline",
+  "options": [
+   "KASLR=off"
+  ]
+ },
+ {
+  "os": "netbsd",
+  "mechanism": "C4.5",
+  "name": "Kernel module / extension loading restrictions",
+  "reference_D": 1,
+  "run_D": 3,
+  "why": "scored 1 (off by default), but every option it names is on in the baseline",
+  "options": [
+   "INSECURE=on",
+   "MODULAR=on",
+   "MODULAR_DEFAULT_AUTOLOAD=on"
+  ]
+ },
+ {
+  "os": "netbsd",
+  "mechanism": "C5a.3",
+  "name": "In-kernel VM sandbox (eBPF verifier + runtime)",
+  "reference_D": 2,
+  "run_D": 3,
+  "why": "scored 2 (on by default), but every option it names is off in the baseline",
+  "options": [
+   "BPFJIT=off"
+  ]
+ },
+ {
+  "os": "netbsd",
+  "mechanism": "C6.3",
+  "name": "Kernel code signing enforcement",
+  "reference_D": 1,
+  "run_D": null,
+  "why": "scored 1 (off by default), but every option it names is on in the baseline",
+  "options": [
+   "MODULAR=on",
+   "MODULAR_DEFAULT_AUTOLOAD=on",
+   "INSECURE=on"
+  ]
+ },
+ {
+  "os": "netbsd",
+  "mechanism": "C6.4",
+  "name": "Runtime kernel integrity protection",
+  "reference_D": 1,
+  "run_D": 1,
+  "why": "scored 1 (off by default), but every option it names is on in the baseline",
+  "options": [
+   "INSECURE=on"
+  ]
+ },
+ {
+  "os": "netbsd",
+  "mechanism": "C6.5",
+  "name": "Executable and object integrity verification",
+  "reference_D": 1,
+  "run_D": 3,
+  "why": "scored 1 (off by default), but every option it names is on in the baseline",
+  "options": [
+   "FILEASSOC=on",
+   "VERIFIED_EXEC_FP_SHA256=on",
+   "VERIFIED_EXEC_FP_SHA384=on",
+   "VERIFIED_EXEC_FP_SHA512=on"
+  ]
+ },
+ {
+  "os": "openbsd",
+  "mechanism": "C2a.2",
+  "name": "Hardware forward-edge — x86 (indirect branch tracking)",
+  "reference_D": 2,
+  "run_D": 3,
+  "why": "scored 2 (on by default), but every option it names is off in the baseline",
+  "options": [
+   "SMALL_KERNEL=off"
+  ]
+ },
+ {
+  "os": "openbsd",
+  "mechanism": "C5e.1",
+  "name": "Fault detection, containment and recovery",
+  "reference_D": 1,
+  "run_D": 3,
+  "why": "scored 1 (off by default), but every option it names is on in the baseline",
+  "options": [
+   "DDB=on",
+   "DIAGNOSTIC=on"
+  ]
+ },
+ {
+  "os": "openbsd",
+  "mechanism": "C5e.2",
+  "name": "Temporal isolation / CPU-budget enforcement",
+  "reference_D": 1,
+  "run_D": null,
+  "why": "scored 1 (off by default), but every option it names is on in the baseline",
+  "options": [
+   "QUOTA=on"
+  ]
+ },
+ {
+  "os": "nuttx",
+  "mechanism": "C5e.2",
+  "name": "Temporal isolation / CPU-budget enforcement",
+  "reference_D": 2,
+  "run_D": 1,
+  "why": "scored 2 (on by default), but every option it names is off in the baseline",
+  "options": [
+   "CONFIG_SCHED_SPORADIC=off"
+  ]
+ },
+ {
+  "os": "freertos",
+  "mechanism": "C1b.2",
+  "name": "Heap metadata and allocator hardening",
+  "reference_D": 2,
+  "run_D": 3,
+  "why": "scored 2 (on by default), but every option it names is off in the baseline",
+  "options": [
+   "configENABLE_HEAP_PROTECTOR=off",
+   "NULL=off"
+  ]
+ },
+ {
+  "os": "freertos",
+  "mechanism": "C1e.3",
+  "name": "Immutable memory regions",
+  "reference_D": 1,
+  "run_D": null,
+  "why": "scored 1 (off by default), but every option it names is on in the baseline",
+  "options": [
+   "configENABLE_MPU=on"
+  ]
+ },
+ {
+  "os": "freertos",
+  "mechanism": "C5a.1",
+  "name": "Driver fault isolation",
+  "reference_D": 1,
+  "run_D": null,
+  "why": "scored 1 (off by default), but every option it names is on in the baseline",
+  "options": [
+   "configENABLE_MPU=on",
+   "configENABLE_ACCESS_CONTROL_LIST=on"
+  ]
+ },
+ {
+  "os": "freertos",
+  "mechanism": "C5b.2",
+  "name": "Enclave-style protection of kernel key material",
+  "reference_D": 1,
+  "run_D": null,
+  "why": "scored 1 (off by default), but every option it names is on in the baseline",
+  "options": [
+   "configENABLE_TRUSTZONE=on",
+   "configRUN_FREERTOS_SECURE_ONLY=on"
+  ]
+ },
+ {
+  "os": "freertos",
+  "mechanism": "C5d.1",
+  "name": "Architectural separation of kernel services",
+  "reference_D": 1,
+  "run_D": null,
+  "why": "scored 1 (off by default), but every option it names is on in the baseline",
+  "options": [
+   "true=on"
+  ]
+ },
+ {
+  "os": "contiking",
+  "mechanism": "C5e.1",
+  "name": "Fault detection, containment and recovery",
+  "reference_D": 2,
+  "run_D": 3,
+  "why": "scored 2 (on by default), but every option it names is off in the baseline",
+  "options": [
+   "NRFX_WDT_ENABLED=off",
+   "NRFX_WDT0_ENABLED=off"
+  ]
+ }
+]

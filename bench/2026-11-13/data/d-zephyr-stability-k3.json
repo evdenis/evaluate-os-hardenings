@@ -1,0 +1,738 @@
+{
+ "h_total_delta_max": 0.02,
+ "h_total_range": [
+  0.61,
+  0.63
+ ],
+ "identical_pct_mean": 98.31,
+ "identical_pct_min": 97.74,
+ "os": "zephyr",
+ "pairs": [
+  {
+   "a": [
+    "v1",
+    "v2",
+    "v3"
+   ],
+   "b": [
+    "v4",
+    "v5",
+    "v6"
+   ],
+   "by_cell": {
+    "A": {
+     "cells": 20,
+     "identical": 19,
+     "identical_pct": 95.0
+    },
+    "D": {
+     "cells": 20,
+     "identical": 18,
+     "identical_pct": 90.0
+    },
+    "S": {
+     "cells": 20,
+     "identical": 20,
+     "identical_pct": 100.0
+    },
+    "T_age": {
+     "cells": 20,
+     "identical": 20,
+     "identical_pct": 100.0
+    },
+    "T_maintained": {
+     "cells": 20,
+     "identical": 20,
+     "identical_pct": 100.0
+    },
+    "presence": {
+     "cells": 77,
+     "identical": 77,
+     "identical_pct": 100.0
+    }
+   },
+   "cells": 177,
+   "flips": [
+    {
+     "a": 1,
+     "b": 2,
+     "cell": "D",
+     "mechanism": "C1b.2"
+    },
+    {
+     "a": 3,
+     "b": 1,
+     "cell": "D",
+     "mechanism": "C5e.3"
+    },
+    {
+     "a": 3,
+     "b": 2,
+     "cell": "A",
+     "mechanism": "C5e.3"
+    }
+   ],
+   "h_total": [
+    0.62,
+    0.62
+   ],
+   "h_total_delta": 0.0,
+   "identical_pct": 98.31
+  },
+  {
+   "a": [
+    "v1",
+    "v2",
+    "v4"
+   ],
+   "b": [
+    "v3",
+    "v5",
+    "v6"
+   ],
+   "by_cell": {
+    "A": {
+     "cells": 20,
+     "identical": 19,
+     "identical_pct": 95.0
+    },
+    "D": {
+     "cells": 20,
+     "identical": 19,
+     "identical_pct": 95.0
+    },
+    "S": {
+     "cells": 20,
+     "identical": 20,
+     "identical_pct": 100.0
+    },
+    "T_age": {
+     "cells": 20,
+     "identical": 20,
+     "identical_pct": 100.0
+    },
+    "T_maintained": {
+     "cells": 20,
+     "identical": 20,
+     "identical_pct": 100.0
+    },
+    "presence": {
+     "cells": 77,
+     "identical": 77,
+     "identical_pct": 100.0
+    }
+   },
+   "cells": 177,
+   "flips": [
+    {
+     "a": 1,
+     "b": 3,
+     "cell": "D",
+     "mechanism": "C5e.3"
+    },
+    {
+     "a": 2,
+     "b": 3,
+     "cell": "A",
+     "mechanism": "C5e.3"
+    }
+   ],
+   "h_total": [
+    0.62,
+    0.63
+   ],
+   "h_total_delta": 0.01,
+   "identical_pct": 98.87
+  },
+  {
+   "a": [
+    "v1",
+    "v2",
+    "v5"
+   ],
+   "b": [
+    "v3",
+    "v4",
+    "v6"
+   ],
+   "by_cell": {
+    "A": {
+     "cells": 20,
+     "identical": 18,
+     "identical_pct": 90.0
+    },
+    "D": {
+     "cells": 20,
+     "identical": 18,
+     "identical_pct": 90.0
+    },
+    "S": {
+     "cells": 20,
+     "identical": 20,
+     "identical_pct": 100.0
+    },
+    "T_age": {
+     "cells": 20,
+     "identical": 20,
+     "identical_pct": 100.0
+    },
+    "T_maintained": {
+     "cells": 20,
+     "identical": 20,
+     "identical_pct": 100.0
+    },
+    "presence": {
+     "cells": 77,
+     "identical": 77,
+     "identical_pct": 100.0
+    }
+   },
+   "cells": 177,
+   "flips": [
+    {
+     "a": 3,
+     "b": 2,
+     "cell": "D",
+     "mechanism": "C1b.2"
+    },
+    {
+     "a": 3,
+     "b": 2,
+     "cell": "A",
+     "mechanism": "C1b.2"
+    },
+    {
+     "a": 1,
+     "b": 3,
+     "cell": "D",
+     "mechanism": "C5e.3"
+    },
+    {
+     "a": 2,
+     "b": 3,
+     "cell": "A",
+     "mechanism": "C5e.3"
+    }
+   ],
+   "h_total": [
+    0.62,
+    0.63
+   ],
+   "h_total_delta": 0.01,
+   "identical_pct": 97.74
+  },
+  {
+   "a": [
+    "v1",
+    "v2",
+    "v6"
+   ],
+   "b": [
+    "v3",
+    "v4",
+    "v5"
+   ],
+   "by_cell": {
+    "A": {
+     "cells": 20,
+     "identical": 19,
+     "identical_pct": 95.0
+    },
+    "D": {
+     "cells": 20,
+     "identical": 19,
+     "identical_pct": 95.0
+    },
+    "S": {
+     "cells": 20,
+     "identical": 20,
+     "identical_pct": 100.0
+    },
+    "T_age": {
+     "cells": 20,
+     "identical": 20,
+     "identical_pct": 100.0
+    },
+    "T_maintained": {
+     "cells": 20,
+     "identical": 20,
+     "identical_pct": 100.0
+    },
+    "presence": {
+     "cells": 77,
+     "identical": 77,
+     "identical_pct": 100.0
+    }
+   },
+   "cells": 177,
+   "flips": [
+    {
+     "a": 3,
+     "b": 1,
+     "cell": "D",
+     "mechanism": "C5e.3"
+    },
+    {
+     "a": 3,
+     "b": 2,
+     "cell": "A",
+     "mechanism": "C5e.3"
+    }
+   ],
+   "h_total": [
+    0.63,
+    0.62
+   ],
+   "h_total_delta": 0.01,
+   "identical_pct": 98.87
+  },
+  {
+   "a": [
+    "v1",
+    "v3",
+    "v4"
+   ],
+   "b": [
+    "v2",
+    "v5",
+    "v6"
+   ],
+   "by_cell": {
+    "A": {
+     "cells": 20,
+     "identical": 19,
+     "identical_pct": 95.0
+    },
+    "D": {
+     "cells": 20,
+     "identical": 19,
+     "identical_pct": 95.0
+    },
+    "S": {
+     "cells": 20,
+     "identical": 20,
+     "identical_pct": 100.0
+    },
+    "T_age": {
+     "cells": 20,
+     "identical": 20,
+     "identical_pct": 100.0
+    },
+    "T_maintained": {
+     "cells": 20,
+     "identical": 20,
+     "identical_pct": 100.0
+    },
+    "presence": {
+     "cells": 77,
+     "identical": 77,
+     "identical_pct": 100.0
+    }
+   },
+   "cells": 177,
+   "flips": [
+    {
+     "a": 3,
+     "b": 1,
+     "cell": "D",
+     "mechanism": "C5e.3"
+    },
+    {
+     "a": 3,
+     "b": 2,
+     "cell": "A",
+     "mechanism": "C5e.3"
+    }
+   ],
+   "h_total": [
+    0.63,
+    0.62
+   ],
+   "h_total_delta": 0.01,
+   "identical_pct": 98.87
+  },
+  {
+   "a": [
+    "v1",
+    "v3",
+    "v5"
+   ],
+   "b": [
+    "v2",
+    "v4",
+    "v6"
+   ],
+   "by_cell": {
+    "A": {
+     "cells": 20,
+     "identical": 18,
+     "identical_pct": 90.0
+    },
+    "D": {
+     "cells": 20,
+     "identical": 18,
+     "identical_pct": 90.0
+    },
+    "S": {
+     "cells": 20,
+     "identical": 20,
+     "identical_pct": 100.0
+    },
+    "T_age": {
+     "cells": 20,
+     "identical": 20,
+     "identical_pct": 100.0
+    },
+    "T_maintained": {
+     "cells": 20,
+     "identical": 20,
+     "identical_pct": 100.0
+    },
+    "presence": {
+     "cells": 77,
+     "identical": 77,
+     "identical_pct": 100.0
+    }
+   },
+   "cells": 177,
+   "flips": [
+    {
+     "a": 3,
+     "b": 2,
+     "cell": "D",
+     "mechanism": "C1b.2"
+    },
+    {
+     "a": 3,
+     "b": 2,
+     "cell": "A",
+     "mechanism": "C1b.2"
+    },
+    {
+     "a": 3,
+     "b": 1,
+     "cell": "D",
+     "mechanism": "C5e.3"
+    },
+    {
+     "a": 3,
+     "b": 2,
+     "cell": "A",
+     "mechanism": "C5e.3"
+    }
+   ],
+   "h_total": [
+    0.63,
+    0.62
+   ],
+   "h_total_delta": 0.01,
+   "identical_pct": 97.74
+  },
+  {
+   "a": [
+    "v1",
+    "v3",
+    "v6"
+   ],
+   "b": [
+    "v2",
+    "v4",
+    "v5"
+   ],
+   "by_cell": {
+    "A": {
+     "cells": 20,
+     "identical": 19,
+     "identical_pct": 95.0
+    },
+    "D": {
+     "cells": 20,
+     "identical": 19,
+     "identical_pct": 95.0
+    },
+    "S": {
+     "cells": 20,
+     "identical": 20,
+     "identical_pct": 100.0
+    },
+    "T_age": {
+     "cells": 20,
+     "identical": 20,
+     "identical_pct": 100.0
+    },
+    "T_maintained": {
+     "cells": 20,
+     "identical": 20,
+     "identical_pct": 100.0
+    },
+    "presence": {
+     "cells": 77,
+     "identical": 77,
+     "identical_pct": 100.0
+    }
+   },
+   "cells": 177,
+   "flips": [
+    {
+     "a": 3,
+     "b": 1,
+     "cell": "D",
+     "mechanism": "C5e.3"
+    },
+    {
+     "a": 3,
+     "b": 2,
+     "cell": "A",
+     "mechanism": "C5e.3"
+    }
+   ],
+   "h_total": [
+    0.63,
+    0.62
+   ],
+   "h_total_delta": 0.01,
+   "identical_pct": 98.87
+  },
+  {
+   "a": [
+    "v1",
+    "v4",
+    "v5"
+   ],
+   "b": [
+    "v2",
+    "v3",
+    "v6"
+   ],
+   "by_cell": {
+    "A": {
+     "cells": 20,
+     "identical": 18,
+     "identical_pct": 90.0
+    },
+    "D": {
+     "cells": 20,
+     "identical": 18,
+     "identical_pct": 90.0
+    },
+    "S": {
+     "cells": 20,
+     "identical": 20,
+     "identical_pct": 100.0
+    },
+    "T_age": {
+     "cells": 20,
+     "identical": 20,
+     "identical_pct": 100.0
+    },
+    "T_maintained": {
+     "cells": 20,
+     "identical": 20,
+     "identical_pct": 100.0
+    },
+    "presence": {
+     "cells": 77,
+     "identical": 77,
+     "identical_pct": 100.0
+    }
+   },
+   "cells": 177,
+   "flips": [
+    {
+     "a": 3,
+     "b": 1,
+     "cell": "D",
+     "mechanism": "C1b.2"
+    },
+    {
+     "a": 3,
+     "b": 2,
+     "cell": "A",
+     "mechanism": "C1b.2"
+    },
+    {
+     "a": 1,
+     "b": 3,
+     "cell": "D",
+     "mechanism": "C5e.3"
+    },
+    {
+     "a": 2,
+     "b": 3,
+     "cell": "A",
+     "mechanism": "C5e.3"
+    }
+   ],
+   "h_total": [
+    0.62,
+    0.62
+   ],
+   "h_total_delta": 0.0,
+   "identical_pct": 97.74
+  },
+  {
+   "a": [
+    "v1",
+    "v4",
+    "v6"
+   ],
+   "b": [
+    "v2",
+    "v3",
+    "v5"
+   ],
+   "by_cell": {
+    "A": {
+     "cells": 20,
+     "identical": 19,
+     "identical_pct": 95.0
+    },
+    "D": {
+     "cells": 20,
+     "identical": 18,
+     "identical_pct": 90.0
+    },
+    "S": {
+     "cells": 20,
+     "identical": 20,
+     "identical_pct": 100.0
+    },
+    "T_age": {
+     "cells": 20,
+     "identical": 20,
+     "identical_pct": 100.0
+    },
+    "T_maintained": {
+     "cells": 20,
+     "identical": 20,
+     "identical_pct": 100.0
+    },
+    "presence": {
+     "cells": 77,
+     "identical": 77,
+     "identical_pct": 100.0
+    }
+   },
+   "cells": 177,
+   "flips": [
+    {
+     "a": 2,
+     "b": 1,
+     "cell": "D",
+     "mechanism": "C1b.2"
+    },
+    {
+     "a": 3,
+     "b": 1,
+     "cell": "D",
+     "mechanism": "C5e.3"
+    },
+    {
+     "a": 3,
+     "b": 2,
+     "cell": "A",
+     "mechanism": "C5e.3"
+    }
+   ],
+   "h_total": [
+    0.63,
+    0.61
+   ],
+   "h_total_delta": 0.02,
+   "identical_pct": 98.31
+  },
+  {
+   "a": [
+    "v1",
+    "v5",
+    "v6"
+   ],
+   "b": [
+    "v2",
+    "v3",
+    "v4"
+   ],
+   "by_cell": {
+    "A": {
+     "cells": 20,
+     "identical": 18,
+     "identical_pct": 90.0
+    },
+    "D": {
+     "cells": 20,
+     "identical": 18,
+     "identical_pct": 90.0
+    },
+    "S": {
+     "cells": 20,
+     "identical": 20,
+     "identical_pct": 100.0
+    },
+    "T_age": {
+     "cells": 20,
+     "identical": 20,
+     "identical_pct": 100.0
+    },
+    "T_maintained": {
+     "cells": 20,
+     "identical": 20,
+     "identical_pct": 100.0
+    },
+    "presence": {
+     "cells": 77,
+     "identical": 77,
+     "identical_pct": 100.0
+    }
+   },
+   "cells": 177,
+   "flips": [
+    {
+     "a": 3,
+     "b": 1,
+     "cell": "D",
+     "mechanism": "C1b.2"
+    },
+    {
+     "a": 3,
+     "b": 2,
+     "cell": "A",
+     "mechanism": "C1b.2"
+    },
+    {
+     "a": 3,
+     "b": 1,
+     "cell": "D",
+     "mechanism": "C5e.3"
+    },
+    {
+     "a": 3,
+     "b": 2,
+     "cell": "A",
+     "mechanism": "C5e.3"
+    }
+   ],
+   "h_total": [
+    0.63,
+    0.61
+   ],
+   "h_total_delta": 0.02,
+   "identical_pct": 97.74
+  }
+ ],
+ "pairs_compared": 10,
+ "pool": [
+  "v1",
+  "v2",
+  "v3",
+  "v4",
+  "v5",
+  "v6"
+ ],
+ "unstable_cells": {
+  "C1b.2.A": 4,
+  "C1b.2.D": 6,
+  "C5e.3.A": 10,
+  "C5e.3.D": 10
+ },
+ "votes_per_run": 3
+}

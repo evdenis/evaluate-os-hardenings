@@ -1,0 +1,610 @@
+{
+  "reference": "evaluation",
+  "candidate": "runs/it3-fuchsia",
+  "pooled": {
+    "presence": {
+      "compared": 77,
+      "exact_pct": 74.0,
+      "within_one_pct": 74.0
+    },
+    "D": {
+      "compared": 27,
+      "exact_pct": 40.7,
+      "within_one_pct": 77.8
+    },
+    "S": {
+      "compared": 27,
+      "exact_pct": 74.1,
+      "within_one_pct": 100.0
+    },
+    "A": {
+      "compared": 27,
+      "exact_pct": 51.9,
+      "within_one_pct": 100.0
+    },
+    "T_age": {
+      "compared": 27,
+      "exact_pct": 88.9,
+      "within_one_pct": 96.3
+    },
+    "T_maintained": {
+      "compared": 27,
+      "exact_pct": 59.3,
+      "within_one_pct": 100.0
+    },
+    "T": {
+      "compared": 27,
+      "exact_pct": 55.6,
+      "within_one_pct": 96.3
+    }
+  },
+  "systems": [
+    {
+      "os": "fuchsia",
+      "presence": {
+        "compared": 77,
+        "exact": 57,
+        "exact_pct": 74.0,
+        "within_one_pct": 74.0,
+        "kappa": 0.599
+      },
+      "presence_confusion": {
+        "na->present": 2,
+        "present->absent": 16,
+        "present->na": 2
+      },
+      "dimensions": {
+        "D": {
+          "compared": 27,
+          "exact": 11,
+          "exact_pct": 40.7,
+          "within_one_pct": 77.8,
+          "kappa": 0.051
+        },
+        "S": {
+          "compared": 27,
+          "exact": 20,
+          "exact_pct": 74.1,
+          "within_one_pct": 100.0,
+          "kappa": 0.308
+        },
+        "A": {
+          "compared": 27,
+          "exact": 14,
+          "exact_pct": 51.9,
+          "within_one_pct": 100.0,
+          "kappa": 0.17
+        },
+        "T_age": {
+          "compared": 27,
+          "exact": 24,
+          "exact_pct": 88.9,
+          "within_one_pct": 96.3,
+          "kappa": 0.0
+        },
+        "T_maintained": {
+          "compared": 27,
+          "exact": 16,
+          "exact_pct": 59.3,
+          "within_one_pct": 100.0,
+          "kappa": 0.256
+        },
+        "T": {
+          "compared": 27,
+          "exact": 15,
+          "exact_pct": 55.6,
+          "within_one_pct": 96.3,
+          "kappa": 0.2
+        }
+      },
+      "H_total": {
+        "reference": 1.71,
+        "candidate": 1.24,
+        "delta": -0.47
+      },
+      "H_total_max_abs_delta_all_scenarios": 0.62,
+      "category_avg": {
+        "C1": {
+          "reference": 1.37,
+          "candidate": 0.94,
+          "delta": -0.43
+        },
+        "C2": {
+          "reference": 0.85,
+          "candidate": 0.57,
+          "delta": -0.28
+        },
+        "C3": {
+          "reference": 1.15,
+          "candidate": 1.11,
+          "delta": -0.04
+        },
+        "C4": {
+          "reference": 2.9,
+          "candidate": 2.49,
+          "delta": -0.41
+        },
+        "C5": {
+          "reference": 1.69,
+          "candidate": 1.06,
+          "delta": -0.63
+        },
+        "C6": {
+          "reference": 2.1,
+          "candidate": 0.0,
+          "delta": -2.1
+        },
+        "C7": {
+          "reference": 1.72,
+          "candidate": 1.96,
+          "delta": 0.24
+        }
+      },
+      "evidence": {
+        "reference_present_rows_with_files": 45,
+        "rows_citing_a_reference_file": 21,
+        "rows_citing_a_reference_file_pct": 46.7,
+        "mean_file_recall_pct": 26.1
+      },
+      "disagreements": [
+        {
+          "mechanism": "C1a.1",
+          "T_maintained": [
+            2,
+            3
+          ],
+          "T": [
+            2,
+            3
+          ]
+        },
+        {
+          "mechanism": "C1a.2",
+          "presence": [
+            "present",
+            "absent"
+          ]
+        },
+        {
+          "mechanism": "C1a.3",
+          "D": [
+            2,
+            3
+          ],
+          "A": [
+            2,
+            3
+          ]
+        },
+        {
+          "mechanism": "C1a.5",
+          "D": [
+            1,
+            3
+          ],
+          "A": [
+            2,
+            3
+          ],
+          "T_maintained": [
+            3,
+            2
+          ],
+          "T": [
+            3,
+            2
+          ]
+        },
+        {
+          "mechanism": "C1a.7",
+          "presence": [
+            "present",
+            "absent"
+          ]
+        },
+        {
+          "mechanism": "C1b.1",
+          "D": [
+            1,
+            3
+          ],
+          "A": [
+            2,
+            3
+          ],
+          "T_maintained": [
+            2,
+            3
+          ],
+          "T": [
+            2,
+            3
+          ]
+        },
+        {
+          "mechanism": "C1b.2",
+          "D": [
+            1,
+            3
+          ],
+          "S": [
+            1,
+            2
+          ],
+          "A": [
+            2,
+            3
+          ],
+          "T_maintained": [
+            2,
+            3
+          ],
+          "T": [
+            2,
+            3
+          ]
+        },
+        {
+          "mechanism": "C1b.3",
+          "presence": [
+            "present",
+            "absent"
+          ]
+        },
+        {
+          "mechanism": "C1b.4",
+          "presence": [
+            "present",
+            "absent"
+          ]
+        },
+        {
+          "mechanism": "C1c.1",
+          "presence": [
+            "present",
+            "absent"
+          ]
+        },
+        {
+          "mechanism": "C1c.2",
+          "presence": [
+            "present",
+            "absent"
+          ]
+        },
+        {
+          "mechanism": "C1e.1",
+          "D": [
+            2,
+            3
+          ],
+          "A": [
+            2,
+            3
+          ]
+        },
+        {
+          "mechanism": "C1e.2",
+          "presence": [
+            "present",
+            "absent"
+          ]
+        },
+        {
+          "mechanism": "C1e.3",
+          "D": [
+            2,
+            3
+          ],
+          "A": [
+            2,
+            3
+          ]
+        },
+        {
+          "mechanism": "C1e.8",
+          "presence": [
+            "present",
+            "absent"
+          ]
+        },
+        {
+          "mechanism": "C2a.1",
+          "D": [
+            1,
+            3
+          ],
+          "A": [
+            2,
+            3
+          ],
+          "T_age": [
+            1,
+            3
+          ],
+          "T": [
+            1,
+            3
+          ]
+        },
+        {
+          "mechanism": "C2b.1",
+          "presence": [
+            "present",
+            "absent"
+          ]
+        },
+        {
+          "mechanism": "C3b.1",
+          "presence": [
+            "present",
+            "absent"
+          ]
+        },
+        {
+          "mechanism": "C3c.1",
+          "presence": [
+            "present",
+            "absent"
+          ]
+        },
+        {
+          "mechanism": "C3c.3",
+          "D": [
+            2,
+            3
+          ],
+          "A": [
+            2,
+            3
+          ],
+          "T_age": [
+            2,
+            3
+          ],
+          "T_maintained": [
+            2,
+            3
+          ],
+          "T": [
+            2,
+            3
+          ]
+        },
+        {
+          "mechanism": "C3d.1",
+          "presence": [
+            "na",
+            "present"
+          ]
+        },
+        {
+          "mechanism": "C3d.2",
+          "presence": [
+            "na",
+            "present"
+          ]
+        },
+        {
+          "mechanism": "C4.2",
+          "S": [
+            3,
+            2
+          ]
+        },
+        {
+          "mechanism": "C4.3",
+          "D": [
+            3,
+            2
+          ],
+          "A": [
+            3,
+            2
+          ]
+        },
+        {
+          "mechanism": "C4.6",
+          "S": [
+            3,
+            2
+          ]
+        },
+        {
+          "mechanism": "C4.7",
+          "presence": [
+            "present",
+            "na"
+          ]
+        },
+        {
+          "mechanism": "C4.8",
+          "S": [
+            3,
+            2
+          ]
+        },
+        {
+          "mechanism": "C5a.1",
+          "presence": [
+            "present",
+            "absent"
+          ]
+        },
+        {
+          "mechanism": "C5c.1",
+          "D": [
+            1,
+            3
+          ],
+          "S": [
+            1,
+            2
+          ],
+          "A": [
+            2,
+            3
+          ],
+          "T_maintained": [
+            2,
+            3
+          ],
+          "T": [
+            2,
+            3
+          ]
+        },
+        {
+          "mechanism": "C5d.1",
+          "S": [
+            3,
+            2
+          ]
+        },
+        {
+          "mechanism": "C5d.2",
+          "presence": [
+            "present",
+            "absent"
+          ]
+        },
+        {
+          "mechanism": "C5e.1",
+          "D": [
+            2,
+            3
+          ]
+        },
+        {
+          "mechanism": "C5e.2",
+          "D": [
+            2,
+            3
+          ],
+          "S": [
+            1,
+            2
+          ]
+        },
+        {
+          "mechanism": "C5e.3",
+          "presence": [
+            "present",
+            "absent"
+          ]
+        },
+        {
+          "mechanism": "C6.1",
+          "presence": [
+            "present",
+            "absent"
+          ]
+        },
+        {
+          "mechanism": "C6.4",
+          "presence": [
+            "present",
+            "absent"
+          ]
+        },
+        {
+          "mechanism": "C6.5",
+          "presence": [
+            "present",
+            "na"
+          ]
+        },
+        {
+          "mechanism": "C7a.1",
+          "D": [
+            2,
+            3
+          ],
+          "A": [
+            2,
+            3
+          ],
+          "T_maintained": [
+            2,
+            1
+          ],
+          "T": [
+            2,
+            1
+          ]
+        },
+        {
+          "mechanism": "C7a.2",
+          "T_maintained": [
+            2,
+            3
+          ],
+          "T": [
+            2,
+            3
+          ]
+        },
+        {
+          "mechanism": "C7a.3",
+          "D": [
+            1,
+            3
+          ],
+          "A": [
+            2,
+            3
+          ]
+        },
+        {
+          "mechanism": "C7a.4",
+          "D": [
+            2,
+            3
+          ],
+          "A": [
+            2,
+            3
+          ],
+          "T_age": [
+            2,
+            3
+          ],
+          "T_maintained": [
+            2,
+            3
+          ],
+          "T": [
+            2,
+            3
+          ]
+        },
+        {
+          "mechanism": "C7b.2",
+          "T_maintained": [
+            2,
+            3
+          ],
+          "T": [
+            2,
+            3
+          ]
+        },
+        {
+          "mechanism": "C7c.2",
+          "D": [
+            2,
+            1
+          ],
+          "T_maintained": [
+            2,
+            3
+          ],
+          "T": [
+            2,
+            3
+          ]
+        }
+      ]
+    }
+  ]
+}

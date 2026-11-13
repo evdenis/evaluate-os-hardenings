@@ -1,0 +1,1415 @@
+{
+ "kernels": {
+  "tock": {
+   "group": "tuning",
+   "before": {
+    "presence_pct": 85.7,
+    "D": [
+     13,
+     16
+    ],
+    "A": [
+     15,
+     16
+    ],
+    "delta_h": null,
+    "identical_min": 100.0,
+    "identical_mean": 100.0,
+    "h_delta_max": 0.0,
+    "bar": true,
+    "d_pairs": [
+     160,
+     0
+    ],
+    "unstable_d_only": {}
+   },
+   "after": {
+    "presence_pct": 85.7,
+    "D": [
+     14,
+     16
+    ],
+    "A": [
+     14,
+     16
+    ],
+    "delta_h": null,
+    "identical_min": 100.0,
+    "identical_mean": 100.0,
+    "h_delta_max": 0.0,
+    "bar": true,
+    "d_pairs": [
+     160,
+     0
+    ],
+    "unstable_d_only": {}
+   }
+  },
+  "sel4": {
+   "group": "tuning",
+   "before": {
+    "presence_pct": 84.4,
+    "D": [
+     5,
+     5
+    ],
+    "A": [
+     5,
+     5
+    ],
+    "delta_h": null,
+    "identical_min": 94.39,
+    "identical_mean": 97.76,
+    "h_delta_max": 0.02,
+    "bar": false,
+    "d_pairs": [
+     60,
+     4
+    ],
+    "unstable_d_only": {}
+   },
+   "after": {
+    "presence_pct": 84.4,
+    "D": [
+     5,
+     5
+    ],
+    "A": [
+     5,
+     5
+    ],
+    "delta_h": null,
+    "identical_min": 94.39,
+    "identical_mean": 97.76,
+    "h_delta_max": 0.03,
+    "bar": false,
+    "d_pairs": [
+     60,
+     4
+    ],
+    "unstable_d_only": {}
+   }
+  },
+  "zephyr": {
+   "group": "tuning",
+   "before": {
+    "presence_pct": 84.4,
+    "D": [
+     10,
+     20
+    ],
+    "A": [
+     12,
+     20
+    ],
+    "delta_h": null,
+    "identical_min": 100.0,
+    "identical_mean": 100.0,
+    "h_delta_max": 0.0,
+    "bar": true,
+    "d_pairs": [
+     200,
+     0
+    ],
+    "unstable_d_only": {}
+   },
+   "after": {
+    "presence_pct": 84.4,
+    "D": [
+     12,
+     20
+    ],
+    "A": [
+     17,
+     20
+    ],
+    "delta_h": null,
+    "identical_min": 97.74,
+    "identical_mean": 98.31,
+    "h_delta_max": 0.02,
+    "bar": false,
+    "d_pairs": [
+     200,
+     16
+    ],
+    "unstable_d_only": {
+     "C1b.2.D": 6,
+     "C5e.3.D": 10
+    }
+   }
+  },
+  "freebsd": {
+   "group": "tuning",
+   "before": {
+    "presence_pct": 85.7,
+    "D": [
+     13,
+     31
+    ],
+    "A": [
+     16,
+     31
+    ],
+    "delta_h": null,
+    "identical_min": 97.57,
+    "identical_mean": 97.57,
+    "h_delta_max": 0.02,
+    "bar": false,
+    "d_pairs": [
+     340,
+     10
+    ],
+    "unstable_d_only": {}
+   },
+   "after": {
+    "presence_pct": 85.7,
+    "D": [
+     20,
+     31
+    ],
+    "A": [
+     25,
+     31
+    ],
+    "delta_h": null,
+    "identical_min": 96.36,
+    "identical_mean": 96.36,
+    "h_delta_max": 0.06,
+    "bar": false,
+    "d_pairs": [
+     340,
+     30
+    ],
+    "unstable_d_only": {
+     "C3d.2.D": 10,
+     "C6.1.D": 10
+    }
+   }
+  },
+  "linux": {
+   "group": "tuning",
+   "before": {
+    "presence_pct": 90.9,
+    "D": [
+     20,
+     54
+    ],
+    "A": [
+     40,
+     54
+    ],
+    "delta_h": null,
+    "identical_min": 98.07,
+    "identical_mean": 99.23,
+    "h_delta_max": 0.02,
+    "bar": true,
+    "d_pairs": [
+     564,
+     8
+    ],
+    "unstable_d_only": {
+     "C7a.2.D": 4
+    }
+   },
+   "after": {
+    "presence_pct": 90.9,
+    "D": [
+     39,
+     54
+    ],
+    "A": [
+     48,
+     54
+    ],
+    "delta_h": null,
+    "identical_min": 97.79,
+    "identical_mean": 98.95,
+    "h_delta_max": 0.03,
+    "bar": false,
+    "d_pairs": [
+     564,
+     18
+    ],
+    "unstable_d_only": {
+     "C3b.1.D": 10,
+     "C5c.1.D": 4
+    }
+   }
+  },
+  "netbsd": {
+   "group": "report",
+   "before": {
+    "presence_pct": 79.2,
+    "D": [
+     6,
+     23
+    ],
+    "A": [
+     7,
+     23
+    ],
+    "delta_h": null,
+    "identical_min": 90.34,
+    "identical_mean": 96.1,
+    "h_delta_max": 0.03,
+    "bar": false,
+    "d_pairs": [
+     254,
+     16
+    ],
+    "unstable_d_only": {
+     "C4.5.D": 4
+    }
+   },
+   "after": {
+    "presence_pct": 79.2,
+    "D": [
+     15,
+     23
+    ],
+    "A": [
+     15,
+     23
+    ],
+    "delta_h": null,
+    "identical_min": 90.34,
+    "identical_mean": 95.11,
+    "h_delta_max": 0.04,
+    "bar": false,
+    "d_pairs": [
+     254,
+     26
+    ],
+    "unstable_d_only": {
+     "C1b.1.D": 10,
+     "C4.5.D": 4
+    }
+   }
+  },
+  "openbsd": {
+   "group": "report",
+   "before": {
+    "presence_pct": 72.7,
+    "D": [
+     9,
+     27
+    ],
+    "A": [
+     12,
+     27
+    ],
+    "delta_h": null,
+    "identical_min": 93.69,
+    "identical_mean": 97.46,
+    "h_delta_max": 0.05,
+    "bar": false,
+    "d_pairs": [
+     284,
+     12
+    ],
+    "unstable_d_only": {
+     "C7c.2.D": 4
+    }
+   },
+   "after": {
+    "presence_pct": 72.7,
+    "D": [
+     13,
+     27
+    ],
+    "A": [
+     19,
+     27
+    ],
+    "delta_h": null,
+    "identical_min": 93.69,
+    "identical_mean": 96.54,
+    "h_delta_max": 0.05,
+    "bar": false,
+    "d_pairs": [
+     284,
+     22
+    ],
+    "unstable_d_only": {
+     "C3d.2.D": 4,
+     "C7c.2.D": 10
+    }
+   }
+  },
+  "fuchsia": {
+   "group": "report",
+   "before": {
+    "presence_pct": 74.0,
+    "D": [
+     10,
+     27
+    ],
+    "A": [
+     13,
+     27
+    ],
+    "delta_h": null,
+    "identical_min": 98.2,
+    "identical_mean": 98.74,
+    "h_delta_max": 0.02,
+    "bar": true,
+    "d_pairs": [
+     290,
+     14
+    ],
+    "unstable_d_only": {
+     "C2a.1.D": 10,
+     "C5e.1.D": 4
+    }
+   },
+   "after": {
+    "presence_pct": 74.0,
+    "D": [
+     11,
+     27
+    ],
+    "A": [
+     14,
+     27
+    ],
+    "delta_h": null,
+    "identical_min": 98.65,
+    "identical_mean": 99.46,
+    "h_delta_max": 0.01,
+    "bar": true,
+    "d_pairs": [
+     290,
+     8
+    ],
+    "unstable_d_only": {
+     "C3d.1.D": 4,
+     "C3d.2.D": 4
+    }
+   }
+  },
+  "nuttx": {
+   "group": "report",
+   "before": {
+    "presence_pct": 76.6,
+    "D": [
+     5,
+     8
+    ],
+    "A": [
+     6,
+     8
+    ],
+    "delta_h": null,
+    "identical_min": 100.0,
+    "identical_mean": 100.0,
+    "h_delta_max": 0.0,
+    "bar": true,
+    "d_pairs": [
+     120,
+     0
+    ],
+    "unstable_d_only": {}
+   },
+   "after": {
+    "presence_pct": 76.6,
+    "D": [
+     5,
+     8
+    ],
+    "A": [
+     5,
+     8
+    ],
+    "delta_h": null,
+    "identical_min": 100.0,
+    "identical_mean": 100.0,
+    "h_delta_max": 0.0,
+    "bar": true,
+    "d_pairs": [
+     120,
+     0
+    ],
+    "unstable_d_only": {}
+   }
+  },
+  "redox": {
+   "group": "report",
+   "before": {
+    "presence_pct": 80.5,
+    "D": [
+     11,
+     14
+    ],
+    "A": [
+     13,
+     14
+    ],
+    "delta_h": null,
+    "identical_min": 100.0,
+    "identical_mean": 100.0,
+    "h_delta_max": 0.0,
+    "bar": true,
+    "d_pairs": [
+     140,
+     0
+    ],
+    "unstable_d_only": {}
+   },
+   "after": {
+    "presence_pct": 80.5,
+    "D": [
+     11,
+     14
+    ],
+    "A": [
+     12,
+     14
+    ],
+    "delta_h": null,
+    "identical_min": 100.0,
+    "identical_mean": 100.0,
+    "h_delta_max": 0.0,
+    "bar": true,
+    "d_pairs": [
+     140,
+     0
+    ],
+    "unstable_d_only": {}
+   }
+  },
+  "freertos": {
+   "group": "unseen",
+   "after": {
+    "presence_pct": 75.3,
+    "D": [
+     0,
+     5
+    ],
+    "A": [
+     2,
+     5
+    ],
+    "delta_h": null,
+    "identical_min": 94.64,
+    "identical_mean": 94.64,
+    "h_delta_max": 0.04,
+    "bar": false,
+    "d_pairs": [
+     70,
+     10
+    ],
+    "unstable_d_only": {}
+   }
+  },
+  "contiking": {
+   "group": "unseen",
+   "after": {
+    "presence_pct": 87.0,
+    "D": [
+     0,
+     5
+    ],
+    "A": [
+     0,
+     5
+    ],
+    "delta_h": null,
+    "identical_min": 94.12,
+    "identical_mean": 97.65,
+    "h_delta_max": 0.03,
+    "bar": false,
+    "d_pairs": [
+     50,
+     4
+    ],
+    "unstable_d_only": {}
+   }
+  }
+ },
+ "groups": {
+  "tuning": {
+   "confusion": {
+    "1->1": 26,
+    "1->2": 9,
+    "1->3": 6,
+    "2->1": 14,
+    "2->2": 43,
+    "2->3": 7,
+    "3->3": 21
+   },
+   "by_settlement": {
+    "switch": [
+     64,
+     88
+    ],
+    "no switch": [
+     22,
+     34
+    ],
+    "rule": [
+     4,
+     4
+    ]
+   }
+  },
+  "report": {
+   "confusion": {
+    "1->1": 13,
+    "1->2": 1,
+    "1->3": 13,
+    "2->1": 3,
+    "2->2": 21,
+    "2->3": 23,
+    "3->2": 4,
+    "3->3": 21
+   },
+   "by_settlement": {
+    "switch": [
+     19,
+     26
+    ],
+    "no switch": [
+     32,
+     69
+    ],
+    "rule": [
+     4,
+     4
+    ]
+   }
+  },
+  "unseen": {
+   "confusion": {
+    "1->3": 4,
+    "2->1": 1,
+    "2->3": 5
+   },
+   "by_settlement": {
+    "switch": [
+     0,
+     1
+    ],
+    "no switch": [
+     0,
+     9
+    ],
+    "rule": [
+     0,
+     0
+    ]
+   }
+  }
+ },
+ "d_disagreements": [
+  {
+   "os": "tock",
+   "group": "tuning",
+   "mechanism": "C6.5",
+   "reference": 1,
+   "run": 3,
+   "settled_by": "no switch",
+   "switch": null
+  },
+  {
+   "os": "tock",
+   "group": "tuning",
+   "mechanism": "C5e.1",
+   "reference": 2,
+   "run": 3,
+   "settled_by": "no switch",
+   "switch": null
+  },
+  {
+   "os": "zephyr",
+   "group": "tuning",
+   "mechanism": "C1b.2",
+   "reference": 2,
+   "run": 1,
+   "settled_by": "switch",
+   "switch": "CONFIG_SYS_HEAP_HARDENING_BASIC (on)"
+  },
+  {
+   "os": "zephyr",
+   "group": "tuning",
+   "mechanism": "C1e.3",
+   "reference": 2,
+   "run": 1,
+   "settled_by": "switch",
+   "switch": "CONFIG_XIP (off)"
+  },
+  {
+   "os": "zephyr",
+   "group": "tuning",
+   "mechanism": "C5b.2",
+   "reference": 1,
+   "run": 2,
+   "settled_by": "switch",
+   "switch": "CONFIG_BUILD_WITH_TFM (on)"
+  },
+  {
+   "os": "zephyr",
+   "group": "tuning",
+   "mechanism": "C5c.1",
+   "reference": 1,
+   "run": 3,
+   "settled_by": "no switch",
+   "switch": null
+  },
+  {
+   "os": "zephyr",
+   "group": "tuning",
+   "mechanism": "C6.1",
+   "reference": 1,
+   "run": 2,
+   "settled_by": "switch",
+   "switch": "CONFIG_BOOTLOADER_MCUBOOT (on)"
+  },
+  {
+   "os": "zephyr",
+   "group": "tuning",
+   "mechanism": "C5e.1",
+   "reference": 2,
+   "run": 3,
+   "settled_by": "no switch",
+   "switch": null
+  },
+  {
+   "os": "zephyr",
+   "group": "tuning",
+   "mechanism": "C5e.2",
+   "reference": 2,
+   "run": 1,
+   "settled_by": "switch",
+   "switch": "a setting shown in kernel/timeslicing.c (state not shown)"
+  },
+  {
+   "os": "zephyr",
+   "group": "tuning",
+   "mechanism": "C5e.3",
+   "reference": 1,
+   "run": 3,
+   "settled_by": "switch",
+   "switch": "CONFIG_DYNAMIC_OBJECTS (off)"
+  },
+  {
+   "os": "freebsd",
+   "group": "tuning",
+   "mechanism": "C1a.1",
+   "reference": 2,
+   "run": 3,
+   "settled_by": "no switch",
+   "switch": null
+  },
+  {
+   "os": "freebsd",
+   "group": "tuning",
+   "mechanism": "C1b.2",
+   "reference": 2,
+   "run": 1,
+   "settled_by": "switch",
+   "switch": "DEBUG_REDZONE (off)"
+  },
+  {
+   "os": "freebsd",
+   "group": "tuning",
+   "mechanism": "C1c.1",
+   "reference": 1,
+   "run": 3,
+   "settled_by": "no switch",
+   "switch": null
+  },
+  {
+   "os": "freebsd",
+   "group": "tuning",
+   "mechanism": "C3b.1",
+   "reference": 2,
+   "run": 1,
+   "settled_by": "switch",
+   "switch": "tunable vm.pmap.pti (sys/amd64/amd64/machdep.c:1336) (state not shown)"
+  },
+  {
+   "os": "freebsd",
+   "group": "tuning",
+   "mechanism": "C3d.2",
+   "reference": 1,
+   "run": 2,
+   "settled_by": "switch",
+   "switch": "sysctl I (sys/kern/kern_prot.c:2264) (state not shown)"
+  },
+  {
+   "os": "freebsd",
+   "group": "tuning",
+   "mechanism": "C4.6",
+   "reference": 2,
+   "run": 3,
+   "settled_by": "no switch",
+   "switch": null
+  },
+  {
+   "os": "freebsd",
+   "group": "tuning",
+   "mechanism": "C5a.3",
+   "reference": 2,
+   "run": 1,
+   "settled_by": "switch",
+   "switch": "DEV_BPF (off)"
+  },
+  {
+   "os": "freebsd",
+   "group": "tuning",
+   "mechanism": "C7b.2",
+   "reference": 2,
+   "run": 1,
+   "settled_by": "switch",
+   "switch": "sysctl SYSCTL_INT(_hw_vmm_vmx, OID_AUTO, l1d_flush, CTLFLAG_RDTUN | (sys/amd64/vmm/intel/vmx.c:222) (state not shown)"
+  },
+  {
+   "os": "freebsd",
+   "group": "tuning",
+   "mechanism": "C5e.1",
+   "reference": 1,
+   "run": 3,
+   "settled_by": "no switch",
+   "switch": null
+  },
+  {
+   "os": "freebsd",
+   "group": "tuning",
+   "mechanism": "C5e.2",
+   "reference": 2,
+   "run": 1,
+   "settled_by": "switch",
+   "switch": "sysctl Enable RACCT/RCTL (sys/kern/kern_racct.c:76) (state not shown)"
+  },
+  {
+   "os": "freebsd",
+   "group": "tuning",
+   "mechanism": "C5e.3",
+   "reference": 2,
+   "run": 1,
+   "settled_by": "switch",
+   "switch": "sysctl Enable RACCT/RCTL (sys/kern/kern_racct.c:76) (state not shown)"
+  },
+  {
+   "os": "linux",
+   "group": "tuning",
+   "mechanism": "C1b.1",
+   "reference": 2,
+   "run": 1,
+   "settled_by": "switch",
+   "switch": "CONFIG_SLUB_DEBUG_ON (off)"
+  },
+  {
+   "os": "linux",
+   "group": "tuning",
+   "mechanism": "C1e.2",
+   "reference": 2,
+   "run": 3,
+   "settled_by": "no switch",
+   "switch": null
+  },
+  {
+   "os": "linux",
+   "group": "tuning",
+   "mechanism": "C1e.3",
+   "reference": 2,
+   "run": 3,
+   "settled_by": "no switch",
+   "switch": null
+  },
+  {
+   "os": "linux",
+   "group": "tuning",
+   "mechanism": "C1f.1",
+   "reference": 1,
+   "run": 2,
+   "settled_by": "switch",
+   "switch": "CONFIG_RUST (on)"
+  },
+  {
+   "os": "linux",
+   "group": "tuning",
+   "mechanism": "C2c.1",
+   "reference": 2,
+   "run": 1,
+   "settled_by": "switch",
+   "switch": "sysctl bpf_jit_harden (net/core/sysctl_net_core.c:501) (state not shown)"
+  },
+  {
+   "os": "linux",
+   "group": "tuning",
+   "mechanism": "C4.6",
+   "reference": 2,
+   "run": 3,
+   "settled_by": "no switch",
+   "switch": null
+  },
+  {
+   "os": "linux",
+   "group": "tuning",
+   "mechanism": "C6.2",
+   "reference": 1,
+   "run": 2,
+   "settled_by": "switch",
+   "switch": "CONFIG_IMA (on)"
+  },
+  {
+   "os": "linux",
+   "group": "tuning",
+   "mechanism": "C6.3",
+   "reference": 2,
+   "run": 1,
+   "settled_by": "switch",
+   "switch": "CONFIG_MODULE_SIG_FORCE (off)"
+  },
+  {
+   "os": "linux",
+   "group": "tuning",
+   "mechanism": "C6.4",
+   "reference": 2,
+   "run": 1,
+   "settled_by": "switch",
+   "switch": "boot parameter lockdown (security/lockdown/lockdown.c:53) (state not shown)"
+  },
+  {
+   "os": "linux",
+   "group": "tuning",
+   "mechanism": "C6.5",
+   "reference": 1,
+   "run": 2,
+   "settled_by": "switch",
+   "switch": "CONFIG_FS_VERITY (on)"
+  },
+  {
+   "os": "linux",
+   "group": "tuning",
+   "mechanism": "C7a.3",
+   "reference": 1,
+   "run": 2,
+   "settled_by": "switch",
+   "switch": "CONFIG_MITIGATION_SSB (on)"
+  },
+  {
+   "os": "linux",
+   "group": "tuning",
+   "mechanism": "C1e.6",
+   "reference": 1,
+   "run": 2,
+   "settled_by": "switch",
+   "switch": "CONFIG_LEGACY_VSYSCALL_XONLY (on)"
+  },
+  {
+   "os": "linux",
+   "group": "tuning",
+   "mechanism": "C1e.7",
+   "reference": 1,
+   "run": 3,
+   "settled_by": "no switch",
+   "switch": null
+  },
+  {
+   "os": "linux",
+   "group": "tuning",
+   "mechanism": "C5e.1",
+   "reference": 2,
+   "run": 1,
+   "settled_by": "switch",
+   "switch": "CONFIG_DETECT_HUNG_TASK (off)"
+  },
+  {
+   "os": "linux",
+   "group": "tuning",
+   "mechanism": "C7d.1",
+   "reference": 1,
+   "run": 2,
+   "settled_by": "switch",
+   "switch": "CONFIG_RESCTRL_FS (on)"
+  },
+  {
+   "os": "netbsd",
+   "group": "report",
+   "mechanism": "C1a.1",
+   "reference": 2,
+   "run": 3,
+   "settled_by": "no switch",
+   "switch": null
+  },
+  {
+   "os": "netbsd",
+   "group": "report",
+   "mechanism": "C1e.3",
+   "reference": 1,
+   "run": 3,
+   "settled_by": "no switch",
+   "switch": null
+  },
+  {
+   "os": "netbsd",
+   "group": "report",
+   "mechanism": "C4.5",
+   "reference": 1,
+   "run": 3,
+   "settled_by": "switch",
+   "switch": "secmodel_securelevel (off)"
+  },
+  {
+   "os": "netbsd",
+   "group": "report",
+   "mechanism": "C5a.3",
+   "reference": 2,
+   "run": 3,
+   "settled_by": "no switch",
+   "switch": null
+  },
+  {
+   "os": "netbsd",
+   "group": "report",
+   "mechanism": "C6.5",
+   "reference": 1,
+   "run": 3,
+   "settled_by": "no switch",
+   "switch": null
+  },
+  {
+   "os": "netbsd",
+   "group": "report",
+   "mechanism": "C1e.8",
+   "reference": 2,
+   "run": 3,
+   "settled_by": "no switch",
+   "switch": null
+  },
+  {
+   "os": "netbsd",
+   "group": "report",
+   "mechanism": "C5e.1",
+   "reference": 2,
+   "run": 3,
+   "settled_by": "no switch",
+   "switch": null
+  },
+  {
+   "os": "netbsd",
+   "group": "report",
+   "mechanism": "C5e.2",
+   "reference": 2,
+   "run": 1,
+   "settled_by": "switch",
+   "switch": "SCHED_M2 (off)"
+  },
+  {
+   "os": "openbsd",
+   "group": "report",
+   "mechanism": "C1a.1",
+   "reference": 3,
+   "run": 2,
+   "settled_by": "switch",
+   "switch": "NO_PROPOLICE (off)"
+  },
+  {
+   "os": "openbsd",
+   "group": "report",
+   "mechanism": "C1b.1",
+   "reference": 2,
+   "run": 3,
+   "settled_by": "no switch",
+   "switch": null
+  },
+  {
+   "os": "openbsd",
+   "group": "report",
+   "mechanism": "C1b.4",
+   "reference": 3,
+   "run": 2,
+   "settled_by": "switch",
+   "switch": "DIAGNOSTIC (on)"
+  },
+  {
+   "os": "openbsd",
+   "group": "report",
+   "mechanism": "C1e.6",
+   "reference": 2,
+   "run": 3,
+   "settled_by": "no switch",
+   "switch": null
+  },
+  {
+   "os": "openbsd",
+   "group": "report",
+   "mechanism": "C1e.7",
+   "reference": 2,
+   "run": 3,
+   "settled_by": "no switch",
+   "switch": null
+  },
+  {
+   "os": "openbsd",
+   "group": "report",
+   "mechanism": "C2a.2",
+   "reference": 2,
+   "run": 3,
+   "settled_by": "no switch",
+   "switch": null
+  },
+  {
+   "os": "openbsd",
+   "group": "report",
+   "mechanism": "C3c.1",
+   "reference": 2,
+   "run": 3,
+   "settled_by": "no switch",
+   "switch": null
+  },
+  {
+   "os": "openbsd",
+   "group": "report",
+   "mechanism": "C3d.2",
+   "reference": 2,
+   "run": 3,
+   "settled_by": "no switch",
+   "switch": null
+  },
+  {
+   "os": "openbsd",
+   "group": "report",
+   "mechanism": "C4.8",
+   "reference": 2,
+   "run": 3,
+   "settled_by": "no switch",
+   "switch": null
+  },
+  {
+   "os": "openbsd",
+   "group": "report",
+   "mechanism": "C5a.3",
+   "reference": 2,
+   "run": 3,
+   "settled_by": "no switch",
+   "switch": null
+  },
+  {
+   "os": "openbsd",
+   "group": "report",
+   "mechanism": "C5c.1",
+   "reference": 1,
+   "run": 3,
+   "settled_by": "no switch",
+   "switch": null
+  },
+  {
+   "os": "openbsd",
+   "group": "report",
+   "mechanism": "C6.4",
+   "reference": 2,
+   "run": 3,
+   "settled_by": "no switch",
+   "switch": null
+  },
+  {
+   "os": "openbsd",
+   "group": "report",
+   "mechanism": "C7c.2",
+   "reference": 2,
+   "run": 3,
+   "settled_by": "switch",
+   "switch": "SMALL_KERNEL (off)"
+  },
+  {
+   "os": "openbsd",
+   "group": "report",
+   "mechanism": "C5e.1",
+   "reference": 1,
+   "run": 3,
+   "settled_by": "no switch",
+   "switch": null
+  },
+  {
+   "os": "fuchsia",
+   "group": "report",
+   "mechanism": "C1a.3",
+   "reference": 2,
+   "run": 3,
+   "settled_by": "no switch",
+   "switch": null
+  },
+  {
+   "os": "fuchsia",
+   "group": "report",
+   "mechanism": "C1a.5",
+   "reference": 1,
+   "run": 3,
+   "settled_by": "no switch",
+   "switch": null
+  },
+  {
+   "os": "fuchsia",
+   "group": "report",
+   "mechanism": "C1b.1",
+   "reference": 1,
+   "run": 3,
+   "settled_by": "no switch",
+   "switch": null
+  },
+  {
+   "os": "fuchsia",
+   "group": "report",
+   "mechanism": "C1b.2",
+   "reference": 1,
+   "run": 3,
+   "settled_by": "no switch",
+   "switch": null
+  },
+  {
+   "os": "fuchsia",
+   "group": "report",
+   "mechanism": "C1e.1",
+   "reference": 2,
+   "run": 3,
+   "settled_by": "no switch",
+   "switch": null
+  },
+  {
+   "os": "fuchsia",
+   "group": "report",
+   "mechanism": "C1e.3",
+   "reference": 2,
+   "run": 3,
+   "settled_by": "no switch",
+   "switch": null
+  },
+  {
+   "os": "fuchsia",
+   "group": "report",
+   "mechanism": "C2a.1",
+   "reference": 1,
+   "run": 3,
+   "settled_by": "no switch",
+   "switch": null
+  },
+  {
+   "os": "fuchsia",
+   "group": "report",
+   "mechanism": "C3c.3",
+   "reference": 2,
+   "run": 3,
+   "settled_by": "no switch",
+   "switch": null
+  },
+  {
+   "os": "fuchsia",
+   "group": "report",
+   "mechanism": "C4.3",
+   "reference": 3,
+   "run": 2,
+   "settled_by": "no switch",
+   "switch": null
+  },
+  {
+   "os": "fuchsia",
+   "group": "report",
+   "mechanism": "C5c.1",
+   "reference": 1,
+   "run": 3,
+   "settled_by": "no switch",
+   "switch": null
+  },
+  {
+   "os": "fuchsia",
+   "group": "report",
+   "mechanism": "C7a.1",
+   "reference": 2,
+   "run": 3,
+   "settled_by": "no switch",
+   "switch": null
+  },
+  {
+   "os": "fuchsia",
+   "group": "report",
+   "mechanism": "C7a.3",
+   "reference": 1,
+   "run": 3,
+   "settled_by": "no switch",
+   "switch": null
+  },
+  {
+   "os": "fuchsia",
+   "group": "report",
+   "mechanism": "C7a.4",
+   "reference": 2,
+   "run": 3,
+   "settled_by": "no switch",
+   "switch": null
+  },
+  {
+   "os": "fuchsia",
+   "group": "report",
+   "mechanism": "C7c.2",
+   "reference": 2,
+   "run": 1,
+   "settled_by": "switch",
+   "switch": "boot option kernel.smp.ht (zircon/kernel/lib/boot-options/include/lib/boot-options/options.inc:884) (state not shown)"
+  },
+  {
+   "os": "fuchsia",
+   "group": "report",
+   "mechanism": "C5e.1",
+   "reference": 2,
+   "run": 3,
+   "settled_by": "no switch",
+   "switch": null
+  },
+  {
+   "os": "fuchsia",
+   "group": "report",
+   "mechanism": "C5e.2",
+   "reference": 2,
+   "run": 3,
+   "settled_by": "no switch",
+   "switch": null
+  },
+  {
+   "os": "nuttx",
+   "group": "report",
+   "mechanism": "C1b.1",
+   "reference": 1,
+   "run": 3,
+   "settled_by": "no switch",
+   "switch": null
+  },
+  {
+   "os": "nuttx",
+   "group": "report",
+   "mechanism": "C1b.2",
+   "reference": 1,
+   "run": 3,
+   "settled_by": "no switch",
+   "switch": null
+  },
+  {
+   "os": "nuttx",
+   "group": "report",
+   "mechanism": "C5e.2",
+   "reference": 2,
+   "run": 1,
+   "settled_by": "switch",
+   "switch": "CONFIG_SCHED_SPORADIC (off)"
+  },
+  {
+   "os": "redox",
+   "group": "report",
+   "mechanism": "C1e.4",
+   "reference": 3,
+   "run": 2,
+   "settled_by": "no switch",
+   "switch": null
+  },
+  {
+   "os": "redox",
+   "group": "report",
+   "mechanism": "C3b.1",
+   "reference": 1,
+   "run": 2,
+   "settled_by": "no switch",
+   "switch": null
+  },
+  {
+   "os": "redox",
+   "group": "report",
+   "mechanism": "C5a.1",
+   "reference": 2,
+   "run": 3,
+   "settled_by": "no switch",
+   "switch": null
+  },
+  {
+   "os": "freertos",
+   "group": "unseen",
+   "mechanism": "C1a.1",
+   "reference": 1,
+   "run": 3,
+   "settled_by": "no switch",
+   "switch": null
+  },
+  {
+   "os": "freertos",
+   "group": "unseen",
+   "mechanism": "C1b.2",
+   "reference": 2,
+   "run": 3,
+   "settled_by": "no switch",
+   "switch": null
+  },
+  {
+   "os": "freertos",
+   "group": "unseen",
+   "mechanism": "C5c.2",
+   "reference": 2,
+   "run": 3,
+   "settled_by": "no switch",
+   "switch": null
+  },
+  {
+   "os": "freertos",
+   "group": "unseen",
+   "mechanism": "C5e.1",
+   "reference": 1,
+   "run": 3,
+   "settled_by": "no switch",
+   "switch": null
+  },
+  {
+   "os": "freertos",
+   "group": "unseen",
+   "mechanism": "C5e.2",
+   "reference": 2,
+   "run": 1,
+   "settled_by": "switch",
+   "switch": "configUSE_TIME_SLICING (off)"
+  },
+  {
+   "os": "contiking",
+   "group": "unseen",
+   "mechanism": "C1a.1",
+   "reference": 2,
+   "run": 3,
+   "settled_by": "no switch",
+   "switch": null
+  },
+  {
+   "os": "contiking",
+   "group": "unseen",
+   "mechanism": "C1b.2",
+   "reference": 1,
+   "run": 3,
+   "settled_by": "no switch",
+   "switch": null
+  },
+  {
+   "os": "contiking",
+   "group": "unseen",
+   "mechanism": "C1e.3",
+   "reference": 2,
+   "run": 3,
+   "settled_by": "no switch",
+   "switch": null
+  },
+  {
+   "os": "contiking",
+   "group": "unseen",
+   "mechanism": "C5c.1",
+   "reference": 1,
+   "run": 3,
+   "settled_by": "no switch",
+   "switch": null
+  },
+  {
+   "os": "contiking",
+   "group": "unseen",
+   "mechanism": "C5e.1",
+   "reference": 2,
+   "run": 3,
+   "settled_by": "no switch",
+   "switch": null
+  }
+ ]
+}

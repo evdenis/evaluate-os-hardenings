@@ -1,0 +1,2382 @@
+{
+ "agreement": {
+  "D": {
+   "compared": 855,
+   "exact_pct": 96.3,
+   "kappa": 0.924
+  },
+  "answer": {
+   "compared": 120,
+   "exact_pct": 100.0,
+   "kappa": null
+  },
+  "presence": {
+   "compared": 1035,
+   "exact_pct": 99.2,
+   "kappa": 0.974
+  }
+ },
+ "cells": {
+  "C1a.1": {
+   "A": 2,
+   "D": 2,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE",
+   "switch": {
+    "name": "CONFIG_STACKPROTECTOR",
+    "state": "on",
+    "why": "CONFIG_STACKPROTECTOR=y in configs/kernel-x86_64-fedora-44.config:977"
+   }
+  },
+  "C1a.2": {
+   "A": 2,
+   "D": 2,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE",
+   "switch": {
+    "name": "CONFIG_VMAP_STACK",
+    "state": "on",
+    "why": "CONFIG_VMAP_STACK=y in configs/kernel-x86_64-fedora-44.config:1031"
+   }
+  },
+  "C1a.3": {
+   "A": 2,
+   "D": 2,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "fact": "user-kernel-boundary",
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE",
+   "switch": {
+    "name": "boot parameter hardened_usercopy= (mm/usercopy.c:276)",
+    "state": null,
+    "why": ""
+   }
+  },
+  "C1a.4": {
+   "A": 2,
+   "D": 2,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "fact": "c-string-surface",
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE",
+   "switch": {
+    "name": "CONFIG_FORTIFY_SOURCE",
+    "state": "on",
+    "why": "CONFIG_FORTIFY_SOURCE=y in configs/kernel-x86_64-fedora-44.config:11326"
+   }
+  },
+  "C1a.5": {
+   "A": 2,
+   "D": 2,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE",
+   "switch": {
+    "name": "CONFIG_KFENCE",
+    "state": "on",
+    "why": "CONFIG_KFENCE=y in configs/kernel-x86_64-fedora-44.config:11947"
+   }
+  },
+  "C1a.6": {
+   "presence": "na",
+   "rule": "R-NA-HW"
+  },
+  "C1a.7": {
+   "A": 2,
+   "D": 2,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE",
+   "switch": {
+    "name": "CONFIG_UBSAN_BOUNDS",
+    "state": "on",
+    "why": "CONFIG_UBSAN_BOUNDS=y in configs/kernel-x86_64-fedora-44.config:11885"
+   }
+  },
+  "C1b.1": {
+   "A": 2,
+   "D": 1,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "fact": "kernel-heap",
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE",
+   "switch": {
+    "name": "CONFIG_SLUB_DEBUG_ON",
+    "state": "off",
+    "why": "not set in configs/kernel-x86_64-fedora-44.config:11913"
+   }
+  },
+  "C1b.2": {
+   "A": 2,
+   "D": 2,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "fact": "kernel-heap",
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE",
+   "switch": {
+    "name": "CONFIG_SLAB_FREELIST_HARDENED",
+    "state": "on",
+    "why": "CONFIG_SLAB_FREELIST_HARDENED=y in configs/kernel-x86_64-fedora-44.config:1237"
+   }
+  },
+  "C1b.3": {
+   "A": 3,
+   "D": 3,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "fact": "refcounted-objects",
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE"
+  },
+  "C1b.4": {
+   "A": 2,
+   "D": 2,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 2,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE",
+   "switch": {
+    "name": "CONFIG_LIST_HARDENED",
+    "state": "on",
+    "why": "CONFIG_LIST_HARDENED=y in configs/kernel-x86_64-fedora-44.config:11334"
+   }
+  },
+  "C1b.5": {
+   "presence": "na",
+   "rule": "R-NA-HW"
+  },
+  "C1c.1": {
+   "A": 2,
+   "D": 2,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE",
+   "switch": {
+    "name": "CONFIG_INIT_STACK_ALL_ZERO",
+    "state": "on",
+    "why": "CONFIG_INIT_STACK_ALL_ZERO=y in configs/kernel-x86_64-fedora-44.config:11316"
+   }
+  },
+  "C1c.2": {
+   "A": 2,
+   "D": 2,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE",
+   "switch": {
+    "name": "boot parameter init_on_alloc (mm/mm_init.c:2501)",
+    "state": null,
+    "why": ""
+   }
+  },
+  "C1d.1": {
+   "A": 2,
+   "D": 2,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE",
+   "switch": {
+    "name": "boot parameter randomize_kstack_offset (init/main.c:862)",
+    "state": null,
+    "why": ""
+   }
+  },
+  "C1d.2": {
+   "A": 2,
+   "D": 2,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "fact": "kernel-heap",
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE",
+   "switch": {
+    "name": "CONFIG_RANDOM_KMALLOC_CACHES",
+    "state": "on",
+    "why": "CONFIG_RANDOM_KMALLOC_CACHES=y in configs/kernel-x86_64-fedora-44.config:1240"
+   }
+  },
+  "C1d.3": {
+   "A": 2,
+   "D": 1,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE",
+   "switch": {
+    "name": "CONFIG_RANDSTRUCT_NONE",
+    "state": "on",
+    "why": "CONFIG_RANDSTRUCT_NONE=y in configs/kernel-x86_64-fedora-44.config:11339"
+   }
+  },
+  "C1e.1": {
+   "A": 2,
+   "D": 2,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE",
+   "switch": {
+    "name": "CONFIG_STRICT_KERNEL_RWX",
+    "state": "on",
+    "why": "CONFIG_STRICT_KERNEL_RWX=y in configs/kernel-x86_64-fedora-44.config:1036"
+   }
+  },
+  "C1e.2": {
+   "A": 3,
+   "D": 3,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE"
+  },
+  "C1e.3": {
+   "A": 3,
+   "D": 3,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE"
+  },
+  "C1e.4": {
+   "fact": "user-kernel-boundary",
+   "presence": "absent",
+   "present_votes": 0,
+   "rule": "R-P0-VOTE"
+  },
+  "C1e.5": {
+   "presence": "absent",
+   "present_votes": 0,
+   "rule": "R-P0-VOTE"
+  },
+  "C1e.6": {
+   "A": 2,
+   "D": 2,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE",
+   "switch": {
+    "name": "CONFIG_LEGACY_VSYSCALL_XONLY",
+    "state": "on",
+    "why": "CONFIG_LEGACY_VSYSCALL_XONLY=y in configs/kernel-x86_64-fedora-44.config:579"
+   }
+  },
+  "C1e.7": {
+   "A": 3,
+   "D": 3,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE"
+  },
+  "C1e.8": {
+   "A": 3,
+   "D": 3,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE"
+  },
+  "C1e.9": {
+   "A": 3,
+   "D": 3,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE"
+  },
+  "C1f.1": {
+   "A": 2,
+   "D": 2,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 2,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE",
+   "switch": {
+    "name": "CONFIG_RUST",
+    "state": "on",
+    "why": "CONFIG_RUST=y in configs/kernel-x86_64-fedora-44.config:338"
+   }
+  },
+  "C2a.1": {
+   "A": 2,
+   "D": 1,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE",
+   "switch": {
+    "name": "CONFIG_CFI",
+    "state": "off",
+    "why": "absent from configs/kernel-x86_64-fedora-44.config, a full configuration"
+   }
+  },
+  "C2a.2": {
+   "A": 2,
+   "D": 2,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE",
+   "switch": {
+    "name": "CONFIG_X86_KERNEL_IBT",
+    "state": "on",
+    "why": "CONFIG_X86_KERNEL_IBT=y in configs/kernel-x86_64-fedora-44.config:537"
+   }
+  },
+  "C2a.3": {
+   "presence": "na",
+   "rule": "R-NA-HW"
+  },
+  "C2b.1": {
+   "presence": "absent",
+   "present_votes": 0,
+   "rule": "R-P0-VOTE"
+  },
+  "C2b.2": {
+   "presence": "absent",
+   "present_votes": 0,
+   "rule": "R-P0-VOTE"
+  },
+  "C2b.3": {
+   "presence": "na",
+   "rule": "R-NA-HW"
+  },
+  "C2b.4": {
+   "presence": "na",
+   "rule": "R-NA-HW"
+  },
+  "C2c.1": {
+   "A": 2,
+   "D": 1,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "fact": "in-kernel-vm",
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE",
+   "switch": {
+    "name": "sysctl bpf_jit_harden (net/core/sysctl_net_core.c:501)",
+    "state": null,
+    "why": ""
+   }
+  },
+  "C3a.1": {
+   "A": 2,
+   "D": 2,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE",
+   "switch": {
+    "name": "CONFIG_RANDOMIZE_BASE",
+    "state": "on",
+    "why": "CONFIG_RANDOMIZE_BASE=y in configs/kernel-x86_64-fedora-44.config:572"
+   }
+  },
+  "C3a.2": {
+   "presence": "absent",
+   "present_votes": 0,
+   "rule": "R-P0-VOTE"
+  },
+  "C3b.1": {
+   "A": 2,
+   "D": 1,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE",
+   "switch": {
+    "name": "boot parameter nopti (arch/x86/mm/pti.c:134)",
+    "state": null,
+    "why": ""
+   }
+  },
+  "C3b.2": {
+   "A": 2,
+   "D": 2,
+   "S": 3,
+   "T_age": 3,
+   "T_maintained": 3,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE"
+  },
+  "C3c.1": {
+   "A": 2,
+   "D": 1,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "fact": "kernel-heap",
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE",
+   "switch": {
+    "name": "CONFIG_INIT_ON_FREE_DEFAULT_ON",
+    "state": "off",
+    "why": "not set in configs/kernel-x86_64-fedora-44.config:11318"
+   }
+  },
+  "C3c.2": {
+   "A": 2,
+   "D": 1,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE",
+   "switch": {
+    "name": "CONFIG_KSTACK_ERASE",
+    "state": "off",
+    "why": "absent from configs/kernel-x86_64-fedora-44.config, a full configuration"
+   }
+  },
+  "C3c.3": {
+   "A": 2,
+   "D": 1,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE",
+   "switch": {
+    "name": "CONFIG_ZERO_CALL_USED_REGS",
+    "state": "off",
+    "why": "not set in configs/kernel-x86_64-fedora-44.config:11320"
+   }
+  },
+  "C3d.1": {
+   "A": 2,
+   "D": 2,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "fact": "diagnostic-interface",
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE",
+   "switch": {
+    "name": "sysctl dmesg_restrict (kernel/printk/sysctl.c:61)",
+    "state": null,
+    "why": ""
+   }
+  },
+  "C3d.2": {
+   "A": 2,
+   "D": 2,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "fact": "diagnostic-interface",
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE",
+   "switch": {
+    "name": "CONFIG_SECURITY_LOCKDOWN_LSM",
+    "state": "on",
+    "why": "CONFIG_SECURITY_LOCKDOWN_LSM=y in configs/kernel-x86_64-fedora-44.config:11239"
+   }
+  },
+  "C4.2": {
+   "presence": "absent",
+   "present_votes": 0,
+   "rule": "R-P0-VOTE"
+  },
+  "C4.3": {
+   "A": 2,
+   "D": 2,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE",
+   "switch": {
+    "name": "CONFIG_SECCOMP",
+    "state": "on",
+    "why": "CONFIG_SECCOMP=y in configs/kernel-x86_64-fedora-44.config:972"
+   }
+  },
+  "C4.5": {
+   "A": 2,
+   "D": 1,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "fact": "loadable-code",
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE",
+   "switch": {
+    "name": "CONFIG_MODULE_SIG_FORCE",
+    "state": "off",
+    "why": "not set in configs/kernel-x86_64-fedora-44.config:1091"
+   }
+  },
+  "C4.6": {
+   "A": 3,
+   "D": 3,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE"
+  },
+  "C4.7": {
+   "A": 2,
+   "D": 2,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "fact": "credentials",
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE",
+   "switch": {
+    "name": "sysctl ptrace_scope (security/yama/yama_lsm.c:452)",
+    "state": null,
+    "why": ""
+   }
+  },
+  "C4.8": {
+   "fact": "user-kernel-boundary",
+   "presence": "absent",
+   "rule": "R-P0-NONE"
+  },
+  "C5a.1": {
+   "A": 2,
+   "D": 2,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE",
+   "switch": {
+    "name": "CONFIG_VFIO",
+    "state": "on",
+    "why": "CONFIG_VFIO=m in configs/kernel-x86_64-fedora-44.config:9218"
+   }
+  },
+  "C5a.2": {
+   "fact": "loadable-code",
+   "presence": "absent",
+   "present_votes": 0,
+   "rule": "R-P0-VOTE"
+  },
+  "C5a.3": {
+   "A": 2,
+   "D": 2,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "fact": "in-kernel-vm",
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE",
+   "switch": {
+    "name": "CONFIG_BPF_SYSCALL",
+    "state": "on",
+    "why": "CONFIG_BPF_SYSCALL=y in configs/kernel-x86_64-fedora-44.config:137"
+   }
+  },
+  "C5b.1": {
+   "presence": "absent",
+   "present_votes": 0,
+   "rule": "R-P0-VOTE"
+  },
+  "C5b.2": {
+   "presence": "absent",
+   "present_votes": 0,
+   "rule": "R-P0-VOTE"
+  },
+  "C5c.1": {
+   "A": 2,
+   "D": 2,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 2,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE",
+   "switch": {
+    "name": "CONFIG_AMD_IOMMU",
+    "state": "on",
+    "why": "CONFIG_AMD_IOMMU=y in configs/kernel-x86_64-fedora-44.config:9711"
+   }
+  },
+  "C5c.2": {
+   "presence": "absent",
+   "present_votes": 0,
+   "rule": "R-P0-VOTE"
+  },
+  "C5c.3": {
+   "presence": "na",
+   "rule": "R-NA-HW"
+  },
+  "C5d.1": {
+   "presence": "absent",
+   "present_votes": 0,
+   "rule": "R-P0-VOTE"
+  },
+  "C5d.2": {
+   "presence": "absent",
+   "present_votes": 2,
+   "rule": "R-P0-VOTE"
+  },
+  "C5e.1": {
+   "A": 2,
+   "D": 1,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE",
+   "switch": {
+    "name": "CONFIG_DETECT_HUNG_TASK",
+    "state": "off",
+    "why": "not set in configs/kernel-x86_64-fedora-44.config:11977"
+   }
+  },
+  "C5e.2": {
+   "A": 2,
+   "D": 2,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE",
+   "switch": {
+    "name": "CONFIG_CFS_BANDWIDTH",
+    "state": "on",
+    "why": "CONFIG_CFS_BANDWIDTH=y in configs/kernel-x86_64-fedora-44.config:234"
+   }
+  },
+  "C5e.3": {
+   "A": 2,
+   "D": 2,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE",
+   "switch": {
+    "name": "CONFIG_CGROUPS",
+    "state": "on",
+    "why": "CONFIG_CGROUPS=y in configs/kernel-x86_64-fedora-44.config:223"
+   }
+  },
+  "C6.1": {
+   "presence": "absent",
+   "present_votes": 0,
+   "rule": "R-P0-VOTE"
+  },
+  "C6.2": {
+   "A": 2,
+   "D": 2,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE",
+   "switch": {
+    "name": "CONFIG_IMA",
+    "state": "on",
+    "why": "CONFIG_IMA=y in configs/kernel-x86_64-fedora-44.config:11269"
+   }
+  },
+  "C6.3": {
+   "A": 2,
+   "D": 1,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "fact": "loadable-code",
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE",
+   "switch": {
+    "name": "CONFIG_MODULE_SIG_FORCE",
+    "state": "off",
+    "why": "not set in configs/kernel-x86_64-fedora-44.config:1091"
+   }
+  },
+  "C6.4": {
+   "A": 2,
+   "D": 1,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE",
+   "switch": {
+    "name": "boot parameter lockdown (security/lockdown/lockdown.c:53)",
+    "state": null,
+    "why": ""
+   }
+  },
+  "C6.5": {
+   "A": 2,
+   "D": 2,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "fact": "executable-loading",
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE",
+   "switch": {
+    "name": "CONFIG_FS_VERITY",
+    "state": "on",
+    "why": "CONFIG_FS_VERITY=y in configs/kernel-x86_64-fedora-44.config:10857"
+   }
+  },
+  "C7a.1": {
+   "A": 2,
+   "D": 2,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE",
+   "switch": {
+    "name": "CONFIG_MITIGATION_SPECTRE_V1",
+    "state": "on",
+    "why": "CONFIG_MITIGATION_SPECTRE_V1=y in configs/kernel-x86_64-fedora-44.config:622"
+   }
+  },
+  "C7a.2": {
+   "A": 2,
+   "D": 2,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE",
+   "switch": {
+    "name": "CONFIG_MITIGATION_RETPOLINE",
+    "state": "on",
+    "why": "CONFIG_MITIGATION_RETPOLINE=y in configs/kernel-x86_64-fedora-44.config:605"
+   }
+  },
+  "C7a.3": {
+   "A": 2,
+   "D": 2,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE",
+   "switch": {
+    "name": "CONFIG_MITIGATION_SSB",
+    "state": "on",
+    "why": "CONFIG_MITIGATION_SSB=y in configs/kernel-x86_64-fedora-44.config:625"
+   }
+  },
+  "C7a.4": {
+   "A": 2,
+   "D": 2,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE",
+   "switch": {
+    "name": "CONFIG_MITIGATION_SLS",
+    "state": "on",
+    "why": "CONFIG_MITIGATION_SLS=y in configs/kernel-x86_64-fedora-44.config:613"
+   }
+  },
+  "C7b.1": {
+   "presence": "xref",
+   "rule": "R-XREF"
+  },
+  "C7b.2": {
+   "A": 2,
+   "D": 2,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE",
+   "switch": {
+    "name": "CONFIG_MITIGATION_L1TF",
+    "state": "on",
+    "why": "CONFIG_MITIGATION_L1TF=y in configs/kernel-x86_64-fedora-44.config:620"
+   }
+  },
+  "C7c.1": {
+   "A": 2,
+   "D": 2,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE",
+   "switch": {
+    "name": "CONFIG_MITIGATION_MDS",
+    "state": "on",
+    "why": "CONFIG_MITIGATION_MDS=y in configs/kernel-x86_64-fedora-44.config:617"
+   }
+  },
+  "C7c.2": {
+   "A": 2,
+   "D": 2,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE",
+   "switch": {
+    "name": "CONFIG_SCHED_CORE",
+    "state": "on",
+    "why": "CONFIG_SCHED_CORE=y in configs/kernel-x86_64-fedora-44.config:155"
+   }
+  },
+  "C7d.1": {
+   "A": 2,
+   "D": 2,
+   "S": 2,
+   "T_age": 3,
+   "T_maintained": 3,
+   "presence": "present",
+   "present_votes": 6,
+   "rule": "R-P1-VOTE",
+   "switch": {
+    "name": "CONFIG_RESCTRL_FS",
+    "state": "on",
+    "why": "CONFIG_RESCTRL_FS=y in configs/kernel-x86_64-fedora-44.config:11017"
+   }
+  }
+ },
+ "facts": {
+  "c-string-surface": {
+   "answer": "yes",
+   "rule": "R-FACT-DERIVED"
+  },
+  "credentials": {
+   "answer": "yes",
+   "rule": "R-FACT-VOTE",
+   "yes_votes": 6
+  },
+  "diagnostic-interface": {
+   "answer": "yes",
+   "rule": "R-FACT-VOTE",
+   "yes_votes": 6
+  },
+  "executable-loading": {
+   "answer": "yes",
+   "rule": "R-FACT-VOTE",
+   "yes_votes": 6
+  },
+  "in-kernel-vm": {
+   "answer": "yes",
+   "rule": "R-FACT-VOTE",
+   "yes_votes": 6
+  },
+  "kernel-heap": {
+   "answer": "yes",
+   "rule": "R-FACT-VOTE",
+   "yes_votes": 6
+  },
+  "loadable-code": {
+   "answer": "yes",
+   "rule": "R-FACT-VOTE",
+   "yes_votes": 6
+  },
+  "refcounted-objects": {
+   "answer": "yes",
+   "rule": "R-FACT-VOTE",
+   "yes_votes": 6
+  },
+  "user-kernel-boundary": {
+   "answer": "yes",
+   "rule": "R-FACT-VOTE",
+   "yes_votes": 6
+  }
+ },
+ "gaps": [
+  {
+   "gap": "default-not-shown",
+   "id": "C1a.2",
+   "vote": "v1"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1a.2",
+   "vote": "v2"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1a.2",
+   "vote": "v3"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1a.2",
+   "vote": "v4"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1a.2",
+   "vote": "v5"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1a.2",
+   "vote": "v6"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1a.3",
+   "vote": "v1"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1a.3",
+   "vote": "v2"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1a.3",
+   "vote": "v3"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1a.3",
+   "vote": "v4"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1a.3",
+   "vote": "v5"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1a.3",
+   "vote": "v6"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1a.4",
+   "vote": "v1"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1a.4",
+   "vote": "v2"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1a.4",
+   "vote": "v3"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1a.4",
+   "vote": "v4"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1a.4",
+   "vote": "v5"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1a.4",
+   "vote": "v6"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1a.5",
+   "vote": "v1"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1a.5",
+   "vote": "v2"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1a.5",
+   "vote": "v3"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1a.5",
+   "vote": "v4"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1a.5",
+   "vote": "v5"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1a.5",
+   "vote": "v6"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1a.7",
+   "vote": "v1"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1a.7",
+   "vote": "v2"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1a.7",
+   "vote": "v3"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1a.7",
+   "vote": "v4"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1a.7",
+   "vote": "v5"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1a.7",
+   "vote": "v6"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1b.1",
+   "vote": "v1"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1b.1",
+   "vote": "v2"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1b.1",
+   "vote": "v3"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1b.1",
+   "vote": "v4"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1b.1",
+   "vote": "v5"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1b.1",
+   "vote": "v6"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1b.2",
+   "vote": "v3"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1b.2",
+   "vote": "v5"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1b.2",
+   "vote": "v6"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1b.4",
+   "vote": "v1"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1b.4",
+   "vote": "v2"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1b.4",
+   "vote": "v3"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1b.4",
+   "vote": "v4"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1b.4",
+   "vote": "v5"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1b.4",
+   "vote": "v6"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1e.1",
+   "vote": "v1"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1e.1",
+   "vote": "v2"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1e.1",
+   "vote": "v3"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1e.1",
+   "vote": "v4"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1e.1",
+   "vote": "v5"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1e.1",
+   "vote": "v6"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C1e.4",
+   "vote": "v1"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C1e.4",
+   "vote": "v2"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C1e.4",
+   "vote": "v3"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C1e.4",
+   "vote": "v4"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C1e.4",
+   "vote": "v5"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C1e.4",
+   "vote": "v6"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C1e.5",
+   "vote": "v1"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C1e.5",
+   "vote": "v2"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C1e.5",
+   "vote": "v3"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C1e.5",
+   "vote": "v4"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C1e.5",
+   "vote": "v5"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C1e.5",
+   "vote": "v6"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1e.7",
+   "vote": "v1"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1e.7",
+   "vote": "v2"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1e.7",
+   "vote": "v3"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1e.7",
+   "vote": "v4"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1e.7",
+   "vote": "v5"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1e.7",
+   "vote": "v6"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1f.1",
+   "vote": "v1"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1f.1",
+   "vote": "v2"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1f.1",
+   "vote": "v3"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1f.1",
+   "vote": "v4"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1f.1",
+   "vote": "v5"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C1f.1",
+   "vote": "v6"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C2a.1",
+   "vote": "v1"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C2a.1",
+   "vote": "v3"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C2a.1",
+   "vote": "v4"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C2a.1",
+   "vote": "v6"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C2b.1",
+   "vote": "v1"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C2b.1",
+   "vote": "v2"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C2b.1",
+   "vote": "v3"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C2b.1",
+   "vote": "v4"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C2b.1",
+   "vote": "v5"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C2b.1",
+   "vote": "v6"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C2b.2",
+   "vote": "v2"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C2b.2",
+   "vote": "v3"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C2b.2",
+   "vote": "v4"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C2b.2",
+   "vote": "v5"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C2b.2",
+   "vote": "v6"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C3a.1",
+   "vote": "v1"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C3a.1",
+   "vote": "v2"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C3a.1",
+   "vote": "v3"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C3a.1",
+   "vote": "v5"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C3a.1",
+   "vote": "v6"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C3a.2",
+   "vote": "v1"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C3a.2",
+   "vote": "v2"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C3a.2",
+   "vote": "v3"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C3a.2",
+   "vote": "v4"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C3a.2",
+   "vote": "v5"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C3a.2",
+   "vote": "v6"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C3c.2",
+   "vote": "v1"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C3c.2",
+   "vote": "v2"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C3c.2",
+   "vote": "v3"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C3c.2",
+   "vote": "v4"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C3c.2",
+   "vote": "v5"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C3c.2",
+   "vote": "v6"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C3d.2",
+   "vote": "v1"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C3d.2",
+   "vote": "v2"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C3d.2",
+   "vote": "v3"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C3d.2",
+   "vote": "v4"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C3d.2",
+   "vote": "v5"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C3d.2",
+   "vote": "v6"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C4.2",
+   "vote": "v4"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C4.2",
+   "vote": "v6"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C4.3",
+   "vote": "v1"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C4.3",
+   "vote": "v2"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C4.3",
+   "vote": "v3"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C4.3",
+   "vote": "v4"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C4.3",
+   "vote": "v5"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C4.3",
+   "vote": "v6"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C4.5",
+   "vote": "v1"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C4.5",
+   "vote": "v2"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C4.5",
+   "vote": "v3"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C4.5",
+   "vote": "v4"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C4.5",
+   "vote": "v5"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C4.5",
+   "vote": "v6"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C5a.1",
+   "vote": "v1"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C5a.1",
+   "vote": "v2"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C5a.1",
+   "vote": "v3"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C5a.1",
+   "vote": "v4"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C5a.1",
+   "vote": "v5"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C5a.1",
+   "vote": "v6"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C5a.2",
+   "vote": "v1"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C5a.2",
+   "vote": "v2"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C5a.2",
+   "vote": "v3"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C5a.2",
+   "vote": "v4"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C5a.2",
+   "vote": "v5"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C5a.2",
+   "vote": "v6"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C5b.1",
+   "vote": "v1"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C5b.1",
+   "vote": "v2"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C5b.1",
+   "vote": "v3"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C5b.1",
+   "vote": "v4"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C5b.1",
+   "vote": "v5"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C5b.1",
+   "vote": "v6"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C5b.2",
+   "vote": "v1"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C5b.2",
+   "vote": "v2"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C5b.2",
+   "vote": "v3"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C5b.2",
+   "vote": "v4"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C5b.2",
+   "vote": "v5"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C5b.2",
+   "vote": "v6"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C5c.1",
+   "vote": "v1"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C5c.1",
+   "vote": "v2"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C5c.1",
+   "vote": "v3"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C5c.1",
+   "vote": "v4"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C5c.1",
+   "vote": "v5"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C5c.1",
+   "vote": "v6"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C5c.2",
+   "vote": "v1"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C5c.2",
+   "vote": "v2"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C5c.2",
+   "vote": "v3"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C5c.2",
+   "vote": "v4"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C5c.2",
+   "vote": "v5"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C5c.2",
+   "vote": "v6"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C5d.1",
+   "vote": "v1"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C5d.1",
+   "vote": "v2"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C5d.1",
+   "vote": "v3"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C5d.1",
+   "vote": "v4"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C5d.1",
+   "vote": "v5"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C5d.1",
+   "vote": "v6"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C5d.2",
+   "vote": "v2"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C5d.2",
+   "vote": "v4"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C5d.2",
+   "vote": "v5"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C5d.2",
+   "vote": "v6"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C5e.1",
+   "vote": "v1"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C5e.1",
+   "vote": "v2"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C5e.1",
+   "vote": "v3"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C5e.1",
+   "vote": "v4"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C5e.1",
+   "vote": "v5"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C5e.1",
+   "vote": "v6"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C5e.2",
+   "vote": "v2"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C5e.2",
+   "vote": "v3"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C5e.2",
+   "vote": "v4"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C5e.3",
+   "vote": "v1"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C5e.3",
+   "vote": "v2"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C5e.3",
+   "vote": "v3"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C5e.3",
+   "vote": "v4"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C5e.3",
+   "vote": "v5"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C5e.3",
+   "vote": "v6"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C6.1",
+   "vote": "v1"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C6.1",
+   "vote": "v2"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C6.1",
+   "vote": "v3"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C6.1",
+   "vote": "v4"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C6.1",
+   "vote": "v5"
+  },
+  {
+   "gap": "implementation-not-shown",
+   "id": "C6.1",
+   "vote": "v6"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C6.2",
+   "vote": "v2"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C6.3",
+   "vote": "v1"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C6.3",
+   "vote": "v2"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C6.3",
+   "vote": "v3"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C6.3",
+   "vote": "v4"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C6.3",
+   "vote": "v5"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C6.3",
+   "vote": "v6"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C6.5",
+   "vote": "v6"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C7a.2",
+   "vote": "v2"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C7a.2",
+   "vote": "v6"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C7a.3",
+   "vote": "v1"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C7a.3",
+   "vote": "v2"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C7a.3",
+   "vote": "v4"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C7a.3",
+   "vote": "v5"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C7a.3",
+   "vote": "v6"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C7b.2",
+   "vote": "v1"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C7b.2",
+   "vote": "v2"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C7b.2",
+   "vote": "v3"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C7b.2",
+   "vote": "v4"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C7b.2",
+   "vote": "v5"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C7b.2",
+   "vote": "v6"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C7c.1",
+   "vote": "v1"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C7c.1",
+   "vote": "v2"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C7c.1",
+   "vote": "v3"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C7c.1",
+   "vote": "v4"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C7c.1",
+   "vote": "v5"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C7c.1",
+   "vote": "v6"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C7c.2",
+   "vote": "v1"
+  },
+  {
+   "gap": "default-not-shown",
+   "id": "C7c.2",
+   "vote": "v6"
+  },
+  {
+   "gap": "switch-not-shown",
+   "id": "D-C1c.1",
+   "vote": "v3"
+  },
+  {
+   "gap": "switch-not-shown",
+   "id": "D-C1e.2",
+   "vote": "v1"
+  },
+  {
+   "gap": "switch-not-shown",
+   "id": "D-C1e.2",
+   "vote": "v6"
+  },
+  {
+   "gap": "switch-not-shown",
+   "id": "D-C1e.3",
+   "vote": "v1"
+  },
+  {
+   "gap": "switch-not-shown",
+   "id": "D-C1e.3",
+   "vote": "v3"
+  },
+  {
+   "gap": "switch-not-shown",
+   "id": "D-C1e.3",
+   "vote": "v6"
+  },
+  {
+   "gap": "state-not-shown",
+   "id": "D-C2c.1",
+   "vote": "v2"
+  },
+  {
+   "gap": "state-not-shown",
+   "id": "D-C2c.1",
+   "vote": "v3"
+  },
+  {
+   "gap": "state-not-shown",
+   "id": "D-C2c.1",
+   "vote": "v4"
+  },
+  {
+   "gap": "state-not-shown",
+   "id": "D-C2c.1",
+   "vote": "v5"
+  },
+  {
+   "gap": "state-not-shown",
+   "id": "D-C2c.1",
+   "vote": "v6"
+  },
+  {
+   "gap": "state-not-shown",
+   "id": "D-C3b.1",
+   "vote": "v2"
+  },
+  {
+   "gap": "state-not-shown",
+   "id": "D-C3b.1",
+   "vote": "v5"
+  },
+  {
+   "gap": "state-not-shown",
+   "id": "D-C3b.1",
+   "vote": "v6"
+  },
+  {
+   "gap": "switch-not-shown",
+   "id": "D-C4.6",
+   "vote": "v1"
+  },
+  {
+   "gap": "switch-not-shown",
+   "id": "D-C4.6",
+   "vote": "v3"
+  },
+  {
+   "gap": "switch-not-shown",
+   "id": "D-C4.6",
+   "vote": "v5"
+  },
+  {
+   "gap": "switch-not-shown",
+   "id": "D-C4.6",
+   "vote": "v6"
+  },
+  {
+   "gap": "state-not-shown",
+   "id": "D-C6.4",
+   "vote": "v1"
+  },
+  {
+   "gap": "state-not-shown",
+   "id": "D-C6.4",
+   "vote": "v2"
+  },
+  {
+   "gap": "state-not-shown",
+   "id": "D-C6.4",
+   "vote": "v3"
+  },
+  {
+   "gap": "state-not-shown",
+   "id": "D-C6.4",
+   "vote": "v4"
+  },
+  {
+   "gap": "state-not-shown",
+   "id": "D-C6.4",
+   "vote": "v5"
+  },
+  {
+   "gap": "state-not-shown",
+   "id": "D-C6.4",
+   "vote": "v6"
+  }
+ ],
+ "split": [
+  {
+   "id": "C5d.2",
+   "votes": {
+    "v1": {
+     "presence": "present"
+    },
+    "v2": {
+     "presence": "absent"
+    },
+    "v3": {
+     "presence": "present"
+    },
+    "v4": {
+     "presence": "absent"
+    },
+    "v5": {
+     "presence": "absent"
+    },
+    "v6": {
+     "presence": "absent"
+    }
+   }
+  },
+  {
+   "id": "D-C1b.1",
+   "votes": {
+    "v1": {
+     "D": 1
+    },
+    "v2": {
+     "D": 1
+    },
+    "v3": {
+     "D": 1
+    },
+    "v4": {
+     "D": 1
+    },
+    "v5": {
+     "D": 3
+    },
+    "v6": {
+     "D": 1
+    }
+   }
+  },
+  {
+   "id": "D-C1c.1",
+   "votes": {
+    "v1": {
+     "D": 2
+    },
+    "v2": {
+     "D": 2
+    },
+    "v3": {
+     "D": 3
+    },
+    "v4": {
+     "D": 2
+    },
+    "v5": {
+     "D": 2
+    },
+    "v6": {
+     "D": 2
+    }
+   }
+  },
+  {
+   "id": "D-C1e.7",
+   "votes": {
+    "v1": {
+     "D": 3
+    },
+    "v2": {
+     "D": 3
+    },
+    "v3": {
+     "D": 3
+    },
+    "v4": {
+     "D": 2
+    },
+    "v5": {
+     "D": 3
+    },
+    "v6": {
+     "D": 3
+    }
+   }
+  },
+  {
+   "id": "D-C3b.1",
+   "votes": {
+    "v1": {
+     "D": 2
+    },
+    "v2": {
+     "D": 1
+    },
+    "v3": {
+     "D": 2
+    },
+    "v4": {
+     "D": 2
+    },
+    "v5": {
+     "D": 1
+    },
+    "v6": {
+     "D": 1
+    }
+   }
+  },
+  {
+   "id": "D-C5c.1",
+   "votes": {
+    "v1": {
+     "D": 2
+    },
+    "v2": {
+     "D": 2
+    },
+    "v3": {
+     "D": 2
+    },
+    "v4": {
+     "D": 1
+    },
+    "v5": {
+     "D": 1
+    },
+    "v6": {
+     "D": 2
+    }
+   }
+  }
+ ],
+ "unanimous": {
+  "D": {
+   "packets": 57,
+   "unanimous_pct": 91.2
+  },
+  "answer": {
+   "packets": 8,
+   "unanimous_pct": 100.0
+  },
+  "presence": {
+   "packets": 69,
+   "unanimous_pct": 98.6
+  }
+ },
+ "unresolved": [],
+ "votes": [
+  "v1",
+  "v2",
+  "v3",
+  "v4",
+  "v5",
+  "v6"
+ ]
+}

@@ -1,0 +1,1568 @@
+{
+ "tock": {
+  "rows": 12,
+  "votes": [
+   10,
+   10.0,
+   0
+  ],
+  "interim": [
+   11,
+   10.6,
+   8
+  ],
+  "pairs": 120,
+  "undefined": 0,
+  "detail": [
+   {
+    "mechanism": "C1a.2",
+    "reference": 3,
+    "votes": 3,
+    "interim": 3
+   },
+   {
+    "mechanism": "C1a.3",
+    "reference": 3,
+    "votes": 3,
+    "interim": 3
+   },
+   {
+    "mechanism": "C1a.7",
+    "reference": 3,
+    "votes": 3,
+    "interim": 3
+   },
+   {
+    "mechanism": "C1e.3",
+    "reference": 3,
+    "votes": 3,
+    "interim": 3
+   },
+   {
+    "mechanism": "C4.2",
+    "reference": 3,
+    "votes": 3,
+    "interim": 3
+   },
+   {
+    "mechanism": "C4.3",
+    "reference": 2,
+    "votes": 2,
+    "interim": 2
+   },
+   {
+    "mechanism": "C4.6",
+    "reference": 3,
+    "votes": 3,
+    "interim": 3
+   },
+   {
+    "mechanism": "C5d.1",
+    "reference": 3,
+    "votes": 3,
+    "interim": 3
+   },
+   {
+    "mechanism": "C5e.1",
+    "reference": 2,
+    "votes": 3,
+    "interim": 3
+   },
+   {
+    "mechanism": "C5e.2",
+    "reference": 3,
+    "votes": 3,
+    "interim": 3
+   },
+   {
+    "mechanism": "C5e.3",
+    "reference": 3,
+    "votes": 3,
+    "interim": 3
+   },
+   {
+    "mechanism": "C6.5",
+    "reference": 1,
+    "votes": 3,
+    "interim": 1
+   }
+  ]
+ },
+ "sel4": {
+  "rows": 5,
+  "votes": [
+   5,
+   5.0,
+   0
+  ],
+  "interim": [
+   4,
+   4.0,
+   0
+  ],
+  "pairs": 50,
+  "undefined": 0,
+  "detail": [
+   {
+    "mechanism": "C4.2",
+    "reference": 3,
+    "votes": 3,
+    "interim": 3
+   },
+   {
+    "mechanism": "C4.6",
+    "reference": 3,
+    "votes": 3,
+    "interim": 3
+   },
+   {
+    "mechanism": "C5e.1",
+    "reference": 3,
+    "votes": 3,
+    "interim": 1
+   },
+   {
+    "mechanism": "C5e.2",
+    "reference": 1,
+    "votes": 1,
+    "interim": 1
+   },
+   {
+    "mechanism": "C5e.3",
+    "reference": 3,
+    "votes": 3,
+    "interim": 3
+   }
+  ]
+ },
+ "zephyr": {
+  "rows": 20,
+  "votes": [
+   12,
+   13.1,
+   16
+  ],
+  "interim": [
+   11,
+   11.0,
+   0
+  ],
+  "pairs": 200,
+  "undefined": 0,
+  "detail": [
+   {
+    "mechanism": "C1a.1",
+    "reference": 1,
+    "votes": 1,
+    "interim": 1
+   },
+   {
+    "mechanism": "C1a.2",
+    "reference": 1,
+    "votes": 1,
+    "interim": 1
+   },
+   {
+    "mechanism": "C1a.4",
+    "reference": 2,
+    "votes": 2,
+    "interim": 2
+   },
+   {
+    "mechanism": "C1a.7",
+    "reference": 1,
+    "votes": 1,
+    "interim": 1
+   },
+   {
+    "mechanism": "C1b.2",
+    "reference": 2,
+    "votes": 1,
+    "interim": 1
+   },
+   {
+    "mechanism": "C1d.1",
+    "reference": 1,
+    "votes": 1,
+    "interim": 1
+   },
+   {
+    "mechanism": "C1e.1",
+    "reference": 2,
+    "votes": 2,
+    "interim": 2
+   },
+   {
+    "mechanism": "C1e.3",
+    "reference": 2,
+    "votes": 1,
+    "interim": 1
+   },
+   {
+    "mechanism": "C4.3",
+    "reference": 2,
+    "votes": 2,
+    "interim": 2
+   },
+   {
+    "mechanism": "C4.6",
+    "reference": 2,
+    "votes": 2,
+    "interim": 1
+   },
+   {
+    "mechanism": "C5a.2",
+    "reference": 1,
+    "votes": 1,
+    "interim": 1
+   },
+   {
+    "mechanism": "C5b.2",
+    "reference": 1,
+    "votes": 2,
+    "interim": 2
+   },
+   {
+    "mechanism": "C5c.1",
+    "reference": 1,
+    "votes": 3,
+    "interim": 3
+   },
+   {
+    "mechanism": "C5c.2",
+    "reference": 2,
+    "votes": 2,
+    "interim": 2
+   },
+   {
+    "mechanism": "C5d.2",
+    "reference": 2,
+    "votes": 2,
+    "interim": 2
+   },
+   {
+    "mechanism": "C5e.1",
+    "reference": 2,
+    "votes": 3,
+    "interim": 3
+   },
+   {
+    "mechanism": "C5e.2",
+    "reference": 2,
+    "votes": 1,
+    "interim": 1
+   },
+   {
+    "mechanism": "C5e.3",
+    "reference": 1,
+    "votes": 3,
+    "interim": 3
+   },
+   {
+    "mechanism": "C6.1",
+    "reference": 1,
+    "votes": 2,
+    "interim": 2
+   },
+   {
+    "mechanism": "C6.2",
+    "reference": 1,
+    "votes": 1,
+    "interim": 1
+   }
+  ]
+ },
+ "freebsd": {
+  "rows": 31,
+  "votes": [
+   20,
+   20.0,
+   20
+  ],
+  "interim": [
+   23,
+   23.2,
+   4
+  ],
+  "pairs": 310,
+  "undefined": 0,
+  "detail": [
+   {
+    "mechanism": "C1a.1",
+    "reference": 2,
+    "votes": 3,
+    "interim": 2
+   },
+   {
+    "mechanism": "C1a.2",
+    "reference": 2,
+    "votes": 2,
+    "interim": 2
+   },
+   {
+    "mechanism": "C1a.5",
+    "reference": 1,
+    "votes": 1,
+    "interim": 1
+   },
+   {
+    "mechanism": "C1a.7",
+    "reference": 1,
+    "votes": 1,
+    "interim": 1
+   },
+   {
+    "mechanism": "C1b.1",
+    "reference": 1,
+    "votes": 1,
+    "interim": 1
+   },
+   {
+    "mechanism": "C1b.2",
+    "reference": 2,
+    "votes": 1,
+    "interim": 1
+   },
+   {
+    "mechanism": "C1b.3",
+    "reference": 3,
+    "votes": 3,
+    "interim": 3
+   },
+   {
+    "mechanism": "C1b.4",
+    "reference": 1,
+    "votes": 1,
+    "interim": 1
+   },
+   {
+    "mechanism": "C1c.1",
+    "reference": 1,
+    "votes": 3,
+    "interim": 1
+   },
+   {
+    "mechanism": "C1e.1",
+    "reference": 3,
+    "votes": 3,
+    "interim": 3
+   },
+   {
+    "mechanism": "C1e.4",
+    "reference": 2,
+    "votes": 2,
+    "interim": 2
+   },
+   {
+    "mechanism": "C3b.1",
+    "reference": 2,
+    "votes": 1,
+    "interim": 1
+   },
+   {
+    "mechanism": "C3b.2",
+    "reference": 2,
+    "votes": 2,
+    "interim": 2
+   },
+   {
+    "mechanism": "C3d.1",
+    "reference": 1,
+    "votes": 1,
+    "interim": 1
+   },
+   {
+    "mechanism": "C3d.2",
+    "reference": 1,
+    "votes": 2,
+    "interim": 1
+   },
+   {
+    "mechanism": "C4.2",
+    "reference": 2,
+    "votes": 2,
+    "interim": 2
+   },
+   {
+    "mechanism": "C4.3",
+    "reference": 2,
+    "votes": 2,
+    "interim": 2
+   },
+   {
+    "mechanism": "C4.6",
+    "reference": 2,
+    "votes": 3,
+    "interim": 2
+   },
+   {
+    "mechanism": "C4.7",
+    "reference": 1,
+    "votes": 1,
+    "interim": 2
+   },
+   {
+    "mechanism": "C5a.3",
+    "reference": 2,
+    "votes": 1,
+    "interim": 1
+   },
+   {
+    "mechanism": "C5c.1",
+    "reference": 1,
+    "votes": 1,
+    "interim": 2
+   },
+   {
+    "mechanism": "C5e.1",
+    "reference": 1,
+    "votes": 3,
+    "interim": 2
+   },
+   {
+    "mechanism": "C5e.2",
+    "reference": 2,
+    "votes": 1,
+    "interim": 2
+   },
+   {
+    "mechanism": "C5e.3",
+    "reference": 2,
+    "votes": 1,
+    "interim": 2
+   },
+   {
+    "mechanism": "C6.1",
+    "reference": 1,
+    "votes": 1,
+    "interim": 3
+   },
+   {
+    "mechanism": "C6.5",
+    "reference": 1,
+    "votes": 1,
+    "interim": 1
+   },
+   {
+    "mechanism": "C7a.2",
+    "reference": 1,
+    "votes": 1,
+    "interim": 1
+   },
+   {
+    "mechanism": "C7a.3",
+    "reference": 1,
+    "votes": 1,
+    "interim": 1
+   },
+   {
+    "mechanism": "C7b.2",
+    "reference": 2,
+    "votes": 1,
+    "interim": 2
+   },
+   {
+    "mechanism": "C7c.1",
+    "reference": 1,
+    "votes": 1,
+    "interim": 1
+   },
+   {
+    "mechanism": "C7c.2",
+    "reference": 1,
+    "votes": 1,
+    "interim": 2
+   }
+  ]
+ },
+ "linux": {
+  "rows": 54,
+  "votes": [
+   39,
+   38.3,
+   14
+  ],
+  "interim": [
+   42,
+   42.3,
+   18
+  ],
+  "pairs": 540,
+  "undefined": 0,
+  "detail": [
+   {
+    "mechanism": "C1a.1",
+    "reference": 2,
+    "votes": 2,
+    "interim": 2
+   },
+   {
+    "mechanism": "C1a.2",
+    "reference": 2,
+    "votes": 2,
+    "interim": 2
+   },
+   {
+    "mechanism": "C1a.3",
+    "reference": 2,
+    "votes": 2,
+    "interim": 2
+   },
+   {
+    "mechanism": "C1a.4",
+    "reference": 2,
+    "votes": 2,
+    "interim": 2
+   },
+   {
+    "mechanism": "C1a.5",
+    "reference": 2,
+    "votes": 2,
+    "interim": 2
+   },
+   {
+    "mechanism": "C1a.7",
+    "reference": 2,
+    "votes": 2,
+    "interim": 2
+   },
+   {
+    "mechanism": "C1b.1",
+    "reference": 2,
+    "votes": 1,
+    "interim": 2
+   },
+   {
+    "mechanism": "C1b.2",
+    "reference": 2,
+    "votes": 2,
+    "interim": 2
+   },
+   {
+    "mechanism": "C1b.3",
+    "reference": 3,
+    "votes": 3,
+    "interim": 3
+   },
+   {
+    "mechanism": "C1b.4",
+    "reference": 2,
+    "votes": 2,
+    "interim": 2
+   },
+   {
+    "mechanism": "C1c.1",
+    "reference": 2,
+    "votes": 2,
+    "interim": 2
+   },
+   {
+    "mechanism": "C1c.2",
+    "reference": 2,
+    "votes": 2,
+    "interim": 2
+   },
+   {
+    "mechanism": "C1d.1",
+    "reference": 2,
+    "votes": 2,
+    "interim": 2
+   },
+   {
+    "mechanism": "C1d.2",
+    "reference": 2,
+    "votes": 2,
+    "interim": 2
+   },
+   {
+    "mechanism": "C1d.3",
+    "reference": 1,
+    "votes": 1,
+    "interim": 1
+   },
+   {
+    "mechanism": "C1e.1",
+    "reference": 2,
+    "votes": 2,
+    "interim": 2
+   },
+   {
+    "mechanism": "C1e.2",
+    "reference": 2,
+    "votes": 3,
+    "interim": 2
+   },
+   {
+    "mechanism": "C1e.3",
+    "reference": 2,
+    "votes": 3,
+    "interim": 2
+   },
+   {
+    "mechanism": "C1e.6",
+    "reference": 1,
+    "votes": 2,
+    "interim": 2
+   },
+   {
+    "mechanism": "C1e.7",
+    "reference": 1,
+    "votes": 3,
+    "interim": 1
+   },
+   {
+    "mechanism": "C1e.9",
+    "reference": 3,
+    "votes": 3,
+    "interim": 3
+   },
+   {
+    "mechanism": "C1f.1",
+    "reference": 1,
+    "votes": 2,
+    "interim": 2
+   },
+   {
+    "mechanism": "C2a.1",
+    "reference": 1,
+    "votes": 1,
+    "interim": 1
+   },
+   {
+    "mechanism": "C2a.2",
+    "reference": 2,
+    "votes": 2,
+    "interim": 2
+   },
+   {
+    "mechanism": "C2c.1",
+    "reference": 2,
+    "votes": 1,
+    "interim": 2
+   },
+   {
+    "mechanism": "C3a.1",
+    "reference": 2,
+    "votes": 2,
+    "interim": 2
+   },
+   {
+    "mechanism": "C3b.1",
+    "reference": 2,
+    "votes": 2,
+    "interim": 2
+   },
+   {
+    "mechanism": "C3b.2",
+    "reference": 2,
+    "votes": 2,
+    "interim": 2
+   },
+   {
+    "mechanism": "C3c.1",
+    "reference": 1,
+    "votes": 1,
+    "interim": 1
+   },
+   {
+    "mechanism": "C3c.2",
+    "reference": 1,
+    "votes": 1,
+    "interim": 1
+   },
+   {
+    "mechanism": "C3c.3",
+    "reference": 1,
+    "votes": 1,
+    "interim": 1
+   },
+   {
+    "mechanism": "C3d.1",
+    "reference": 2,
+    "votes": 2,
+    "interim": 2
+   },
+   {
+    "mechanism": "C3d.2",
+    "reference": 2,
+    "votes": 2,
+    "interim": 2
+   },
+   {
+    "mechanism": "C4.3",
+    "reference": 2,
+    "votes": 2,
+    "interim": 2
+   },
+   {
+    "mechanism": "C4.5",
+    "reference": 1,
+    "votes": 1,
+    "interim": 1
+   },
+   {
+    "mechanism": "C4.6",
+    "reference": 2,
+    "votes": 3,
+    "interim": 3
+   },
+   {
+    "mechanism": "C4.7",
+    "reference": 2,
+    "votes": 2,
+    "interim": 2
+   },
+   {
+    "mechanism": "C5a.3",
+    "reference": 2,
+    "votes": 2,
+    "interim": 1
+   },
+   {
+    "mechanism": "C5c.1",
+    "reference": 2,
+    "votes": 2,
+    "interim": 1
+   },
+   {
+    "mechanism": "C5e.1",
+    "reference": 2,
+    "votes": 1,
+    "interim": 1
+   },
+   {
+    "mechanism": "C5e.2",
+    "reference": 2,
+    "votes": 2,
+    "interim": 1
+   },
+   {
+    "mechanism": "C5e.3",
+    "reference": 2,
+    "votes": 2,
+    "interim": 1
+   },
+   {
+    "mechanism": "C6.2",
+    "reference": 1,
+    "votes": 2,
+    "interim": 2
+   },
+   {
+    "mechanism": "C6.3",
+    "reference": 2,
+    "votes": 1,
+    "interim": 1
+   },
+   {
+    "mechanism": "C6.4",
+    "reference": 2,
+    "votes": 1,
+    "interim": 2
+   },
+   {
+    "mechanism": "C6.5",
+    "reference": 1,
+    "votes": 2,
+    "interim": 2
+   },
+   {
+    "mechanism": "C7a.1",
+    "reference": 2,
+    "votes": 2,
+    "interim": 2
+   },
+   {
+    "mechanism": "C7a.2",
+    "reference": 2,
+    "votes": 2,
+    "interim": 2
+   },
+   {
+    "mechanism": "C7a.3",
+    "reference": 1,
+    "votes": 2,
+    "interim": 1
+   },
+   {
+    "mechanism": "C7a.4",
+    "reference": 2,
+    "votes": 2,
+    "interim": 2
+   },
+   {
+    "mechanism": "C7b.2",
+    "reference": 2,
+    "votes": 2,
+    "interim": 2
+   },
+   {
+    "mechanism": "C7c.1",
+    "reference": 2,
+    "votes": 2,
+    "interim": 2
+   },
+   {
+    "mechanism": "C7c.2",
+    "reference": 2,
+    "votes": 2,
+    "interim": 2
+   },
+   {
+    "mechanism": "C7d.1",
+    "reference": 1,
+    "votes": 2,
+    "interim": 2
+   }
+  ]
+ },
+ "netbsd": {
+  "rows": 23,
+  "votes": [
+   15,
+   15.3,
+   14
+  ],
+  "interim": [
+   15,
+   15.5,
+   18
+  ],
+  "pairs": 230,
+  "undefined": 0,
+  "detail": [
+   {
+    "mechanism": "C1a.1",
+    "reference": 2,
+    "votes": 3,
+    "interim": 1
+   },
+   {
+    "mechanism": "C1a.5",
+    "reference": 1,
+    "votes": 1,
+    "interim": 1
+   },
+   {
+    "mechanism": "C1a.7",
+    "reference": 1,
+    "votes": 1,
+    "interim": 1
+   },
+   {
+    "mechanism": "C1b.1",
+    "reference": 1,
+    "votes": 1,
+    "interim": 1
+   },
+   {
+    "mechanism": "C1b.4",
+    "reference": 1,
+    "votes": 1,
+    "interim": 1
+   },
+   {
+    "mechanism": "C1e.3",
+    "reference": 1,
+    "votes": 3,
+    "interim": 3
+   },
+   {
+    "mechanism": "C1e.4",
+    "reference": 2,
+    "votes": 2,
+    "interim": 2
+   },
+   {
+    "mechanism": "C1e.8",
+    "reference": 2,
+    "votes": 3,
+    "interim": 2
+   },
+   {
+    "mechanism": "C3a.1",
+    "reference": 1,
+    "votes": 1,
+    "interim": 1
+   },
+   {
+    "mechanism": "C3b.1",
+    "reference": 2,
+    "votes": 2,
+    "interim": 2
+   },
+   {
+    "mechanism": "C3b.2",
+    "reference": 2,
+    "votes": 2,
+    "interim": 2
+   },
+   {
+    "mechanism": "C3d.2",
+    "reference": 1,
+    "votes": 1,
+    "interim": 1
+   },
+   {
+    "mechanism": "C4.5",
+    "reference": 1,
+    "votes": 3,
+    "interim": 3
+   },
+   {
+    "mechanism": "C5a.3",
+    "reference": 2,
+    "votes": 3,
+    "interim": 3
+   },
+   {
+    "mechanism": "C5e.1",
+    "reference": 2,
+    "votes": 3,
+    "interim": 3
+   },
+   {
+    "mechanism": "C5e.2",
+    "reference": 2,
+    "votes": 1,
+    "interim": 1
+   },
+   {
+    "mechanism": "C5e.3",
+    "reference": 2,
+    "votes": 2,
+    "interim": 3
+   },
+   {
+    "mechanism": "C6.4",
+    "reference": 1,
+    "votes": 1,
+    "interim": 1
+   },
+   {
+    "mechanism": "C6.5",
+    "reference": 1,
+    "votes": 3,
+    "interim": 1
+   },
+   {
+    "mechanism": "C7a.2",
+    "reference": 2,
+    "votes": 2,
+    "interim": 2
+   },
+   {
+    "mechanism": "C7a.3",
+    "reference": 1,
+    "votes": 1,
+    "interim": 3
+   },
+   {
+    "mechanism": "C7b.2",
+    "reference": 2,
+    "votes": 2,
+    "interim": 2
+   },
+   {
+    "mechanism": "C7c.1",
+    "reference": 2,
+    "votes": 2,
+    "interim": 2
+   }
+  ]
+ },
+ "openbsd": {
+  "rows": 27,
+  "votes": [
+   13,
+   13.5,
+   14
+  ],
+  "interim": [
+   16,
+   16.5,
+   20
+  ],
+  "pairs": 270,
+  "undefined": 0,
+  "detail": [
+   {
+    "mechanism": "C1a.1",
+    "reference": 3,
+    "votes": 2,
+    "interim": 2
+   },
+   {
+    "mechanism": "C1a.2",
+    "reference": 3,
+    "votes": 3,
+    "interim": 3
+   },
+   {
+    "mechanism": "C1a.7",
+    "reference": 1,
+    "votes": 1,
+    "interim": 1
+   },
+   {
+    "mechanism": "C1b.1",
+    "reference": 2,
+    "votes": 3,
+    "interim": 1
+   },
+   {
+    "mechanism": "C1b.4",
+    "reference": 3,
+    "votes": 2,
+    "interim": 2
+   },
+   {
+    "mechanism": "C1e.1",
+    "reference": 3,
+    "votes": 3,
+    "interim": 3
+   },
+   {
+    "mechanism": "C1e.6",
+    "reference": 2,
+    "votes": 3,
+    "interim": 3
+   },
+   {
+    "mechanism": "C1e.7",
+    "reference": 2,
+    "votes": 3,
+    "interim": 3
+   },
+   {
+    "mechanism": "C2a.2",
+    "reference": 2,
+    "votes": 3,
+    "interim": 2
+   },
+   {
+    "mechanism": "C2b.1",
+    "reference": 3,
+    "votes": 3,
+    "interim": 2
+   },
+   {
+    "mechanism": "C3a.1",
+    "reference": 3,
+    "votes": 3,
+    "interim": 3
+   },
+   {
+    "mechanism": "C3a.2",
+    "reference": 3,
+    "votes": 3,
+    "interim": 3
+   },
+   {
+    "mechanism": "C3b.1",
+    "reference": 2,
+    "votes": 2,
+    "interim": 2
+   },
+   {
+    "mechanism": "C3b.2",
+    "reference": 2,
+    "votes": 2,
+    "interim": 2
+   },
+   {
+    "mechanism": "C3c.1",
+    "reference": 2,
+    "votes": 3,
+    "interim": 1
+   },
+   {
+    "mechanism": "C3d.2",
+    "reference": 2,
+    "votes": 3,
+    "interim": 2
+   },
+   {
+    "mechanism": "C4.3",
+    "reference": 2,
+    "votes": 2,
+    "interim": 2
+   },
+   {
+    "mechanism": "C4.8",
+    "reference": 2,
+    "votes": 3,
+    "interim": 3
+   },
+   {
+    "mechanism": "C5a.3",
+    "reference": 2,
+    "votes": 3,
+    "interim": 3
+   },
+   {
+    "mechanism": "C5c.1",
+    "reference": 1,
+    "votes": 3,
+    "interim": 3
+   },
+   {
+    "mechanism": "C5e.1",
+    "reference": 1,
+    "votes": 3,
+    "interim": 1
+   },
+   {
+    "mechanism": "C5e.3",
+    "reference": 2,
+    "votes": 2,
+    "interim": 3
+   },
+   {
+    "mechanism": "C6.4",
+    "reference": 2,
+    "votes": 3,
+    "interim": 2
+   },
+   {
+    "mechanism": "C7a.2",
+    "reference": 2,
+    "votes": 2,
+    "interim": 2
+   },
+   {
+    "mechanism": "C7b.2",
+    "reference": 2,
+    "votes": 2,
+    "interim": 2
+   },
+   {
+    "mechanism": "C7c.1",
+    "reference": 2,
+    "votes": 2,
+    "interim": 2
+   },
+   {
+    "mechanism": "C7c.2",
+    "reference": 2,
+    "votes": 3,
+    "interim": 2
+   }
+  ]
+ },
+ "fuchsia": {
+  "rows": 27,
+  "votes": [
+   11,
+   11.0,
+   0
+  ],
+  "interim": [
+   15,
+   14.0,
+   20
+  ],
+  "pairs": 270,
+  "undefined": 0,
+  "detail": [
+   {
+    "mechanism": "C1a.1",
+    "reference": 3,
+    "votes": 3,
+    "interim": 3
+   },
+   {
+    "mechanism": "C1a.3",
+    "reference": 2,
+    "votes": 3,
+    "interim": 3
+   },
+   {
+    "mechanism": "C1a.5",
+    "reference": 1,
+    "votes": 3,
+    "interim": 3
+   },
+   {
+    "mechanism": "C1b.1",
+    "reference": 1,
+    "votes": 3,
+    "interim": 1
+   },
+   {
+    "mechanism": "C1b.2",
+    "reference": 1,
+    "votes": 3,
+    "interim": 1
+   },
+   {
+    "mechanism": "C1e.1",
+    "reference": 2,
+    "votes": 3,
+    "interim": 3
+   },
+   {
+    "mechanism": "C1e.3",
+    "reference": 2,
+    "votes": 3,
+    "interim": 3
+   },
+   {
+    "mechanism": "C1e.4",
+    "reference": 2,
+    "votes": 2,
+    "interim": 2
+   },
+   {
+    "mechanism": "C1e.5",
+    "reference": 3,
+    "votes": 3,
+    "interim": 3
+   },
+   {
+    "mechanism": "C2a.1",
+    "reference": 1,
+    "votes": 3,
+    "interim": 1
+   },
+   {
+    "mechanism": "C3b.2",
+    "reference": 2,
+    "votes": 2,
+    "interim": 2
+   },
+   {
+    "mechanism": "C3c.3",
+    "reference": 2,
+    "votes": 3,
+    "interim": 2
+   },
+   {
+    "mechanism": "C4.2",
+    "reference": 3,
+    "votes": 3,
+    "interim": 3
+   },
+   {
+    "mechanism": "C4.3",
+    "reference": 3,
+    "votes": 2,
+    "interim": 2
+   },
+   {
+    "mechanism": "C4.6",
+    "reference": 3,
+    "votes": 3,
+    "interim": 3
+   },
+   {
+    "mechanism": "C4.8",
+    "reference": 3,
+    "votes": 3,
+    "interim": 3
+   },
+   {
+    "mechanism": "C5c.1",
+    "reference": 1,
+    "votes": 3,
+    "interim": 3
+   },
+   {
+    "mechanism": "C5d.1",
+    "reference": 3,
+    "votes": 3,
+    "interim": 3
+   },
+   {
+    "mechanism": "C5e.1",
+    "reference": 2,
+    "votes": 3,
+    "interim": 1
+   },
+   {
+    "mechanism": "C5e.2",
+    "reference": 2,
+    "votes": 3,
+    "interim": 3
+   },
+   {
+    "mechanism": "C7a.1",
+    "reference": 2,
+    "votes": 3,
+    "interim": 3
+   },
+   {
+    "mechanism": "C7a.2",
+    "reference": 2,
+    "votes": 2,
+    "interim": 2
+   },
+   {
+    "mechanism": "C7a.3",
+    "reference": 1,
+    "votes": 3,
+    "interim": 1
+   },
+   {
+    "mechanism": "C7a.4",
+    "reference": 2,
+    "votes": 3,
+    "interim": 3
+   },
+   {
+    "mechanism": "C7b.2",
+    "reference": 2,
+    "votes": 2,
+    "interim": 1
+   },
+   {
+    "mechanism": "C7c.1",
+    "reference": 2,
+    "votes": 2,
+    "interim": 2
+   },
+   {
+    "mechanism": "C7c.2",
+    "reference": 2,
+    "votes": 1,
+    "interim": 1
+   }
+  ]
+ },
+ "nuttx": {
+  "rows": 8,
+  "votes": [
+   5,
+   5.0,
+   0
+  ],
+  "interim": [
+   7,
+   7.0,
+   0
+  ],
+  "pairs": 80,
+  "undefined": 0,
+  "detail": [
+   {
+    "mechanism": "C1a.1",
+    "reference": 1,
+    "votes": 1,
+    "interim": 1
+   },
+   {
+    "mechanism": "C1a.4",
+    "reference": 1,
+    "votes": 1,
+    "interim": 1
+   },
+   {
+    "mechanism": "C1a.5",
+    "reference": 1,
+    "votes": 1,
+    "interim": 1
+   },
+   {
+    "mechanism": "C1a.7",
+    "reference": 1,
+    "votes": 1,
+    "interim": 1
+   },
+   {
+    "mechanism": "C1b.1",
+    "reference": 1,
+    "votes": 3,
+    "interim": 1
+   },
+   {
+    "mechanism": "C1b.2",
+    "reference": 1,
+    "votes": 3,
+    "interim": 1
+   },
+   {
+    "mechanism": "C1e.1",
+    "reference": 2,
+    "votes": 2,
+    "interim": 2
+   },
+   {
+    "mechanism": "C5e.2",
+    "reference": 2,
+    "votes": 1,
+    "interim": 1
+   }
+  ]
+ },
+ "redox": {
+  "rows": 10,
+  "votes": [
+   7,
+   7.0,
+   0
+  ],
+  "interim": [
+   8,
+   8.0,
+   0
+  ],
+  "pairs": 100,
+  "undefined": 0,
+  "detail": [
+   {
+    "mechanism": "C1a.3",
+    "reference": 3,
+    "votes": 3,
+    "interim": 3
+   },
+   {
+    "mechanism": "C1a.7",
+    "reference": 3,
+    "votes": 3,
+    "interim": 3
+   },
+   {
+    "mechanism": "C1e.3",
+    "reference": 3,
+    "votes": 3,
+    "interim": 3
+   },
+   {
+    "mechanism": "C1e.4",
+    "reference": 3,
+    "votes": 2,
+    "interim": 2
+   },
+   {
+    "mechanism": "C3b.1",
+    "reference": 1,
+    "votes": 2,
+    "interim": 1
+   },
+   {
+    "mechanism": "C3b.2",
+    "reference": 2,
+    "votes": 2,
+    "interim": 2
+   },
+   {
+    "mechanism": "C4.6",
+    "reference": 3,
+    "votes": 3,
+    "interim": 3
+   },
+   {
+    "mechanism": "C5a.1",
+    "reference": 2,
+    "votes": 3,
+    "interim": 3
+   },
+   {
+    "mechanism": "C5d.1",
+    "reference": 3,
+    "votes": 3,
+    "interim": 3
+   },
+   {
+    "mechanism": "C5e.1",
+    "reference": 3,
+    "votes": 3,
+    "interim": 3
+   }
+  ]
+ },
+ "freertos": {
+  "rows": 5,
+  "votes": [
+   0,
+   0.0,
+   0
+  ],
+  "interim": [
+   1,
+   0.8,
+   3
+  ],
+  "pairs": 50,
+  "undefined": 1,
+  "detail": [
+   {
+    "mechanism": "C1a.1",
+    "reference": 1,
+    "votes": 3,
+    "interim": 3
+   },
+   {
+    "mechanism": "C1b.2",
+    "reference": 2,
+    "votes": 3,
+    "interim": 1
+   },
+   {
+    "mechanism": "C5c.2",
+    "reference": 2,
+    "votes": 3,
+    "interim": 3
+   },
+   {
+    "mechanism": "C5e.1",
+    "reference": 1,
+    "votes": 3,
+    "interim": 1
+   },
+   {
+    "mechanism": "C5e.2",
+    "reference": 2,
+    "votes": 1,
+    "interim": 1
+   }
+  ]
+ },
+ "contiking": {
+  "rows": 5,
+  "votes": [
+   0,
+   0.0,
+   0
+  ],
+  "interim": [
+   0,
+   0.0,
+   0
+  ],
+  "pairs": 50,
+  "undefined": 0,
+  "detail": [
+   {
+    "mechanism": "C1a.1",
+    "reference": 2,
+    "votes": 3,
+    "interim": 3
+   },
+   {
+    "mechanism": "C1b.2",
+    "reference": 1,
+    "votes": 3,
+    "interim": 3
+   },
+   {
+    "mechanism": "C1e.3",
+    "reference": 2,
+    "votes": 3,
+    "interim": 3
+   },
+   {
+    "mechanism": "C5c.1",
+    "reference": 1,
+    "votes": 3,
+    "interim": 3
+   },
+   {
+    "mechanism": "C5e.1",
+    "reference": 2,
+    "votes": 3,
+    "interim": 1
+   }
+  ]
+ }
+}

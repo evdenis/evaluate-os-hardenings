@@ -1,0 +1,1991 @@
+# yaml-language-server: $schema=schema/evaluation.schema.json
+# sel4: candidate evaluation produced by evalos run it3-sel4.
+# Evidence digest acd13f9f974f01ed; source ref 881de507fe528490dc5e570c7810a149bad5880f.
+os: sel4
+schema_version: 1
+baseline_class: shipped-default
+default_config: 'sel4 @ 881de507fe528490dc5e570c7810a149bad5880f, target armv8.0-a, baseline: configs/AARCH64_zynqmp_verified.cmake, libsel4/sel4_plat_include/zynqmp, src/plat/zynqmp'
+comparator_configs: []
+
+mechanisms:
+  C1a.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 6 presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 6
+      presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-09-08'
+  C1a.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 4 presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 1 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: matches exist only in code for other architectures or boards (searched 4
+      presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 1
+      outside it).
+    last_updated: '2026-09-08'
+  C1a.3:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-09-08'
+  C1a.4:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 4 presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 4
+      presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-09-08'
+  C1a.5:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 4 presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 4
+      presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-09-08'
+  C1a.6:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires mte, which the evaluated target (armv8.0-a) does
+      not provide.
+    last_updated: '2026-09-08'
+  C1a.7:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 4 presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 4
+      presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-09-08'
+  C1b.1:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the surface this mechanism hardens (kernel-heap) does not exist in the
+      evaluated kernel.
+    last_updated: '2026-09-08'
+  C1b.2:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the surface this mechanism hardens (kernel-heap) does not exist in the
+      evaluated kernel.
+    last_updated: '2026-09-08'
+  C1b.3:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-09-08'
+  C1b.4:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 1 presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 1
+      presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-09-08'
+  C1b.5:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires mte, which the evaluated target (armv8.0-a) does
+      not provide.
+    last_updated: '2026-09-08'
+  C1c.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-09-08'
+  C1c.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-09-08'
+  C1d.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-09-08'
+  C1d.2:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the surface this mechanism hardens (kernel-heap) does not exist in the
+      evaluated kernel.
+    last_updated: '2026-09-08'
+  C1d.3:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-09-08'
+  C1e.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 3 presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 3
+      presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-09-08'
+  C1e.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-09-08'
+  C1e.3:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - src/arch/arm/common_arm.lds:24 (immutable, immutable-path)
+        - include/linker.h:15-16 (immutable)
+        - src/arch/arm/common_arm.lds:24-54 (ro-region)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 3 presence/enablement probes at 881de507fe52: 9 hits
+      in the evaluated target, 12 outside it).
+    last_updated: '2026-09-08'
+  C1e.4:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - tools/dts/odroidc2.dts:657 (smep)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 881de507fe52: 1 hits
+      in the evaluated target, 5 outside it).
+    last_updated: '2026-09-08'
+  C1e.5:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-09-08'
+  C1e.6:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-09-08'
+  C1e.7:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-09-08'
+  C1e.8:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-09-08'
+  C1e.9:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 1 presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 1
+      presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-09-08'
+  C1f.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-09-08'
+  C2a.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 3 presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 3
+      presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-09-08'
+  C2a.2:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires x86, cet-ibt, which the evaluated target
+      (armv8.0-a) does not provide.
+    last_updated: '2026-09-08'
+  C2a.3:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires bti, which the evaluated target (armv8.0-a) does
+      not provide.
+    last_updated: '2026-09-08'
+  C2b.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 3 presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 3
+      presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-09-08'
+  C2b.2:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires x86, cet-ss, which the evaluated target
+      (armv8.0-a) does not provide.
+    last_updated: '2026-09-08'
+  C2b.3:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires pac, which the evaluated target (armv8.0-a) does
+      not provide.
+    last_updated: '2026-09-08'
+  C2b.4:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires gcs, which the evaluated target (armv8.0-a) does
+      not provide.
+    last_updated: '2026-09-08'
+  C2c.1:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the surface this mechanism hardens (in-kernel-vm) does not exist in the
+      evaluated kernel.
+    last_updated: '2026-09-08'
+  C3a.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - CMakeLists.txt:215-235 (kaslr-knob)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 3 presence/enablement probes at 881de507fe52: 3 hits
+      in the evaluated target, 0 outside it).
+    last_updated: '2026-09-08'
+  C3a.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-09-08'
+  C3b.1:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires meltdown, which the evaluated target (armv8.0-a)
+      does not provide.
+    last_updated: '2026-09-08'
+  C3b.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 4 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: matches exist only in code for other architectures or boards (searched 2
+      presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 4
+      outside it).
+    last_updated: '2026-09-08'
+  C3c.1:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the surface this mechanism hardens (kernel-heap) does not exist in the
+      evaluated kernel.
+    last_updated: '2026-09-08'
+  C3c.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-09-08'
+  C3c.3:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-09-08'
+  C3d.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-09-08'
+  C3d.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - src/arch/arm/machine/l2c_310.c:188-310 (diag-restrict)
+        - include/arch/arm/arch/object/vcpu.h:28 (diag-restrict)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 1 presence/enablement probes at 881de507fe52: 9 hits
+      in the evaluated target, 3 outside it).
+    last_updated: '2026-09-08'
+  C4.2:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 2
+    T_age: 3
+    T_maintained: 2
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - include/kernel/cspace.h:14-23 (caps, caps-path)
+        - include/object/cnode.h:14-19 (caps, caps-path)
+        - src/kernel/cspace.c:15-65 (caps, caps-path)
+        - src/object/cnode.c:16-42 (caps, caps-path)
+        - gdb-macros:162-322 (caps)
+        - include/arch/arm/arch/object/iospace.h:15-20 (caps)
+        - include/arch/arm/arch/object/objecttype.h:13-19 (caps)
+        - include/kernel/boot.h:18-51 (caps)
+      default_state: always on; no supported way to turn it off was found
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      no supported way to turn it off was found. S=2; decisive property: nominal
+      strength of this mechanism class; not assessed per implementation. A=3: part
+      of the core design. T_age=3, T_maintained=2 (2 substantive commits on the
+      cited files between 2024-09-30 and 2026-03-31).
+    last_updated: '2026-09-08'
+  C4.3:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-09-08'
+  C4.5:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the surface this mechanism hardens (loadable-code) does not exist in the
+      evaluated kernel.
+    last_updated: '2026-09-08'
+  C4.6:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - src/arch/arm/64/kernel/vspace.c:22-793 (domains, domains-path)
+        - libsel4/arch_include/arm/interfaces/object-api-arch.xml:16-32 (domains)
+        - libsel4/include/interfaces/object-api.xml:197-514 (domains)
+        - src/arch/arm/64/machine/capdl.c:25-227 (domains)
+        - src/arch/arm/object/smmu.c:268-317 (domains)
+        - src/drivers/smmu/smmuv2.c:381-476 (domains)
+        - include/arch/arm/armv/armv8-a/64/armv/context_switch.h:10-27 (domains)
+        - src/object/tcb.c:23-1590 (domains)
+      default_state: always on; no supported way to turn it off was found
+    commits:
+      - hash: fac16fe89e84039bb9ffdc629b152914dd0acdd5
+        date: '2017-01-12'
+        description: 'aarch64: add preliminary folders and Makefiles'
+      - hash: 7316bfc676bcd5b68f2d2145408e06bba346f5c4
+        date: '2019-09-20'
+        description: 'SMMU: providing master control caps to root task'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      no supported way to turn it off was found. S=2; decisive property: nominal
+      strength of this mechanism class; not assessed per implementation. A=3: part
+      of the core design. T_age=3, T_maintained=3 (12 substantive commits on the
+      cited files between 2024-09-30 and 2026-03-31).
+    last_updated: '2026-09-08'
+  C4.7:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the surface this mechanism hardens (credentials) does not exist in the
+      evaluated kernel.
+    last_updated: '2026-09-08'
+  C4.8:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-09-08'
+  C5a.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - tools/python-deps/setup.py:50-52 (driver-iso)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 3 presence/enablement probes at 881de507fe52: 2 hits
+      in the evaluated target, 1 outside it).
+    last_updated: '2026-09-08'
+  C5a.2:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the surface this mechanism hardens (loadable-code) does not exist in the
+      evaluated kernel.
+    last_updated: '2026-09-08'
+  C5a.3:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the surface this mechanism hardens (in-kernel-vm) does not exist in the
+      evaluated kernel.
+    last_updated: '2026-09-08'
+  C5b.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-09-08'
+  C5b.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - tools/dts/imx8mm-evk.dts:1847-1885 (key-enclave)
+        - tools/dts/imx8mq-evk.dts:1896-1934 (key-enclave)
+        - tools/dts/maaxboard.dts:332-708 (key-enclave)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 881de507fe52: 26 hits
+      in the evaluated target, 2 outside it).
+    last_updated: '2026-09-08'
+  C5c.1:
+    status: scored
+    P: 1
+    D: 1
+    S: 2
+    A: 2
+    T: 2
+    T_age: 3
+    T_maintained: 2
+    implementation:
+      status: present
+      config_options:
+        - 'KernelArmSMMU (off in the evaluated baseline: set to OFF in configs/include/AARCH64_verified_include.cmake:60)'
+      source_files:
+        - src/drivers/smmu/smmuv2.c:40-362 (iommu, iommu-path)
+        - include/drivers/smmu/smmuv2.h:11-270 (iommu, iommu-path)
+        - src/arch/arm/object/smmu.c:140-304 (iommu, iommu-path)
+        - libsel4/arch_include/arm/interfaces/object-api-arch.xml:903-933 (iommu)
+        - libsel4/include/sel4/bootinfo_types.h:23-67 (iommu)
+        - include/arch/arm/arch/object/smmu.h (iommu-path)
+        - libsel4/tools/syscall_stub_gen.py:265-314 (iommu)
+        - src/drivers/smmu/config.cmake (iommu-path)
+      default_state: off in the evaluated baseline, or protecting only what opts in
+    commits:
+      - hash: 289bf92bf0713f9060f3a43c0ee91f2a06d9e4d7
+        date: '2016-01-06'
+        description: 'SELFOUR-114: remove bootinfo.h duplication'
+      - hash: 1a9756f65bc534f6365aeef771f2776cd460e033
+        date: '2019-09-10'
+        description: 'SMMU: basic driver for init and probing'
+      - hash: 7316bfc676bcd5b68f2d2145408e06bba346f5c4
+        date: '2019-09-20'
+        description: 'SMMU: providing master control caps to root task'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=1: off in the
+      evaluated baseline, or protecting only what opts in; switch: KernelArmSMMU.
+      S=2; decisive property: nominal strength of this mechanism class; not assessed
+      per implementation. A=2: an in-tree option or subsystem. T_age=3,
+      T_maintained=2 (3 substantive commits on the cited files between 2024-09-30
+      and 2026-03-31).
+    last_updated: '2026-09-08'
+  C5c.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 11 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: matches exist only in code for other architectures or boards (searched 2
+      presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 11
+      outside it).
+    last_updated: '2026-09-08'
+  C5c.3:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires mte, which the evaluated target (armv8.0-a) does
+      not provide.
+    last_updated: '2026-09-08'
+  C5d.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - libsel4/include/sel4/syscalls_master.h:16-70 (microkernel)
+        - libsel4/arch_include/arm/sel4/arch/syscalls.h:20-233 (microkernel)
+        - libsel4/include/sel4/syscalls_mcs.h:27-297 (microkernel)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 3 presence/enablement probes at 881de507fe52: 41 hits
+      in the evaluated target, 30 outside it).
+    last_updated: '2026-09-08'
+  C5d.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - src/arch/arm/machine/l2c_310.c:188-310 (compartment)
+        - config.cmake:174-182 (compartment)
+        - include/arch/arm/arch/64/mode/machine/registerset.h:52 (compartment)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 881de507fe52: 13 hits
+      in the evaluated target, 4 outside it).
+    last_updated: '2026-09-08'
+  C5e.1:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 2
+    T_age: 3
+    T_maintained: 2
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - tools/dts/imx93.dts:319-698 (fault-recover)
+        - src/kernel/faulthandler.c:9-153 (fault-path, fault-recover)
+        - tools/dts/hifive-p550.dts:4572-4608 (fault-recover)
+        - tools/dts/imx7sabre.dts:459-485 (fault-recover)
+        - tools/dts/imx8mm-evk.dts:1517-1888 (fault-recover)
+        - tools/dts/imx8mq-evk.dts:1764-1937 (fault-recover)
+        - tools/dts/maaxboard.dts:481-702 (fault-recover)
+        - tools/dts/ultra96v2.dts:216-1322 (fault-recover)
+      default_state: always on; no supported way to turn it off was found
+    commits:
+      - hash: 328a0216868b527c7b7e8842cd4b922bfd7e371d
+        date: '2019-01-11'
+        description: Move DTS to the kernel
+      - hash: 9b1877de21fa6856cdaf596bc9daa7dcec845445
+        date: '2019-07-02'
+        description: Add initial i.MX8M Mini evk 64-bit Support
+      - hash: b7ce213654946d5a6a9b798d14374264d5880724
+        date: '2024-11-23'
+        description: Add i.MX93 SoC support
+      - hash: 58f0e87355225a3d3fddbfdf62b298b083493d1c
+        date: '2025-02-11'
+        description: Add support for SiFive Premier P550 platform
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      no supported way to turn it off was found. S=2; decisive property: nominal
+      strength of this mechanism class; not assessed per implementation. A=3: part
+      of the core design. T_age=3, T_maintained=2 (3 substantive commits on the
+      cited files between 2024-09-30 and 2026-03-31).
+    last_updated: '2026-09-08'
+  C5e.2:
+    status: scored
+    P: 1
+    D: 1
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options:
+        - 'KernelIsMCS (off in the evaluated baseline: declared default OFF)'
+      source_files:
+        - include/object/schedcontext.h:14-38 (cpu-budget, sched-path)
+        - src/object/schedcontrol.c:9-40 (cpu-budget, sched-path)
+        - src/object/schedcontext.c:11-286 (cpu-budget, sched-path)
+        - .github/workflows/preprocess-deploy.yml:35-68 (cpu-budget)
+        - config.cmake:7-108 (cpu-budget)
+        - include/kernel/sporadic.h:13-22 (cpu-budget)
+        - include/kernel/thread.h:13-218 (cpu-budget)
+        - include/object/structures.h:182-275 (cpu-budget)
+      default_state: off in the evaluated baseline, or protecting only what opts in
+    commits:
+      - hash: 952134d1b80f142fc9573809f7e67b7211771e51
+        date: '2016-10-28'
+        description: 'mcs: Add a scheduling context object'
+      - hash: 0b73072016e4898f6e08bd4a2c061c86bbaffc5f
+        date: '2017-03-17'
+        description: Add a CMake based build system
+      - hash: dbab25c8d3c1d693d704b681c8ee660de10d38ba
+        date: '2021-08-18'
+        description: 'github: deploy verification-manifest on preprocess'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=1: off in the
+      evaluated baseline, or protecting only what opts in; switch: KernelIsMCS. S=2;
+      decisive property: nominal strength of this mechanism class; not assessed per
+      implementation. A=2: an in-tree option or subsystem. T_age=3, T_maintained=3
+      (17 substantive commits on the cited files between 2024-09-30 and 2026-03-31).
+    last_updated: '2026-09-08'
+  C5e.3:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - src/object/untyped.c:44-97 (quota, quota-path)
+        - libsel4/arch_include/arm/interfaces/object-api-arch.xml:440-483 (quota)
+        - include/object/untyped.h (quota-path)
+        - libsel4/include/interfaces/object-api.xml:12-14 (quota)
+        - src/kernel/boot.c:657-662 (quota)
+        - src/object/cnode.c:393-431 (quota)
+        - config.cmake:116 (quota)
+        - include/arch/arm/arch/64/mode/object/structures.bf:153 (quota)
+      default_state: always on; no supported way to turn it off was found
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      no supported way to turn it off was found. S=2; decisive property: nominal
+      strength of this mechanism class; not assessed per implementation. A=3: part
+      of the core design. T_age=3, T_maintained=3 (18 substantive commits on the
+      cited files between 2024-09-30 and 2026-03-31).
+    last_updated: '2026-09-08'
+  C6.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-09-08'
+  C6.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-09-08'
+  C6.3:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the surface this mechanism hardens (loadable-code) does not exist in the
+      evaluated kernel.
+    last_updated: '2026-09-08'
+  C6.4:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - src/arch/arm/machine/l2c_310.c:188-310 (runtime-integrity)
+        - config.cmake:174-295 (runtime-integrity)
+        - CMakeLists.txt:237 (runtime-integrity)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 881de507fe52: 16 hits
+      in the evaluated target, 4 outside it).
+    last_updated: '2026-09-08'
+  C6.5:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the surface this mechanism hardens (executable-loading) does not exist in
+      the evaluated kernel.
+    last_updated: '2026-09-08'
+  C7a.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-09-08'
+  C7a.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 3 presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 17 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: matches exist only in code for other architectures or boards (searched 3
+      presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 17
+      outside it).
+    last_updated: '2026-09-08'
+  C7a.3:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-09-08'
+  C7a.4:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 881de507fe52: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-09-08'
+  C7b.1:
+    status: xref
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: null
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: 'xref: scored under C3b.1; not counted here.'
+    last_updated: '2026-09-08'
+  C7b.2:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires x86, which the evaluated target (armv8.0-a) does
+      not provide.
+    last_updated: '2026-09-08'
+  C7c.1:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires x86, which the evaluated target (armv8.0-a) does
+      not provide.
+    last_updated: '2026-09-08'
+  C7c.2:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires smt, which the evaluated target (armv8.0-a) does
+      not provide.
+    last_updated: '2026-09-08'
+  C7d.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - src/object/domain.c:16-94 (time-protection)
+        - src/kernel/thread.c:336-693 (time-protection)
+        - include/kernel/thread.h:21-241 (time-protection)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 881de507fe52: 20 hits
+      in the evaluated target, 0 outside it).
+    last_updated: '2026-09-08'

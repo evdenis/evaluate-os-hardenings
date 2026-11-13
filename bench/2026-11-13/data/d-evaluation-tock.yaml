@@ -1,0 +1,2143 @@
+# yaml-language-server: $schema=schema/evaluation.schema.json
+# tock: candidate evaluation produced by evalos run it3-tock.
+# Evidence digest 2632b0d21c8cb6a6; source ref 9554639b17501a9f5940cef7a1770a0823e790c3.
+os: tock
+schema_version: 1
+baseline_class: shipped-default
+default_config: 'tock @ 9554639b17501a9f5940cef7a1770a0823e790c3, target armv7-m, baseline: boards/nordic/nrf52840dk, chips/nrf52, chips/nrf52840, chips/nrf5x'
+comparator_configs: []
+
+mechanisms:
+  C1a.1:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - arch/cortex-v7m/src/lib.rs:9-485 (lang-bounds, stack-placement)
+        - boards/build_scripts/tock_kernel_layout.ld:46-69 (stack-placement)
+        - boards/components/src/process_console.rs:99-145 (stack-placement)
+        - chips/nrf52/src/crt1.rs:19-33 (stack-placement)
+        - arch/cortex-m/src/lib.rs:9 (lang-bounds)
+        - arch/cortex-m3/src/lib.rs:9 (lang-bounds)
+        - arch/cortex-m4/src/lib.rs:9 (lang-bounds)
+        - arch/cortex-m4f/src/lib.rs:9 (lang-bounds)
+      default_state: always on; no supported way to turn it off was found
+    commits:
+      - hash: 98879fcdd2d26b67aeb917fe2842f8b74f7b91df
+        date: '2016-11-03'
+        description: Consolidate common linker scripts
+      - hash: c6c58c2f12d6cdf305bfc0a8837424b051441d96
+        date: '2017-10-12'
+        description: 'nrf5x: corrode crt1.c -> crt1.rs'
+      - hash: e80c2108c1d634f07d64a702ff8e6a21f3cbdd11
+        date: '2018-05-26'
+        description: 'kernel: move arm support functions to arch'
+      - hash: 9ca2d2cab945315c96db399950b0f2f4cbf20b41
+        date: '2018-09-30'
+        description: Process console and component.
+      - hash: 375b0cd4ece64624b6541827e27337c32b41c092
+        date: '2024-01-18'
+        description: 'arch: cortex-m: create cortex-v7m crate'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: provided by construction by the kernel's memory-safe implementation
+      language (100.0% of its core code). D=3: always on; no supported way to turn
+      it off was found. S=2; decisive property: guaranteed by the implementation
+      language for all code written in it. A=3: part of the core design. T_age=3,
+      T_maintained=3 (24 substantive commits on the cited files between 2023-07-06
+      and 2025-01-06).
+    last_updated: '2026-07-21'
+  C1a.2:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - arch/cortex-m/src/syscall.rs:137-234 (stack-placement)
+        - kernel/src/syscall.rs:542-617 (stack-placement)
+        - boards/build_scripts/tock_kernel_layout.ld:46-50 (stack-placement)
+      default_state: always on; no supported way to turn it off was found
+    commits:
+      - hash: 0f1095a5f416c8451a7b33c859c2d22aea455a10
+        date: '2015-06-08'
+        description: Almost at app switching
+      - hash: 98879fcdd2d26b67aeb917fe2842f8b74f7b91df
+        date: '2016-11-03'
+        description: Consolidate common linker scripts
+      - hash: f53636636f4a36246b9779a4e37d4c7db0177648
+        date: '2018-07-12'
+        description: 'kernel: move arch-specific syscall to cortex-m'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      no supported way to turn it off was found. S=2; decisive property: nominal
+      strength of this mechanism class; not assessed per implementation. A=3: part
+      of the core design. T_age=3, T_maintained=3 (41 substantive commits on the
+      cited files between 2023-07-06 and 2025-01-06).
+    last_updated: '2026-07-21'
+  C1a.3:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 2
+    T_age: 3
+    T_maintained: 2
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - kernel/src/processbuffer.rs (usercopy-path)
+      default_state: always on; no supported way to turn it off was found
+    commits:
+      - hash: 557b04cd2b033552cc06950d8458299973a02125
+        date: '2015-07-27'
+        description: Move AppPtr to it's own module and add AppSlice
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      no supported way to turn it off was found. S=2; decisive property: nominal
+      strength of this mechanism class; not assessed per implementation. A=3: part
+      of the core design. T_age=3, T_maintained=2 (6 substantive commits on the
+      cited files between 2023-07-06 and 2025-01-06).
+    last_updated: '2026-07-21'
+  C1a.4:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the surface this mechanism hardens (c-string-surface) does not exist in
+      the evaluated kernel.
+    last_updated: '2026-07-21'
+  C1a.5:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - arch/cortex-m/src/lib.rs:9 (lang-bounds)
+        - arch/cortex-m3/src/lib.rs:9 (lang-bounds)
+        - arch/cortex-m4/src/lib.rs:9 (lang-bounds)
+        - arch/cortex-m4f/src/lib.rs:9 (lang-bounds)
+        - arch/cortex-m7/src/lib.rs:9 (lang-bounds)
+        - arch/cortex-v7m/src/lib.rs:9 (lang-bounds)
+        - boards/components/src/lib.rs:5 (lang-bounds)
+        - boards/nordic/nrf52840dk/src/lib.rs:70 (lang-bounds)
+      default_state: always on; no supported way to turn it off was found
+    commits:
+      - hash: 1e177a7dcf556fb8898b42f2b7fb21f5ccff72ae
+        date: '2016-07-14'
+        description: Move mpu implementation to new cortex-m4 crate
+      - hash: 533df7ac0ce1c263f9463810d04004e18b19254c
+        date: '2018-01-31'
+        description: added cortex-m3 specific architecture code
+      - hash: e80c2108c1d634f07d64a702ff8e6a21f3cbdd11
+        date: '2018-05-26'
+        description: 'kernel: move arm support functions to arch'
+      - hash: 690c531e9d5a14ed874eab919bda0caee8e873c7
+        date: '2020-06-06'
+        description: Added support for the i.MX RT1052 board
+      - hash: a9827e474884e6f8a8371f203efa5553bbafbb48
+        date: '2024-11-06'
+        description: 'arch: add cortex-m4f crate'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: provided by construction by the kernel's memory-safe implementation
+      language (100.0% of its core code). D=3: always on; no supported way to turn
+      it off was found. S=2; decisive property: guaranteed by the implementation
+      language for all code written in it. A=3: part of the core design. T_age=3,
+      T_maintained=3 (15 substantive commits on the cited files between 2023-07-06
+      and 2025-01-06).
+    last_updated: '2026-07-21'
+  C1a.6:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires mte, which the evaluated target (armv7-m) does not
+      provide.
+    last_updated: '2026-07-21'
+  C1a.7:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - arch/cortex-m/src/lib.rs:9 (lang-bounds)
+        - arch/cortex-m3/src/lib.rs:9 (lang-bounds)
+        - arch/cortex-m4/src/lib.rs:9 (lang-bounds)
+        - arch/cortex-m4f/src/lib.rs:9 (lang-bounds)
+        - arch/cortex-m7/src/lib.rs:9 (lang-bounds)
+        - arch/cortex-v7m/src/lib.rs:9 (lang-bounds)
+        - boards/components/src/lib.rs:5 (lang-bounds)
+        - boards/nordic/nrf52840dk/src/lib.rs:70 (lang-bounds)
+      default_state: always on; no supported way to turn it off was found
+    commits:
+      - hash: 1e177a7dcf556fb8898b42f2b7fb21f5ccff72ae
+        date: '2016-07-14'
+        description: Move mpu implementation to new cortex-m4 crate
+      - hash: 533df7ac0ce1c263f9463810d04004e18b19254c
+        date: '2018-01-31'
+        description: added cortex-m3 specific architecture code
+      - hash: e80c2108c1d634f07d64a702ff8e6a21f3cbdd11
+        date: '2018-05-26'
+        description: 'kernel: move arm support functions to arch'
+      - hash: 690c531e9d5a14ed874eab919bda0caee8e873c7
+        date: '2020-06-06'
+        description: Added support for the i.MX RT1052 board
+      - hash: a9827e474884e6f8a8371f203efa5553bbafbb48
+        date: '2024-11-06'
+        description: 'arch: add cortex-m4f crate'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      no supported way to turn it off was found. S=2; decisive property: nominal
+      strength of this mechanism class; not assessed per implementation. A=3: part
+      of the core design. T_age=3, T_maintained=3 (15 substantive commits on the
+      cited files between 2023-07-06 and 2025-01-06).
+    last_updated: '2026-07-21'
+  C1b.1:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the surface this mechanism hardens (kernel-heap) does not exist in the
+      evaluated kernel.
+    last_updated: '2026-07-21'
+  C1b.2:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the surface this mechanism hardens (kernel-heap) does not exist in the
+      evaluated kernel.
+    last_updated: '2026-07-21'
+  C1b.3:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the surface this mechanism hardens (refcounted-objects) does not exist in
+      the evaluated kernel.
+    last_updated: '2026-07-21'
+  C1b.4:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 1 presence/enablement probes at 9554639b1750: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 1
+      presence/enablement probes at 9554639b1750: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C1b.5:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires mte, which the evaluated target (armv7-m) does not
+      provide.
+    last_updated: '2026-07-21'
+  C1c.1:
+    status: scored
+    P: 1
+    D: 3
+    S: 3
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options:
+        - 'memory-safe implementation language: 100.0% of core code bytes'
+      source_files: []
+      default_state: always on; no supported way to turn it off was found
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: provided by construction by the kernel's memory-safe implementation
+      language (100.0% of its core code). D=3: always on; no supported way to turn
+      it off was found. S=3; decisive property: guaranteed by the implementation
+      language for all code written in it. A=3: part of the core design. T_age=3,
+      T_maintained=3 (from the history of the tree as a whole).
+    last_updated: '2026-07-21'
+  C1c.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 9554639b1750: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 9554639b1750: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C1d.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 9554639b1750: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 9554639b1750: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C1d.2:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the surface this mechanism hardens (kernel-heap) does not exist in the
+      evaluated kernel.
+    last_updated: '2026-07-21'
+  C1d.3:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 9554639b1750: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 9554639b1750: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C1e.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - kernel/src/process_standard.rs:794-2080 (nx-bit)
+        - arch/cortex-m/src/mpu.rs:294-298 (nx-bit)
+        - kernel/src/platform/mpu.rs:14-15 (nx-bit)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 3 presence/enablement probes at 9554639b1750: 11 hits
+      in the evaluated target, 8 outside it).
+    last_updated: '2026-07-21'
+  C1e.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 9554639b1750: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 9554639b1750: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C1e.3:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 2
+    T_age: 3
+    T_maintained: 2
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - boards/build_scripts/tock_kernel_layout.ld:112-391 (ro-region)
+      default_state: always on; no supported way to turn it off was found
+    commits:
+      - hash: 98879fcdd2d26b67aeb917fe2842f8b74f7b91df
+        date: '2016-11-03'
+        description: Consolidate common linker scripts
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      no supported way to turn it off was found. S=2; decisive property: nominal
+      strength of this mechanism class; not assessed per implementation. A=3: part
+      of the core design. T_age=3, T_maintained=2 (2 substantive commits on the
+      cited files between 2023-07-06 and 2025-01-06).
+    last_updated: '2026-07-21'
+  C1e.4:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 9554639b1750: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 9554639b1750: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C1e.5:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 9554639b1750: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 9554639b1750: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C1e.6:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires mmu, which the evaluated target (armv7-m) does not
+      provide.
+    last_updated: '2026-07-21'
+  C1e.7:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires mmu, which the evaluated target (armv7-m) does not
+      provide.
+    last_updated: '2026-07-21'
+  C1e.8:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 9554639b1750: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 9554639b1750: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C1e.9:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 1 presence/enablement probes at 9554639b1750: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 1
+      presence/enablement probes at 9554639b1750: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C1f.1:
+    status: scored
+    P: 1
+    D: 3
+    S: 3
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - Cargo.toml (rust-kernel)
+        - arch/cortex-m/Cargo.toml (rust-kernel)
+        - arch/cortex-m/src/dcb.rs (rust-kernel)
+        - arch/cortex-m/src/dwt.rs (rust-kernel)
+        - arch/cortex-m/src/lib.rs (rust-kernel)
+        - arch/cortex-m/src/mpu.rs (rust-kernel)
+        - arch/cortex-m/src/nvic.rs (rust-kernel)
+        - arch/cortex-m/src/scb.rs (rust-kernel)
+      default_state: always on; no supported way to turn it off was found
+    commits:
+      - hash: e80c2108c1d634f07d64a702ff8e6a21f3cbdd11
+        date: '2018-05-26'
+        description: 'kernel: move arm support functions to arch'
+      - hash: 953a20facffcd8f091733bf706f9d17c61185767
+        date: '2020-03-25'
+        description: Use a Cargo workspace for reproducible builds on a given machine.
+      - hash: 60d9f849073da4d2018f54ca81a9c5fde800ba37
+        date: '2022-09-27'
+        description: 'cortex-m: Add initial dwt and dcb support'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: provided by construction by the kernel's memory-safe implementation
+      language (100.0% of its core code). D=3: always on; no supported way to turn
+      it off was found. S=3; decisive property: guaranteed by the implementation
+      language for all code written in it. A=3: part of the core design. T_age=3,
+      T_maintained=3 (47 substantive commits on the cited files between 2023-07-06
+      and 2025-01-06).
+    last_updated: '2026-07-21'
+  C2a.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 3 presence/enablement probes at 9554639b1750: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 3
+      presence/enablement probes at 9554639b1750: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C2a.2:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires x86, cet-ibt, which the evaluated target (armv7-m)
+      does not provide.
+    last_updated: '2026-07-21'
+  C2a.3:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires arm64, bti, which the evaluated target (armv7-m)
+      does not provide.
+    last_updated: '2026-07-21'
+  C2b.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 3 presence/enablement probes at 9554639b1750: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 3
+      presence/enablement probes at 9554639b1750: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C2b.2:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires x86, cet-ss, which the evaluated target (armv7-m)
+      does not provide.
+    last_updated: '2026-07-21'
+  C2b.3:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires arm64, pac, which the evaluated target (armv7-m)
+      does not provide.
+    last_updated: '2026-07-21'
+  C2b.4:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires arm64, gcs, which the evaluated target (armv7-m)
+      does not provide.
+    last_updated: '2026-07-21'
+  C2c.1:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the surface this mechanism hardens (in-kernel-vm) does not exist in the
+      evaluated kernel.
+    last_updated: '2026-07-21'
+  C3a.1:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires mmu, which the evaluated target (armv7-m) does not
+      provide.
+    last_updated: '2026-07-21'
+  C3a.2:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires mmu, which the evaluated target (armv7-m) does not
+      provide.
+    last_updated: '2026-07-21'
+  C3b.1:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires mmu, meltdown, which the evaluated target
+      (armv7-m) does not provide.
+    last_updated: '2026-07-21'
+  C3b.2:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires mmu, which the evaluated target (armv7-m) does not
+      provide.
+    last_updated: '2026-07-21'
+  C3c.1:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the surface this mechanism hardens (kernel-heap) does not exist in the
+      evaluated kernel.
+    last_updated: '2026-07-21'
+  C3c.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 9554639b1750: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 9554639b1750: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C3c.3:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - arch/cortex-m/src/dwt.rs:250-402 (zero-regs)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 9554639b1750: 4 hits
+      in the evaluated target, 4 outside it).
+    last_updated: '2026-07-21'
+  C3d.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 9554639b1750: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 9554639b1750: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C3d.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 1 presence/enablement probes at 9554639b1750: 0 hits in the evaluated target, 10 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: matches exist only in code for other architectures or boards (searched 1
+      presence/enablement probes at 9554639b1750: 0 hits in the evaluated target, 10
+      outside it).
+    last_updated: '2026-07-21'
+  C4.2:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - kernel/src/capabilities.rs:30-53 (caps, caps-path)
+        - kernel/src/introspection.rs:19-92 (caps)
+        - boards/components/src/process_console.rs:40-133 (caps)
+        - capsules/core/src/process_console.rs:14-1189 (caps)
+        - kernel/src/kernel.rs:153-336 (caps)
+        - capsules/extra/src/debug_process_restart.rs:17-66 (caps)
+        - kernel/src/process_loading.rs:18-517 (caps)
+        - capsules/extra/src/net/network_capabilities.rs (caps-path)
+      default_state: always on; no supported way to turn it off was found
+    commits:
+      - hash: 7352c5917d5c6bddb7bcb9d04d02753790ad5b0f
+        date: '2015-09-22'
+        description: Use level of indirection for driver ptrs to apps
+      - hash: 0aed07fd562232b4a0410e4de79e850825d88a52
+        date: '2018-06-06'
+        description: 'kernel: add capabilities'
+      - hash: 9b79f654ad2d9164c021e88170d1505019f87cdf
+        date: '2018-07-17'
+        description: 'kernel: add introspection'
+      - hash: 9ca2d2cab945315c96db399950b0f2f4cbf20b41
+        date: '2018-09-30'
+        description: Process console and component.
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      no supported way to turn it off was found. S=2; decisive property: nominal
+      strength of this mechanism class; not assessed per implementation. A=3: part
+      of the core design. T_age=3, T_maintained=3 (56 substantive commits on the
+      cited files between 2023-07-06 and 2025-01-06).
+    last_updated: '2026-07-21'
+  C4.3:
+    status: scored
+    P: 1
+    D: 2
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - kernel/src/platform/platform.rs:28-139 (syscall-filter)
+        - boards/nordic/nrf52840dk/src/main.rs:50-62 (syscall-filter)
+        - kernel/src/kernel.rs:26-865 (syscall-filter)
+        - boards/nordic/nrf52840dk/src/lib.rs:275-285 (syscall-filter)
+        - kernel/src/platform/mod.rs:20 (syscall-filter)
+      default_state: on in the evaluated baseline, and it can be turned off
+    commits:
+      - hash: 7352c5917d5c6bddb7bcb9d04d02753790ad5b0f
+        date: '2015-09-22'
+        description: Use level of indirection for driver ptrs to apps
+      - hash: 692739f865f284bf853d8243d6a0288f6c4b7f73
+        date: '2016-12-30'
+        description: Refactor kernel/platform into structure module
+      - hash: cdfd302c89049a4259296bf5492cf37f99deb176
+        date: '2018-05-18'
+        description: 'boards: add nrf62840dk'
+      - hash: cd75a9a59862df93e63f617999d84bacf9b1d9ca
+        date: '2021-04-21'
+        description: 'kernel: reorganize platform module'
+      - hash: e24dee3b6be2669befcc823e0168bafef17293ae
+        date: '2024-05-08'
+        description: 'boards/nrf52840dk: split into lib+bin crates for configuration/tutorial boards'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=2: on in the
+      evaluated baseline, and it can be turned off. S=2; decisive property: nominal
+      strength of this mechanism class; not assessed per implementation. A=2: an
+      in-tree option or subsystem. T_age=3, T_maintained=3 (89 substantive commits
+      on the cited files between 2023-07-06 and 2025-01-06).
+    last_updated: '2026-07-21'
+  C4.5:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the surface this mechanism hardens (loadable-code) does not exist in the
+      evaluated kernel.
+    last_updated: '2026-07-21'
+  C4.6:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - kernel/src/process_standard.rs:7-141 (domains, domains-path)
+        - kernel/src/process.rs:35-879 (domains, domains-path)
+        - kernel/src/grant.rs:22-379 (domains)
+        - kernel/src/process_loading.rs:30-754 (domains)
+        - capsules/core/src/low_level_debug/mod.rs:26-169 (domains)
+        - kernel/src/kernel.rs:64-932 (domains)
+        - kernel/src/process_policies.rs:14-39 (domains)
+        - kernel/src/syscall_driver.rs:176-212 (domains)
+      default_state: always on; no supported way to turn it off was found
+    commits:
+      - hash: 0f1095a5f416c8451a7b33c859c2d22aea455a10
+        date: '2015-06-08'
+        description: Almost at app switching
+      - hash: d04103bb44f3dcd6bd7e84cf2801e7cb0f49b174
+        date: '2016-03-13'
+        description: Sketch of App container
+      - hash: a73f38bdf730a901fa598f169a6bd792fb2eaf65
+        date: '2021-04-16'
+        description: 'kernel: re-organize process.rs'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      no supported way to turn it off was found. S=2; decisive property: nominal
+      strength of this mechanism class; not assessed per implementation. A=3: part
+      of the core design. T_age=3, T_maintained=3 (98 substantive commits on the
+      cited files between 2023-07-06 and 2025-01-06).
+    last_updated: '2026-07-21'
+  C4.7:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the surface this mechanism hardens (credentials) does not exist in the
+      evaluated kernel.
+    last_updated: '2026-07-21'
+  C4.8:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 9554639b1750: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 9554639b1750: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C5a.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - capsules/core/src/adc.rs:7-1159 (driver-iso, driver-path)
+        - capsules/extra/src/can.rs:8-25 (driver-iso, driver-path)
+        - capsules/extra/src/hd44780.rs:11-212 (driver-iso, driver-path)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 3 presence/enablement probes at 9554639b1750: 415
+      hits in the evaluated target, 9 outside it).
+    last_updated: '2026-07-21'
+  C5a.2:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the surface this mechanism hardens (loadable-code) does not exist in the
+      evaluated kernel.
+    last_updated: '2026-07-21'
+  C5a.3:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the surface this mechanism hardens (in-kernel-vm) does not exist in the
+      evaluated kernel.
+    last_updated: '2026-07-21'
+  C5b.1:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires virtualization, which the evaluated target
+      (armv7-m) does not provide.
+    last_updated: '2026-07-21'
+  C5b.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - capsules/extra/src/seven_segment.rs (key-path)
+        - tools/post_size_changes_to_github.sh:29-56 (key-enclave)
+        - tools/svd2regs.py:44 (key-enclave)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 9554639b1750: 4 hits
+      in the evaluated target, 12 outside it).
+    last_updated: '2026-07-21'
+  C5c.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - kernel/src/utilities/peripheral_management.rs:168-174 (iommu)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 3 presence/enablement probes at 9554639b1750: 2 hits
+      in the evaluated target, 4 outside it).
+    last_updated: '2026-07-21'
+  C5c.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - arch/cortex-m/src/mpu.rs:20-100 (intra-kernel, intra-path)
+        - kernel/src/platform/mpu.rs:20-135 (intra-kernel, intra-path)
+        - kernel/src/process_standard.rs:805-1684 (intra-kernel)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 9554639b1750: 30 hits
+      in the evaluated target, 101 outside it).
+    last_updated: '2026-07-21'
+  C5c.3:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires mte, which the evaluated target (armv7-m) does not
+      provide.
+    last_updated: '2026-07-21'
+  C5d.1:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - Makefile:319-475 (microkernel)
+        - capsules/core/src/adc.rs:5-18 (microkernel)
+        - capsules/extra/src/buzzer_driver.rs:22-36 (microkernel)
+        - capsules/extra/src/buzzer_pwm.rs:5-21 (microkernel)
+        - capsules/extra/src/can.rs:8-25 (microkernel)
+        - capsules/extra/src/fm25cl.rs:26-33 (microkernel)
+        - capsules/extra/src/ltc294x.rs:31-42 (microkernel)
+        - capsules/extra/src/max17205.rs:26-32 (microkernel)
+      default_state: always on; no supported way to turn it off was found
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      no supported way to turn it off was found. S=2; decisive property: nominal
+      strength of this mechanism class; not assessed per implementation. A=3: part
+      of the core design. T_age=3, T_maintained=3 (38 substantive commits on the
+      cited files between 2023-07-06 and 2025-01-06).
+    last_updated: '2026-07-21'
+  C5d.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - capsules/core/src/adc.rs:7-1159 (compartment, compartment-path)
+        - capsules/extra/src/can.rs:8-25 (compartment, compartment-path)
+        - capsules/extra/src/hd44780.rs:11-212 (compartment, compartment-path)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 9554639b1750: 394
+      hits in the evaluated target, 21 outside it).
+    last_updated: '2026-07-21'
+  C5e.1:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - kernel/src/platform/watchdog.rs:5-13 (fault-path, fault-recover)
+        - capsules/system/src/process_policies.rs:13-38 (fault-recover)
+        - kernel/src/process_loading.rs:28-364 (fault-recover)
+        - kernel/src/process_standard.rs:33-1912 (fault-recover)
+        - boards/nordic/nrf52840dk/src/main.rs:22-74 (fault-recover)
+        - kernel/src/kernel.rs:28-435 (fault-recover)
+        - kernel/src/platform/platform.rs:10-75 (fault-recover)
+        - boards/components/src/loader/sequential.rs:44-117 (fault-recover)
+      default_state: always on; no supported way to turn it off was found
+    commits:
+      - hash: cdfd302c89049a4259296bf5492cf37f99deb176
+        date: '2018-05-18'
+        description: 'boards: add nrf62840dk'
+      - hash: c595e48eac4c344a008e4f6b29d16805f60d63c9
+        date: '2020-05-28'
+        description: 'sched: Add a watchdog'
+      - hash: a73f38bdf730a901fa598f169a6bd792fb2eaf65
+        date: '2021-04-16'
+        description: 'kernel: re-organize process.rs'
+      - hash: 327577b8547bd3b3393d0e7ba40605cbf3bdd30c
+        date: '2024-05-13'
+        description: 'capsules: system: move capsules to capsules-system'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      no supported way to turn it off was found. S=2; decisive property: nominal
+      strength of this mechanism class; not assessed per implementation. A=3: part
+      of the core design. T_age=3, T_maintained=3 (117 substantive commits on the
+      cited files between 2023-07-06 and 2025-01-06).
+    last_updated: '2026-07-21'
+  C5e.2:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - kernel/src/platform/scheduler_timer.rs:60-117 (cpu-budget, sched-path)
+        - kernel/src/scheduler.rs:10-93 (cpu-budget, sched-path)
+        - kernel/src/scheduler/round_robin.rs:5-125 (cpu-budget, sched-path)
+        - kernel/src/kernel.rs:8-464 (cpu-budget)
+        - boards/components/src/sched/round_robin.rs:5-30 (cpu-budget, sched-path)
+        - kernel/src/scheduler/mlfq.rs:15-159 (cpu-budget, sched-path)
+        - kernel/src/process_standard.rs:119-180 (cpu-budget)
+        - boards/components/src/sched/mod.rs:8 (cpu-budget, sched-path)
+      default_state: always on; no supported way to turn it off was found
+    commits:
+      - hash: 7352c5917d5c6bddb7bcb9d04d02753790ad5b0f
+        date: '2015-09-22'
+        description: Use level of indirection for driver ptrs to apps
+      - hash: 5530c187bae8eafbcebe831146ea1bfabcc0c642
+        date: '2020-03-30'
+        description: new scheduler interface + 4 implemented schedulers
+      - hash: 7189bc9abc1ac6db44bd287c897119fc61c4ad06
+        date: '2020-06-23'
+        description: implement virtual systick, change systick trait
+      - hash: 2854015a1329e3bc37a23671609e27b308b097b6
+        date: '2021-07-09'
+        description: 'kernel: massive reorganization'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      no supported way to turn it off was found. S=2; decisive property: nominal
+      strength of this mechanism class; not assessed per implementation. A=3: part
+      of the core design. T_age=3, T_maintained=3 (38 substantive commits on the
+      cited files between 2023-07-06 and 2025-01-06).
+    last_updated: '2026-07-21'
+  C5e.3:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - kernel/src/grant.rs:22-370 (quota, quota-path)
+        - kernel/src/process_standard.rs:327-1102 (quota)
+        - kernel/src/process.rs:541-783 (quota)
+        - kernel/src/syscall_driver.rs:159-242 (quota)
+        - capsules/core/src/low_level_debug/mod.rs:26-169 (quota)
+        - kernel/src/kernel.rs:64-932 (quota)
+        - capsules/core/src/alarm.rs:493-537 (quota)
+        - capsules/extra/src/ble_advertising_driver.rs:641-722 (quota)
+      default_state: always on; no supported way to turn it off was found
+    commits:
+      - hash: 0f1095a5f416c8451a7b33c859c2d22aea455a10
+        date: '2015-06-08'
+        description: Almost at app switching
+      - hash: 7352c5917d5c6bddb7bcb9d04d02753790ad5b0f
+        date: '2015-09-22'
+        description: Use level of indirection for driver ptrs to apps
+      - hash: d04103bb44f3dcd6bd7e84cf2801e7cb0f49b174
+        date: '2016-03-13'
+        description: Sketch of App container
+      - hash: a73f38bdf730a901fa598f169a6bd792fb2eaf65
+        date: '2021-04-16'
+        description: 'kernel: re-organize process.rs'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      no supported way to turn it off was found. S=2; decisive property: nominal
+      strength of this mechanism class; not assessed per implementation. A=3: part
+      of the core design. T_age=3, T_maintained=3 (89 substantive commits on the
+      cited files between 2023-07-06 and 2025-01-06).
+    last_updated: '2026-07-21'
+  C6.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 9554639b1750: 0 hits in the evaluated target, 7 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: matches exist only in code for other architectures or boards (searched 2
+      presence/enablement probes at 9554639b1750: 0 hits in the evaluated target, 7
+      outside it).
+    last_updated: '2026-07-21'
+  C6.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 9554639b1750: 0 hits in the evaluated target, 1 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: matches exist only in code for other architectures or boards (searched 2
+      presence/enablement probes at 9554639b1750: 0 hits in the evaluated target, 1
+      outside it).
+    last_updated: '2026-07-21'
+  C6.3:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the surface this mechanism hardens (loadable-code) does not exist in the
+      evaluated kernel.
+    last_updated: '2026-07-21'
+  C6.4:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 9554639b1750: 0 hits in the evaluated target, 18 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: matches exist only in code for other architectures or boards (searched 2
+      presence/enablement probes at 9554639b1750: 0 hits in the evaluated target, 18
+      outside it).
+    last_updated: '2026-07-21'
+  C6.5:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 2
+    T_age: 2
+    T_maintained: 2
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - boards/components/src/appid/assigner_name.rs:5-27 (exec-integrity, exec-integrity-path)
+        - boards/components/src/appid/assigner_tbf.rs:5-25 (exec-integrity, exec-integrity-path)
+        - boards/components/src/appid/checker_null.rs:12-28 (exec-integrity, exec-integrity-path)
+        - boards/components/src/appid/checker_sha.rs:12-39 (exec-integrity, exec-integrity-path)
+        - boards/components/src/appid/checker_signature.rs:12-49 (exec-integrity, exec-integrity-path)
+        - capsules/system/src/process_checker/basic.rs:7-26 (exec-integrity, exec-integrity-path)
+        - capsules/system/src/process_checker/signature.rs:8-48 (exec-integrity, exec-integrity-path)
+        - capsules/system/src/process_checker/tbf.rs:5-18 (exec-integrity, exec-integrity-path)
+      default_state: always on; no supported way to turn it off was found
+    commits:
+      - hash: 67cb0a0f8c957b0901234f6f7e626e9fb64bd4d5
+        date: '2024-02-14'
+        description: 'boards: components: add AppID components'
+      - hash: d4f205a29b2e4fd201ac136c1f1fc99ff0a62624
+        date: '2024-05-13'
+        description: 'appid: add null checker'
+      - hash: 722a938b0559cf63a257202bd7843f219e745896
+        date: '2024-06-06'
+        description: 'components: add TBF header assigner component'
+      - hash: 83593b721c42ecda86228211d76a56a894841ee5
+        date: '2024-09-04'
+        description: 'boards: components: Support AppCheckerSignatureComponent'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      no supported way to turn it off was found. S=2; decisive property: nominal
+      strength of this mechanism class; not assessed per implementation. A=3: part
+      of the core design. T_age=2, T_maintained=2 (6 substantive commits on the
+      cited files between 2023-07-06 and 2025-01-06). Effective strength is capped
+      at 1 by its prerequisite C6.1 (absent).
+    last_updated: '2026-07-21'
+  C7a.1:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires speculation, which the evaluated target (armv7-m)
+      does not provide.
+    last_updated: '2026-07-21'
+  C7a.2:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires speculation, which the evaluated target (armv7-m)
+      does not provide.
+    last_updated: '2026-07-21'
+  C7a.3:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires speculation, which the evaluated target (armv7-m)
+      does not provide.
+    last_updated: '2026-07-21'
+  C7a.4:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires speculation, which the evaluated target (armv7-m)
+      does not provide.
+    last_updated: '2026-07-21'
+  C7b.1:
+    status: xref
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: null
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: 'xref: scored under C3b.1; not counted here.'
+    last_updated: '2026-07-21'
+  C7b.2:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires x86, speculation, which the evaluated target
+      (armv7-m) does not provide.
+    last_updated: '2026-07-21'
+  C7c.1:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires x86, speculation, which the evaluated target
+      (armv7-m) does not provide.
+    last_updated: '2026-07-21'
+  C7c.2:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires smt, speculation, which the evaluated target
+      (armv7-m) does not provide.
+    last_updated: '2026-07-21'
+  C7d.1:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires speculation, which the evaluated target (armv7-m)
+      does not provide.
+    last_updated: '2026-07-21'

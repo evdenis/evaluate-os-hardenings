@@ -1,0 +1,2360 @@
+# yaml-language-server: $schema=schema/evaluation.schema.json
+# fuchsia: candidate evaluation produced by evalos run it3-fuchsia.
+# Evidence digest 41e0d0d1103d96ce; source ref 18e076df165365da341315cf2bb86b2c1e0eb8a4.
+os: fuchsia
+schema_version: 1
+baseline_class: shipped-default
+default_config: "fuchsia @ 18e076df165365da341315cf2bb86b2c1e0eb8a4, target x86_64, baseline: the tree's defaults"
+comparator_configs: []
+
+mechanisms:
+  C1a.1:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - zircon/kernel/vm/kstack.cc:57-72 (sentinel)
+        - zircon/kernel/lib/libc/abort.cc:14-16 (ssp-runtime)
+        - zircon/kernel/include/debug.h:48 (ssp-runtime)
+        - zircon/kernel/arch/x86/phys/start.S:84 (sentinel)
+        - zircon/kernel/lib/boot-options/include/lib/boot-options/options.inc:823 (sentinel)
+        - zircon/system/utest/core/stack/BUILD.gn:10 (ssp-flag)
+      default_state: always on; no supported way to turn it off was found
+    commits:
+      - hash: 8e3fa5fedae709a989b94cf17502b3d2aa14c08d
+        date: '2020-04-13'
+        description: '[kernel][libc] Prepare for use in phys environment'
+      - hash: 02a25dda03e143aa317bb335e13ed74e8053b79a
+        date: '2020-10-15'
+        description: '[kernel] boot-options library'
+      - hash: 8311bc4024fd8e1d598266b29fafcfe283f3a05e
+        date: '2020-10-24'
+        description: '[phys] Build ZBI executables for x86'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      no supported way to turn it off was found. S=2; decisive property: nominal
+      strength of this mechanism class; not assessed per implementation. A=3: part
+      of the core design. T_age=3, T_maintained=3 (35 substantive commits on the
+      cited files between 2024-11-01 and 2026-05-01).
+    last_updated: '2026-07-21'
+  C1a.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - zircon/kernel/arch/x86/handoff.cc:21-29 (guard-page)
+        - zircon/kernel/debugcommands/debugcommands.cc:557-654 (guard-page)
+        - zircon/kernel/top/main.cc:90-102 (guard-page)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 4 presence/enablement probes at 18e076df1653: 21 hits
+      in the evaluated target, 22 outside it).
+    last_updated: '2026-07-21'
+  C1a.3:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 2
+    T_age: 3
+    T_maintained: 2
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - zircon/kernel/include/arch/user_copy.h (usercopy-path)
+        - zircon/kernel/lib/user_copy/BUILD.gn (usercopy-path)
+        - zircon/kernel/lib/user_copy/include/lib/user_copy/internal.h (usercopy-path)
+        - zircon/kernel/lib/user_copy/include/lib/user_copy/user_iovec.h (usercopy-path)
+        - zircon/kernel/lib/user_copy/include/lib/user_copy/user_ptr.h (usercopy-path)
+        - zircon/kernel/lib/user_copy/internal.cc (usercopy-path)
+        - zircon/kernel/lib/user_copy/user_copy_tests.cc (usercopy-path)
+      default_state: always on; no supported way to turn it off was found
+    commits:
+      - hash: b89ba65a87f1daf036012e10caf9810b9adf1403
+        date: '2019-02-16'
+        description: '[zircon] [gn] Build kernel'
+      - hash: 75d7a2017ba7aa09748bcda1d22b507efa976719
+        date: '2020-02-07'
+        description: '[stream] Implement read and write for zx::stream'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      no supported way to turn it off was found. S=2; decisive property: nominal
+      strength of this mechanism class; not assessed per implementation. A=3: part
+      of the core design. T_age=3, T_maintained=2 (5 substantive commits on the
+      cited files between 2024-11-01 and 2026-05-01).
+    last_updated: '2026-07-21'
+  C1a.4:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - zircon/system/public/zircon/compiler.h:128 (fortify)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 4 presence/enablement probes at 18e076df1653: 1 hits
+      in the evaluated target, 0 outside it).
+    last_updated: '2026-07-21'
+  C1a.5:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 2
+    T_age: 3
+    T_maintained: 2
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - zircon/kernel/lib/instrumentation/asan/asan-stubs.cc:103-130 (kasan, san-path)
+        - zircon/kernel/lib/instrumentation/asan/asan-internal.h:52-95 (kasan, san-path)
+        - zircon/kernel/lib/instrumentation/asan/asan-poisoning.cc:42-190 (kasan, san-path)
+        - zircon/kernel/lib/instrumentation/asan/asan-init-x86.cc:66-158 (kasan, san-path)
+        - zircon/kernel/lib/instrumentation/include/lib/instrumentation/asan.h:7-18 (kasan, san-path)
+        - zircon/kernel/lib/instrumentation/asan/BUILD.gn (san-path)
+        - zircon/kernel/lib/instrumentation/asan/asan-init-arm64.cc (san-path)
+        - zircon/kernel/lib/instrumentation/asan/asan-init.cc (san-path)
+      default_state: always on; no supported way to turn it off was found
+    commits:
+      - hash: 54c5edfc37afe7294256552cefefca64c6ce7e94
+        date: '2020-04-29'
+        description: '[build] Add kasan variant'
+      - hash: bab7646dfb92cd681666dea8cf79c3a5d7101d5a
+        date: '2020-05-06'
+        description: '[kernel][x86][kasan] Early boot shadow map (2/N)'
+      - hash: 70ff740ac56ecfa567560e3c987ef699dd3d6fd4
+        date: '2020-05-07'
+        description: '[kernel][x86][kasan] Allocate shadow memory for entire physmap (4/N)'
+      - hash: 8de4323c642a947c1d5fe20297d5fb2c302e9be1
+        date: '2020-05-09'
+        description: '[kernel][x86][kasan] Implement memory poisoning interface (5/N)'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      no supported way to turn it off was found. S=2; decisive property: nominal
+      strength of this mechanism class; not assessed per implementation. A=3: part
+      of the core design. T_age=3, T_maintained=2 (7 substantive commits on the
+      cited files between 2024-11-01 and 2026-05-01).
+    last_updated: '2026-07-21'
+  C1a.6:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires mte, which the evaluated target (x86_64) does not
+      provide.
+    last_updated: '2026-07-21'
+  C1a.7:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - zircon/kernel/phys/main-symbolize-cfi.cc:40-76 (ubsan-bounds)
+        - zircon/kernel/lib/instrumentation/ubsan/BUILD.gn (ubsan-path)
+        - zircon/kernel/lib/instrumentation/ubsan/runtime.cc (ubsan-path)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 4 presence/enablement probes at 18e076df1653: 9 hits
+      in the evaluated target, 0 outside it).
+    last_updated: '2026-07-21'
+  C1b.1:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - zircon/system/utest/core/bti/bti.cc:36-200 (uaf-poison, uaf-quarantine)
+        - zircon/system/utest/core/pager-writeback/pager-writeback.cc:4728-6173 (uaf-poison)
+        - zircon/system/utest/core/pager/pager.cc:1027-1943 (uaf-poison)
+        - zircon/system/utest/core/vmar/vmar.cc:3092-3105 (uaf-poison)
+        - zircon/system/utest/core/vmo/vmo-clone2.cc:179-1478 (uaf-poison)
+        - zircon/system/utest/core/vmo/vmo.cc:883-2254 (uaf-poison)
+        - zircon/kernel/object/bus_transaction_initiator_dispatcher.cc:81-230 (uaf-quarantine)
+        - zircon/kernel/lib/instrumentation/include/lib/instrumentation/asan.h:7-110 (uaf-quarantine)
+      default_state: always on; no supported way to turn it off was found
+    commits:
+      - hash: 54b15d50bc9f86d0a6c8e5996ca9c7939658c0f8
+        date: '2021-12-07'
+        description: '[kernel][vm] Split up writeback tests'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      no supported way to turn it off was found. S=2; decisive property: nominal
+      strength of this mechanism class; not assessed per implementation. A=3: part
+      of the core design. T_age=3, T_maintained=3 (22 substantive commits on the
+      cited files between 2024-11-01 and 2026-05-01).
+    last_updated: '2026-07-21'
+  C1b.2:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - zircon/kernel/lib/heap/cmpctmalloc/cmpctmalloc.cc:123-971 (alloc-check)
+        - zircon/system/utest/core/object-info/basic-object-info-test.cc:32 (alloc-check)
+      default_state: always on; no supported way to turn it off was found
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      no supported way to turn it off was found. S=2; decisive property: nominal
+      strength of this mechanism class; not assessed per implementation. A=3: part
+      of the core design. T_age=3, T_maintained=3 (11 substantive commits on the
+      cited files between 2024-11-01 and 2026-05-01).
+    last_updated: '2026-07-21'
+  C1b.3:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - zircon/kernel/dev/pcie/include/dev/pcie_ref_counted.h:80-145 (refcount-path, refcount-sat)
+        - zircon/system/ulib/fbl/include/fbl/ref_counted_internal.h:81 (refcount-path, refcount-sat)
+        - zircon/kernel/vm/include/vm/compression.h:24-135 (refcount-sat)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 18e076df1653: 39 hits
+      in the evaluated target, 0 outside it).
+    last_updated: '2026-07-21'
+  C1b.4:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 1 presence/enablement probes at 18e076df1653: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 1
+      presence/enablement probes at 18e076df1653: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C1b.5:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires mte, which the evaluated target (x86_64) does not
+      provide.
+    last_updated: '2026-07-21'
+  C1c.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 18e076df1653: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 18e076df1653: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C1c.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - zircon/system/utest/core/pager-writeback/pager-writeback.cc:2170-2578 (zero-alloc)
+        - zircon/system/utest/core/pager/snapshot.cc:498-708 (zero-alloc)
+        - zircon/system/utest/core/vmo/vmo-zero.cc:42-170 (zero-alloc)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 18e076df1653: 50 hits
+      in the evaluated target, 1 outside it).
+    last_updated: '2026-07-21'
+  C1d.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 18e076df1653: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 18e076df1653: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C1d.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - zircon/kernel/vm/vm_cow_pages.cc:1368 (heap-rand)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 18e076df1653: 1 hits
+      in the evaluated target, 0 outside it).
+    last_updated: '2026-07-21'
+  C1d.3:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 18e076df1653: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 18e076df1653: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C1e.1:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - zircon/kernel/arch/x86/mmu.cc:268-678 (nx-bit)
+        - zircon/kernel/hypervisor/hypervisor_unittest.cc:25-430 (nx-bit)
+        - zircon/kernel/platform/efi.cc:103-216 (nx-bit)
+        - zircon/kernel/vm/include/vm/arch_vm_aspace.h:28-30 (nx-bit)
+        - zircon/kernel/vm/vm_address_region.cc:202-336 (nx-bit)
+        - zircon/kernel/vm/vm_mapping.cc:973-989 (nx-bit)
+        - zircon/kernel/dev/iommu/intel/second_level_pt.cc:84-174 (nx-bit)
+        - zircon/system/ulib/mini-process/mini-process.cc:97 (wx-policy)
+      default_state: always on; no supported way to turn it off was found
+    commits:
+      - hash: 9cf07790d4ec56bdaf66559a8c2f96d77369b33c
+        date: '2022-10-07'
+        description: '[kernel][efi] Make EFI code arch-independent.'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      no supported way to turn it off was found. S=2; decisive property: nominal
+      strength of this mechanism class; not assessed per implementation. A=3: part
+      of the core design. T_age=3, T_maintained=3 (51 substantive commits on the
+      cited files between 2024-11-01 and 2026-05-01).
+    last_updated: '2026-07-21'
+  C1e.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 18e076df1653: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 18e076df1653: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C1e.3:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - zircon/kernel/kernel.ld:34-103 (immutable, immutable-path)
+        - zircon/kernel/vm/include/vm/vm.h:67-68 (immutable)
+        - zircon/kernel/lib/arch/include/lib/arch/internal/asm.h:119 (immutable)
+        - zircon/kernel/lib/userabi/include/lib/userabi/vdso-constants.h:28 (immutable)
+        - zircon/kernel/kernel.ld:34-143 (ro-region)
+        - zircon/kernel/phys/phys.ld:79-117 (ro-region)
+        - zircon/kernel/phys/BUILD.gn:955 (ro-region)
+        - zircon/kernel/phys/phys-elf-module.ld:23 (ro-region)
+      default_state: always on; no supported way to turn it off was found
+    commits:
+      - hash: 61ca5947fd2bb3ebc1d4a89e45455b961460c8c7
+        date: '2019-06-21'
+        description: '[kernel] lib/vdso, lib/userboot -> lib/userabi'
+      - hash: a24b04755c8cb1279d00b64efad45eac3b096dc0
+        date: '2020-04-09'
+        description: '[kernel][phys] Build support and early startup code for phys'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      no supported way to turn it off was found. S=2; decisive property: nominal
+      strength of this mechanism class; not assessed per implementation. A=3: part
+      of the core design. T_age=3, T_maintained=3 (17 substantive commits on the
+      cited files between 2024-11-01 and 2026-05-01).
+    last_updated: '2026-07-21'
+  C1e.4:
+    status: scored
+    P: 1
+    D: 2
+    S: 3
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - zircon/kernel/debugcommands/debugcommands.cc:401-460 (smep)
+        - zircon/kernel/arch/x86/cpuid/include/arch/x86/cpuid_test_data.h:42-75 (smep)
+        - zircon/kernel/arch/x86/mmu.cc:1180-1183 (smep)
+        - zircon/kernel/arch/x86/feature.cc (smep-path)
+        - zircon/kernel/arch/x86/cpuid/include/arch/x86/cpuid.h:192 (smep)
+        - zircon/kernel/arch/x86/include/arch/x86/feature.h:173 (smep)
+        - zircon/kernel/arch/x86/include/arch/x86/registers.h:33 (smep)
+        - zircon/kernel/lib/arch/include/lib/arch/x86/system.h:108 (smep)
+      default_state: on in the evaluated baseline, and it can be turned off
+    commits:
+      - hash: 9463fa01ccc48541cb1f6931779510412fd4cf82
+        date: '2019-01-14'
+        description: '[kernel][x86][topology] Generate SystemTopology on IA x86.'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=2: on in the
+      evaluated baseline, and it can be turned off. S=3; decisive property: nominal
+      strength of this mechanism class; not assessed per implementation. A=2: an
+      in-tree option or subsystem. T_age=3, T_maintained=3 (26 substantive commits
+      on the cited files between 2024-11-01 and 2026-05-01).
+    last_updated: '2026-07-21'
+  C1e.5:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - zircon/kernel/phys/include/phys/stack.h:15-58 (meta-isolation)
+        - zircon/kernel/vm/kstack.cc:50-218 (meta-isolation)
+        - zircon/system/utest/core/stack/stack-test.cc:24-85 (meta-isolation)
+        - zircon/kernel/phys/handoff-prep-vm.cc:319-323 (meta-isolation)
+        - zircon/kernel/vm/include/vm/kstack.h:44-72 (meta-isolation)
+        - zircon/kernel/debugcommands/debugcommands.cc:681-685 (meta-isolation)
+        - zircon/kernel/lib/thread-stack/include/lib/thread-stack/abi.h:34-63 (meta-isolation)
+        - zircon/kernel/arch/x86/arch.cc:149-248 (meta-isolation)
+      default_state: always on; no supported way to turn it off was found
+    commits:
+      - hash: 5fae8142b1546bb1ef038f05e68a8c3ad80adc6d
+        date: '2021-03-18'
+        description: "[kernel][phys] Move public headers into dedicated 'include' directory."
+      - hash: b470f93e01a5b16499ebd7be6f9371ee8bddf2c0
+        date: '2025-03-28'
+        description: '[kernel][phys][vm] Formalize VM hand-off'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      no supported way to turn it off was found. S=2; decisive property: nominal
+      strength of this mechanism class; not assessed per implementation. A=3: part
+      of the core design. T_age=3, T_maintained=3 (33 substantive commits on the
+      cited files between 2024-11-01 and 2026-05-01).
+    last_updated: '2026-07-21'
+  C1e.6:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - zircon/vdso/vmar.fidl:275-485 (xonly)
+        - zircon/kernel/arch/x86/include/arch/x86/feature.h:191 (xonly)
+        - zircon/kernel/lib/arch/include/lib/arch/paging.h:256 (xonly)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 18e076df1653: 8 hits
+      in the evaluated target, 1 outside it).
+    last_updated: '2026-07-21'
+  C1e.7:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 18e076df1653: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 18e076df1653: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C1e.8:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 18e076df1653: 0 hits in the evaluated target, 1 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: matches exist only in code for other architectures or boards (searched 2
+      presence/enablement probes at 18e076df1653: 0 hits in the evaluated target, 1
+      outside it).
+    last_updated: '2026-07-21'
+  C1e.9:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 1 presence/enablement probes at 18e076df1653: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 1
+      presence/enablement probes at 18e076df1653: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C1f.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - zircon/kernel/phys/efi/mkfatfs/src/main.rs (rust-kernel)
+        - zircon/tools/zither/testdata/aliases/goldens/rust/aliases.rs (rust-kernel)
+        - zircon/tools/zither/testdata/aliases/goldens/rust/lib.rs (rust-kernel)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 18e076df1653: 21 hits
+      in the evaluated target, 0 outside it).
+    last_updated: '2026-07-21'
+  C2a.1:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - zircon/kernel/phys/main-symbolize-cfi.cc:28-93 (sw-cfi)
+        - zircon/kernel/phys/BUILD.gn:946 (sw-cfi)
+        - zircon/kernel/phys/cfi-runtime.cc:22 (sw-cfi)
+        - zircon/kernel/phys/include/phys/elf-image.h:121 (sw-cfi)
+        - zircon/kernel/phys/include/phys/symbolize.h:185 (sw-cfi)
+        - zircon/kernel/phys/BUILD.gn:946 (sw-cfi-flag)
+      default_state: always on; no supported way to turn it off was found
+    commits:
+      - hash: a24b04755c8cb1279d00b64efad45eac3b096dc0
+        date: '2020-04-09'
+        description: '[kernel][phys] Build support and early startup code for phys'
+      - hash: 5fae8142b1546bb1ef038f05e68a8c3ad80adc6d
+        date: '2021-03-18'
+        description: "[kernel][phys] Move public headers into dedicated 'include' directory."
+      - hash: b35fca410095eddfeda2e4d7ca73ff97b4dc356d
+        date: '2022-11-02'
+        description: '[kernel][phys] Add ElfImage class'
+      - hash: fb357c1b6d150604fece851ef3437ec124a367f0
+        date: '2025-09-15'
+        description: '[kernel][phys] Wire up a custom runtime for -fsanitize-cfi-cross-dso'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      no supported way to turn it off was found. S=2; decisive property: nominal
+      strength of this mechanism class; not assessed per implementation. A=3: part
+      of the core design. T_age=3, T_maintained=3 (56 substantive commits on the
+      cited files between 2024-11-01 and 2026-05-01). Effective strength is capped
+      at 1 by its prerequisite C1e.2 (absent).
+    last_updated: '2026-07-21'
+  C2a.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - zircon/kernel/lib/arch/include/lib/arch/x86/cpuid.h:532 (ibt)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 18e076df1653: 1 hits
+      in the evaluated target, 0 outside it).
+    last_updated: '2026-07-21'
+  C2a.3:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires arm64, bti, which the evaluated target (x86_64)
+      does not provide.
+    last_updated: '2026-07-21'
+  C2b.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - zircon/kernel/lib/arch/include/lib/arch/backtrace.h:21-179 (scs)
+        - zircon/kernel/phys/include/phys/stack.h:15-54 (scs)
+        - zircon/kernel/phys/symbolize.cc:171-232 (scs)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 3 presence/enablement probes at 18e076df1653: 101
+      hits in the evaluated target, 89 outside it).
+    last_updated: '2026-07-21'
+  C2b.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 18e076df1653: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 18e076df1653: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C2b.3:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires arm64, pac, which the evaluated target (x86_64)
+      does not provide.
+    last_updated: '2026-07-21'
+  C2b.4:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires arm64, gcs, which the evaluated target (x86_64)
+      does not provide.
+    last_updated: '2026-07-21'
+  C2c.1:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the surface this mechanism hardens (in-kernel-vm) does not exist in the
+      evaluated kernel.
+    last_updated: '2026-07-21'
+  C3a.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - zircon/kernel/scripts/vmzircon-gdb.py:752-800 (kaslr)
+        - zircon/kernel/arch/x86/include/arch/kernel_aspace.h (kaslr-path)
+        - zircon/kernel/arch/x86/phys/arch-on-physload-handoff.cc (kaslr-path)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 3 presence/enablement probes at 18e076df1653: 33 hits
+      in the evaluated target, 12 outside it).
+    last_updated: '2026-07-21'
+  C3a.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 18e076df1653: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 18e076df1653: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C3b.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 3 presence/enablement probes at 18e076df1653: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 3
+      presence/enablement probes at 18e076df1653: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C3b.2:
+    status: scored
+    P: 1
+    D: 2
+    S: 3
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - zircon/kernel/arch/x86/user-copy/user-copy.S:16-85 (smap, smap-path)
+        - zircon/kernel/arch/x86/faults.cc:356-363 (smap)
+        - zircon/kernel/arch/x86/user-copy/selection-tests.cc:19-43 (smap)
+        - zircon/kernel/arch/x86/user-copy/BUILD.gn:55-102 (smap)
+        - zircon/kernel/arch/x86/exceptions.S:45-48 (smap)
+        - zircon/kernel/arch/x86/idt.cc:28-85 (smap)
+        - zircon/kernel/arch/x86/user-copy/user-copy.cc:63-64 (smap)
+        - zircon/kernel/include/arch/user_copy.h (smap-path)
+      default_state: on in the evaluated baseline, and it can be turned off
+    commits:
+      - hash: cefee1e8b7adfee24d7c71823a07063fd99ad8fc
+        date: '2021-03-15'
+        description: '[kernel][x86] Migrate user-copy over to v2 patching'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=2: on in the
+      evaluated baseline, and it can be turned off. S=3; decisive property: nominal
+      strength of this mechanism class; not assessed per implementation. A=2: an
+      in-tree option or subsystem. T_age=3, T_maintained=3 (14 substantive commits
+      on the cited files between 2024-11-01 and 2026-05-01).
+    last_updated: '2026-07-21'
+  C3c.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 18e076df1653: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 18e076df1653: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C3c.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 18e076df1653: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 18e076df1653: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C3c.3:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - zircon/kernel/arch/x86/feature.cc:494-495 (zero-regs)
+        - zircon/kernel/BUILD.gn:323 (zero-regs)
+      default_state: always on; no supported way to turn it off was found
+    commits:
+      - hash: b89ba65a87f1daf036012e10caf9810b9adf1403
+        date: '2019-02-16'
+        description: '[zircon] [gn] Build kernel'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      no supported way to turn it off was found. S=2; decisive property: nominal
+      strength of this mechanism class; not assessed per implementation. A=3: part
+      of the core design. T_age=3, T_maintained=3 (47 substantive commits on the
+      cited files between 2024-11-01 and 2026-05-01).
+    last_updated: '2026-07-21'
+  C3d.1:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - zircon/vdso/debug.fidl:38-111 (kptr-knob)
+        - zircon/vdso/thread.fidl:364-434 (kptr-knob)
+        - zircon/kernel/lib/boot-options/include/lib/boot-options/options.inc:528 (kptr-knob)
+        - zircon/kernel/lib/boot-options/include/lib/boot-options/types.h:83 (kptr-knob)
+        - zircon/kernel/lib/userabi/trivial-test-userboot/BUILD.gn:64 (kptr-knob)
+      default_state: always on; no supported way to turn it off was found
+    commits:
+      - hash: 40913ff39577a00e86305fdf1171221dc152338e
+        date: '2019-10-28'
+        description: '[syscalls][kazoo][banjo] Switch to //zircon/syscalls/*.fidl as source of truth'
+      - hash: 02a25dda03e143aa317bb335e13ed74e8053b79a
+        date: '2020-10-15'
+        description: '[kernel] boot-options library'
+      - hash: ba3a4fc87b331fccfa0ecdd2117ab1a8970b0a36
+        date: '2025-05-08'
+        description: '[kernel] Add kernel.select.userboot=... boot option'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      no supported way to turn it off was found. S=2; decisive property: nominal
+      strength of this mechanism class; not assessed per implementation. A=3: part
+      of the core design. T_age=3, T_maintained=3 (27 substantive commits on the
+      cited files between 2024-11-01 and 2026-05-01).
+    last_updated: '2026-07-21'
+  C3d.2:
+    status: scored
+    P: 1
+    D: 2
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options:
+        - a setting shown in zircon/vdso/sampler.fidl
+      source_files:
+        - zircon/vdso/sampler.fidl:97-257 (diag-restrict)
+        - zircon/vdso/system.fidl:926-996 (diag-restrict)
+        - zircon/vdso/ktrace.fidl:31-82 (diag-restrict)
+        - zircon/vdso/process.fidl:470-504 (diag-restrict)
+        - zircon/vdso/vmo.fidl:682-760 (diag-restrict)
+        - zircon/kernel/lib/boot-options/include/lib/boot-options/options.inc:511 (diag-restrict)
+        - zircon/system/utest/core/BUILD.gn:261 (diag-restrict)
+        - zircon/system/utest/core/process-shared/process-shared.cc:573 (diag-restrict)
+      default_state: on in the evaluated baseline, and it can be turned off
+    commits:
+      - hash: 40913ff39577a00e86305fdf1171221dc152338e
+        date: '2019-10-28'
+        description: '[syscalls][kazoo][banjo] Switch to //zircon/syscalls/*.fidl as source of truth'
+      - hash: 37ff62c616bf4f3d5f433379335fa9dc8baa7516
+        date: '2024-03-13'
+        description: '[zircon] zx_sampler_*'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=2: on in the
+      evaluated baseline, and it can be turned off; switch: a setting shown in
+      zircon/vdso/sampler.fidl. S=2; decisive property: nominal strength of this
+      mechanism class; not assessed per implementation. A=2: an in-tree option or
+      subsystem. T_age=3, T_maintained=3 (19 substantive commits on the cited files
+      between 2024-11-01 and 2026-05-01).
+    last_updated: '2026-07-21'
+  C4.2:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - zircon/system/public/zircon/rights.h:11-16 (caps, caps-path)
+        - zircon/kernel/lib/syscalls/channel.cc:108-255 (caps)
+        - zircon/kernel/lib/syscalls/driver.cc:56-159 (caps)
+        - zircon/kernel/lib/syscalls/driver_pci.cc:98-483 (caps)
+        - zircon/kernel/lib/syscalls/handle_ops.cc:20-59 (caps)
+        - zircon/kernel/lib/syscalls/hypervisor.cc:20-57 (caps)
+        - zircon/kernel/lib/syscalls/object.cc:23-57 (caps)
+        - zircon/kernel/lib/syscalls/object_info.cc:259-577 (caps)
+      default_state: always on; no supported way to turn it off was found
+    commits:
+      - hash: da246614a36508350887a53340e397f08826b5df
+        date: '2020-02-11'
+        description: '[kernel] syscalls -> lib/syscalls'
+      - hash: 74cb9a7982c706e3653b64a93b1d9b3e4bf01c48
+        date: '2025-01-22'
+        description: '[zircon] Rename ddk to driver'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      no supported way to turn it off was found. S=2; decisive property: nominal
+      strength of this mechanism class; not assessed per implementation. A=3: part
+      of the core design. T_age=3, T_maintained=3 (27 substantive commits on the
+      cited files between 2024-11-01 and 2026-05-01).
+    last_updated: '2026-07-21'
+  C4.3:
+    status: scored
+    P: 1
+    D: 2
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - zircon/kernel/object/include/object/job_policy.h:20-97 (filter-path, syscall-filter)
+        - zircon/kernel/object/job_policy.cc:7-32 (filter-path, syscall-filter)
+        - zircon/kernel/object/diagnostics.cc:376-381 (syscall-filter)
+        - zircon/kernel/object/process_dispatcher.cc:52-57 (syscall-filter)
+        - zircon/system/public/zircon/syscalls/policy.h:16-49 (syscall-filter)
+        - zircon/system/utest/core/job/jobs.cc:147-171 (syscall-filter)
+        - zircon/vdso/job.fidl:141-152 (syscall-filter)
+        - zircon/system/utest/core/BUILD.gn:73-95 (syscall-filter)
+      default_state: on in the evaluated baseline, and it can be turned off
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=2: on in the
+      evaluated baseline, and it can be turned off. S=2; decisive property: nominal
+      strength of this mechanism class; not assessed per implementation. A=2: an
+      in-tree option or subsystem. T_age=3, T_maintained=3 (30 substantive commits
+      on the cited files between 2024-11-01 and 2026-05-01).
+    last_updated: '2026-07-21'
+  C4.5:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the surface this mechanism hardens (loadable-code) does not exist in the
+      evaluated kernel.
+    last_updated: '2026-07-21'
+  C4.6:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - zircon/kernel/object/include/object/job_dispatcher.h:43-75 (domains, domains-path)
+        - zircon/kernel/object/job_dispatcher.cc:38-140 (domains, domains-path)
+        - zircon/system/utest/namespace/namespace-test.cc:9-45 (domains, domains-path)
+        - zircon/system/utest/namespace/BUILD.gn:8-22 (domains, domains-path)
+        - zircon/kernel/kernel/mp.cc:54-390 (domains)
+        - zircon/kernel/lib/code-patching/gen-case-id-asm.cc:15-25 (domains)
+        - zircon/kernel/lib/ktl/include/ktl/algorithm.h:12-74 (domains)
+        - zircon/kernel/lib/ktl/include/ktl/ranges.h:12-18 (domains)
+      default_state: always on; no supported way to turn it off was found
+    commits:
+      - hash: abf355cbad2648e16d2b78429838eb9c8f9bdd3a
+        date: '2019-02-16'
+        description: '[zircon] [gn] Build most of utest'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      no supported way to turn it off was found. S=2; decisive property: nominal
+      strength of this mechanism class; not assessed per implementation. A=3: part
+      of the core design. T_age=3, T_maintained=3 (19 substantive commits on the
+      cited files between 2024-11-01 and 2026-05-01).
+    last_updated: '2026-07-21'
+  C4.7:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the surface this mechanism hardens (credentials) does not exist in the
+      evaluated kernel.
+    last_updated: '2026-07-21'
+  C4.8:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 2
+    T_age: 3
+    T_maintained: 2
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - zircon/kernel/lib/syscalls/syscalls.cc:61-132 (pinsyscall)
+        - zircon/tools/zither/testdata/zx.test/goldens/kernel/kernel-wrappers.inc:29-119 (pinsyscall)
+        - zircon/kernel/object/include/object/process_dispatcher.h:267-423 (pinsyscall)
+        - zircon/kernel/lib/userabi/gen-vdso-valid-sysret.sh:16 (pinsyscall)
+        - zircon/kernel/lib/userabi/include/lib/userabi/vdso.h:56 (pinsyscall)
+        - zircon/kernel/object/process_dispatcher.cc:995 (pinsyscall)
+        - zircon/kernel/vm/include/vm/vm_aspace.h:221 (pinsyscall)
+        - zircon/kernel/vm/vm_aspace.cc:766 (pinsyscall)
+      default_state: always on; no supported way to turn it off was found
+    commits:
+      - hash: 61ca5947fd2bb3ebc1d4a89e45455b961460c8c7
+        date: '2019-06-21'
+        description: '[kernel] lib/vdso, lib/userboot -> lib/userabi'
+      - hash: 7a5e11d21d8ba826e67fc00358657ee4accd57b9
+        date: '2022-12-08'
+        description: '[zither][kernel] Add kernel-wrappers.inc support'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      no supported way to turn it off was found. S=2; decisive property: nominal
+      strength of this mechanism class; not assessed per implementation. A=3: part
+      of the core design. T_age=3, T_maintained=2 (6 substantive commits on the
+      cited files between 2024-11-01 and 2026-05-01).
+    last_updated: '2026-07-21'
+  C5a.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - zircon/kernel/dev/interrupt/gic/v2/arm_gicv2_test.cc:16-24 (driver-iso)
+        - zircon/kernel/lib/perfmon/perfmon.cc:7-13 (driver-iso)
+        - zircon/kernel/arch/x86/cpuid/cpuid.cc:71-73 (driver-iso)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 3 presence/enablement probes at 18e076df1653: 29 hits
+      in the evaluated target, 0 outside it).
+    last_updated: '2026-07-21'
+  C5a.2:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the surface this mechanism hardens (loadable-code) does not exist in the
+      evaluated kernel.
+    last_updated: '2026-07-21'
+  C5a.3:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the surface this mechanism hardens (in-kernel-vm) does not exist in the
+      evaluated kernel.
+    last_updated: '2026-07-21'
+  C5b.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 18e076df1653: 0 hits in the evaluated target, 2 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: matches exist only in code for other architectures or boards (searched 2
+      presence/enablement probes at 18e076df1653: 0 hits in the evaluated target, 2
+      outside it).
+    last_updated: '2026-07-21'
+  C5b.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - zircon/kernel/arch/x86/cpuid/include/arch/x86/cpuid.h:188 (key-enclave)
+        - zircon/kernel/arch/x86/cpuid/include/arch/x86/cpuid_test_data.h:129 (key-enclave)
+        - zircon/kernel/lib/arch/include/lib/arch/x86/cpuid.h:484 (key-enclave)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 18e076df1653: 7 hits
+      in the evaluated target, 4 outside it).
+    last_updated: '2026-07-21'
+  C5c.1:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - zircon/kernel/dev/iommu/intel/iommu_impl.cc:39-123 (iommu, iommu-path)
+        - zircon/system/public/zircon/syscalls/iommu.h:22-93 (iommu, iommu-path)
+        - zircon/vdso/iommu.fidl:12-91 (iommu, iommu-path)
+        - zircon/system/utest/core/resource/resource.cc:48-105 (iommu)
+        - zircon/vdso/bti.fidl:27-71 (iommu, iommu-path)
+        - zircon/kernel/dev/iommu/intel/context_table_state.cc:20-115 (iommu, iommu-path)
+        - zircon/kernel/dev/iommu/intel/context_table_state.h:17-90 (iommu, iommu-path)
+        - zircon/kernel/dev/iommu/intel/device_context.cc:30-423 (iommu, iommu-path)
+      default_state: always on; no supported way to turn it off was found
+    commits:
+      - hash: 40913ff39577a00e86305fdf1171221dc152338e
+        date: '2019-10-28'
+        description: '[syscalls][kazoo][banjo] Switch to //zircon/syscalls/*.fidl as source of truth'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      no supported way to turn it off was found. S=2; decisive property: nominal
+      strength of this mechanism class; not assessed per implementation. A=3: part
+      of the core design. T_age=3, T_maintained=3 (15 substantive commits on the
+      cited files between 2024-11-01 and 2026-05-01).
+    last_updated: '2026-07-21'
+  C5c.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - zircon/kernel/arch/x86/hypervisor/vmexit_priv.h:75-146 (intra-kernel)
+        - zircon/kernel/lib/arch/include/lib/arch/x86/cpuid.h:492 (intra-kernel)
+        - zircon/kernel/lib/arch/include/lib/arch/x86/paging-traits.h:210 (intra-kernel)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 18e076df1653: 6 hits
+      in the evaluated target, 0 outside it).
+    last_updated: '2026-07-21'
+  C5c.3:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires mte, which the evaluated target (x86_64) does not
+      provide.
+    last_updated: '2026-07-21'
+  C5d.1:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - BUILD.gn:817-2359 (microkernel)
+        - zircon/kernel/dev/interrupt/gic/v2/arm_gicv2_test.cc:16-24 (microkernel)
+        - zircon/system/public/zircon/fidl.h:16-69 (microkernel)
+        - zircon/system/ulib/fdio-caller/include/lib/fdio/cpp/caller.h:8-115 (microkernel)
+        - zircon/system/ulib/hwreg-i2c/include/hwreg/i2c.h:9-70 (microkernel)
+        - zircon/system/ulib/image-format/image_format.cc:16-433 (microkernel)
+        - zircon/system/ulib/kcounter/provider.cc:5-53 (microkernel)
+        - zircon/system/ulib/runtests-utils/log-exporter.cc:10-175 (microkernel)
+      default_state: always on; no supported way to turn it off was found
+    commits:
+      - hash: 51f7e5fdbe6aa21956359681191e664c2cbf7aa0
+        date: '2019-03-20'
+        description: '[gn] Add top-level BUILD.gn and forwarding targets to //build/gn:*'
+      - hash: 76c22f732cad372a071dada380fb6d7e78c16923
+        date: '2019-06-26'
+        description: '[kernel] Handle sparse GIC v2 maps.'
+      - hash: 7b1bc5521bc83cd348b7592ded3a693064f62c2a
+        date: '2020-01-29'
+        description: '[fdio] Create new library hosting {Unowned}FdioCaller.'
+      - hash: 7e0d65332eee04e7b168cc5abb6020066fabe5b3
+        date: '2020-05-07'
+        description: '[hwreg] Move hwreg-i2c to a separate folder.'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      no supported way to turn it off was found. S=2; decisive property: nominal
+      strength of this mechanism class; not assessed per implementation. A=3: part
+      of the core design. T_age=3, T_maintained=3 (124 substantive commits on the
+      cited files between 2024-11-01 and 2026-05-01).
+    last_updated: '2026-07-21'
+  C5d.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - zircon/kernel/include/platform/crashlog.h:26-27 (compartment)
+        - zircon/kernel/scripts/arm-esr.py:133 (compartment)
+        - zircon/system/public/zircon/processargs.h:158 (compartment)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 18e076df1653: 5 hits
+      in the evaluated target, 2 outside it).
+    last_updated: '2026-07-21'
+  C5e.1:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - zircon/kernel/lib/lockup_detector/lockup_detector.cc:7-48 (fault-path, fault-recover)
+        - zircon/system/utest/core/default-exception-handler/default-exception-handler.cc:20-73 (fault-path, fault-recover)
+        - zircon/kernel/phys/lib/boot-shim/include/lib/boot-shim/watchdog.h:28-62 (fault-path, fault-recover)
+        - zircon/kernel/dev/hw_watchdog/generic32/hw_watchdog.cc:19-172 (fault-path, fault-recover)
+        - zircon/kernel/dev/pdev/hw_watchdog/console.cc:18-66 (fault-path, fault-recover)
+        - zircon/kernel/include/dev/hw_watchdog.h:17-35 (fault-path, fault-recover)
+        - zircon/kernel/arch/x86/faults.cc:212-562 (fault-path, fault-recover)
+        - zircon/system/utest/core/exceptions/far-exceptions.cc:30-48 (fault-path, fault-recover)
+      default_state: always on; no supported way to turn it off was found
+    commits:
+      - hash: f434834f9ab9404eb2e31700525aa48373ebdf30
+        date: '2019-12-06'
+        description: "[kernel][exception] Don't try to print job policy exceptions"
+      - hash: b3f07e902eefd7e9807d2c32cb52d31d35b43147
+        date: '2020-01-30'
+        description: '[kernel][wdt] Add a watchdog timer pdev.'
+      - hash: a895fb888a89fd83327b01d4775e30ac9ab1b074
+        date: '2020-02-11'
+        description: '[kernel][crashlogs] Handle spontaneous reboot'
+      - hash: 6fed4cb5d6dc3d47410bca90622a6f158648deaa
+        date: '2020-10-01'
+        description: '[kernel][lockup] Add lockup_detector library and instrument kernel'
+      - hash: 87d1ae8041ddb7ad1b5907f3344336ef89754e72
+        date: '2024-07-23'
+        description: '[boot-shim] Introduce DevicetreeGenericWatchdogItem'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      no supported way to turn it off was found. S=2; decisive property: nominal
+      strength of this mechanism class; not assessed per implementation. A=3: part
+      of the core design. T_age=3, T_maintained=3 (14 substantive commits on the
+      cited files between 2024-11-01 and 2026-05-01).
+    last_updated: '2026-07-21'
+  C5e.2:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - zircon/kernel/include/kernel/scheduler.h:92-898 (cpu-budget, sched-path)
+        - zircon/kernel/include/kernel/scheduler_state.h:134-154 (cpu-budget, sched-path)
+        - zircon/kernel/kernel/scheduler.cc:1615-1941 (cpu-budget, sched-path)
+        - zircon/kernel/kernel/scheduler_pi.cc:329-717 (cpu-budget, sched-path)
+        - zircon/kernel/include/kernel/mutex.h:53-178 (cpu-budget)
+        - zircon/kernel/include/kernel/thread.h:566-691 (cpu-budget)
+        - zircon/system/ulib/zircon-internal/include/lib/zircon-internal/device/cpu-trace/arm64-pm-events.inc:89-108 (cpu-budget)
+        - zircon/kernel/kernel/mutex.cc:147-251 (cpu-budget)
+      default_state: always on; no supported way to turn it off was found
+    commits:
+      - hash: 27bbdfcce21d79523a1dbb99ddfe7a1370792185
+        date: '2019-08-21'
+        description: '[kernel] Rename fair scheduler classes and files.'
+      - hash: b62544636a95f9e48cecb495bd4f76e99533eb03
+        date: '2023-02-22'
+        description: '[kernel][pi] Implement limited generalized profile inheritance.'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      no supported way to turn it off was found. S=2; decisive property: nominal
+      strength of this mechanism class; not assessed per implementation. A=3: part
+      of the core design. T_age=3, T_maintained=3 (68 substantive commits on the
+      cited files between 2024-11-01 and 2026-05-01).
+    last_updated: '2026-07-21'
+  C5e.3:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - zircon/kernel/object/include/object/job_policy.h:32-132 (quota, quota-path)
+        - zircon/kernel/object/job_policy.cc:7-84 (quota, quota-path)
+        - zircon/kernel/arch/x86/system_topology.cc:38-243 (quota)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 18e076df1653: 504
+      hits in the evaluated target, 11 outside it).
+    last_updated: '2026-07-21'
+  C6.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - zircon/kernel/phys/boot-shim/zbi-boot-shim.cc:18-46 (secure-boot, secure-boot-path)
+        - zircon/kernel/arch/x86/phys/boot-shim/BUILD.gn:20-38 (secure-boot)
+        - zircon/kernel/arch/x86/phys/boot-shim/depthcharge-multiboot-shim.cc:7-92 (secure-boot)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 18e076df1653: 479
+      hits in the evaluated target, 37 outside it).
+    last_updated: '2026-07-21'
+  C6.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - zircon/kernel/lib/efi/include/efi/protocol/tcg2.h (measured-path)
+        - zircon/kernel/phys/efi/allocation.cc:115 (measured-boot)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 18e076df1653: 2 hits
+      in the evaluated target, 0 outside it).
+    last_updated: '2026-07-21'
+  C6.3:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the surface this mechanism hardens (loadable-code) does not exist in the
+      evaluated kernel.
+    last_updated: '2026-07-21'
+  C6.4:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - zircon/kernel/phys/lib/memalloc/pool-test.cc:2142 (runtime-integrity)
+        - zircon/kernel/scripts/arm-esr.py:133 (runtime-integrity)
+        - zircon/system/public/zircon/errors.h:109 (runtime-integrity)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 18e076df1653: 6 hits
+      in the evaluated target, 1 outside it).
+    last_updated: '2026-07-21'
+  C6.5:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the surface this mechanism hardens (executable-loading) does not exist in
+      the evaluated kernel.
+    last_updated: '2026-07-21'
+  C7a.1:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 1
+    T_age: 3
+    T_maintained: 1
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - zircon/system/ulib/fbl/include/fbl/conditional_select_nospec.h:15-56 (spectre-v1, v1-path)
+        - zircon/system/ulib/fbl/include/fbl/confine_array_index.h:13-70 (spectre-v1)
+        - zircon/kernel/lib/arch/include/lib/arch/x86/speculation.h (v1-path)
+        - zircon/system/utest/core/pthread-barrier/BUILD.gn (v1-path)
+        - zircon/system/utest/core/pthread-barrier/barrier.cc (v1-path)
+        - zircon/system/utest/core/system-membarrier/BUILD.gn (v1-path)
+        - zircon/system/utest/core/system-membarrier/membarrier.cc (v1-path)
+        - zircon/system/utest/core/system-membarrier/meta/system-membarrier_test.cml (v1-path)
+      default_state: always on; no supported way to turn it off was found
+    commits:
+      - hash: ac443f1afc55258a87246ab5c6a181d8499edc5f
+        date: '2019-02-16'
+        description: '[zircon] [gn] Build core tests'
+      - hash: 976284bff04a20cc64fa911e1230a568ff95a506
+        date: '2019-10-30'
+        description: '[fbl]: Add confine_array_index to limit indexes safely (w/o speculation)'
+      - hash: a20d84bcaa3c9ead03166bcdf306ccde4cb6f088
+        date: '2020-02-06'
+        description: '[fbl]: conditional_select_nospec_*: Safely select between values vs Spectre V1'
+      - hash: 9d2e0d1bc89cc864e0f9227bf57b0105ae5c79ff
+        date: '2021-03-17'
+        description: '[kernel][x86] Refactor SSB detection/mitigation'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      no supported way to turn it off was found. S=2; decisive property: nominal
+      strength of this mechanism class; not assessed per implementation. A=3: part
+      of the core design. T_age=3, T_maintained=1 (0 substantive commits on the
+      cited files between 2024-11-01 and 2026-05-01).
+    last_updated: '2026-07-21'
+  C7a.2:
+    status: scored
+    P: 1
+    D: 2
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options:
+        - boot option kernel.x86.disable_spec_mitigations (zircon/kernel/lib/boot-options/include/lib/boot-options/x86.inc:12)
+      source_files:
+        - zircon/kernel/lib/arch/include/lib/arch/x86/speculation.h:28-105 (spectre-v2, v2-path)
+        - zircon/kernel/arch/x86/feature.cc:237-303 (spectre-v2)
+        - zircon/kernel/arch/x86/platform_tests.cc:345-361 (spectre-v2)
+        - zircon/kernel/lib/arch/include/lib/arch/x86/bug.h:445-469 (spectre-v2)
+        - zircon/kernel/arch/x86/hypervisor/vcpu.cc:972-1040 (spectre-v2)
+        - zircon/kernel/lib/boot-options/include/lib/boot-options/arm64.inc:70-84 (spectre-v2)
+        - zircon/kernel/arch/x86/mp.cc:419-469 (spectre-v2)
+        - zircon/kernel/arch/x86/ops.S:121-171 (spectre-v2)
+      default_state: on in the evaluated baseline, and it can be turned off
+    commits:
+      - hash: 3ce4f5424cbfee2c91c84f8d662a7f35aa23a5db
+        date: '2021-03-02'
+        description: '[kernel][x86] Refactor swapgs bug logic'
+      - hash: 9d2e0d1bc89cc864e0f9227bf57b0105ae5c79ff
+        date: '2021-03-17'
+        description: '[kernel][x86] Refactor SSB detection/mitigation'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=2: on in the
+      evaluated baseline, and it can be turned off; switch: boot option
+      kernel.x86.disable_spec_mitigations
+      (zircon/kernel/lib/boot-options/include/lib/boot-options/x86.inc:12). S=2;
+      decisive property: nominal strength of this mechanism class; not assessed per
+      implementation. A=2: an in-tree option or subsystem. T_age=3, T_maintained=3
+      (11 substantive commits on the cited files between 2024-11-01 and 2026-05-01).
+    last_updated: '2026-07-21'
+  C7a.3:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 2
+    T_age: 3
+    T_maintained: 2
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - zircon/kernel/lib/arch/include/lib/arch/x86/speculation.h:19-51 (ssb)
+        - zircon/kernel/lib/arch/include/lib/arch/x86/bug.h:59-305 (ssb)
+        - zircon/kernel/arch/x86/feature.cc:320-476 (ssb)
+        - zircon/kernel/lib/arch/include/lib/arch/x86/cpuid.h:525-1073 (ssb)
+        - zircon/kernel/arch/x86/hypervisor/vmexit.cc:245-249 (ssb)
+        - zircon/kernel/lib/boot-options/include/lib/boot-options/x86.inc:64-66 (ssb)
+        - zircon/kernel/arch/x86/include/arch/x86/feature.h:203 (ssb)
+      default_state: always on; no supported way to turn it off was found
+    commits:
+      - hash: 1ba650c4c809c0431b2807015cc0c1a217803ade
+        date: '2020-10-23'
+        description: '[kernel][arch][x86] Introduce hwreg-compatible CPUID abstraction'
+      - hash: 3ce4f5424cbfee2c91c84f8d662a7f35aa23a5db
+        date: '2021-03-02'
+        description: '[kernel][x86] Refactor swapgs bug logic'
+      - hash: 9d2e0d1bc89cc864e0f9227bf57b0105ae5c79ff
+        date: '2021-03-17'
+        description: '[kernel][x86] Refactor SSB detection/mitigation'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      no supported way to turn it off was found. S=2; decisive property: nominal
+      strength of this mechanism class; not assessed per implementation. A=3: part
+      of the core design. T_age=3, T_maintained=2 (6 substantive commits on the
+      cited files between 2024-11-01 and 2026-05-01).
+    last_updated: '2026-07-21'
+  C7a.4:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - zircon/kernel/arch/x86/feature.cc:489-490 (sls)
+        - zircon/kernel/arch/x86/BUILD.gn:46 (sls)
+      default_state: always on; no supported way to turn it off was found
+    commits:
+      - hash: b89ba65a87f1daf036012e10caf9810b9adf1403
+        date: '2019-02-16'
+        description: '[zircon] [gn] Build kernel'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      no supported way to turn it off was found. S=2; decisive property: nominal
+      strength of this mechanism class; not assessed per implementation. A=3: part
+      of the core design. T_age=3, T_maintained=3 (11 substantive commits on the
+      cited files between 2024-11-01 and 2026-05-01).
+    last_updated: '2026-07-21'
+  C7b.1:
+    status: xref
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: null
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: 'xref: scored under C3b.1; not counted here.'
+    last_updated: '2026-07-21'
+  C7b.2:
+    status: scored
+    P: 1
+    D: 2
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - zircon/kernel/arch/x86/mmu_tests.cc:108-217 (l1tf)
+        - zircon/kernel/lib/arch/include/lib/arch/x86/bug.h:391-397 (l1tf)
+        - zircon/kernel/arch/x86/feature.cc:231-468 (l1tf)
+        - zircon/kernel/arch/x86/hypervisor/vcpu.cc:1024-1028 (l1tf)
+        - zircon/kernel/lib/arch/include/lib/arch/x86/cpuid.h:528 (l1tf)
+      default_state: on in the evaluated baseline, and it can be turned off
+    commits:
+      - hash: 1ba650c4c809c0431b2807015cc0c1a217803ade
+        date: '2020-10-23'
+        description: '[kernel][arch][x86] Introduce hwreg-compatible CPUID abstraction'
+      - hash: 3ce4f5424cbfee2c91c84f8d662a7f35aa23a5db
+        date: '2021-03-02'
+        description: '[kernel][x86] Refactor swapgs bug logic'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=2: on in the
+      evaluated baseline, and it can be turned off. S=2; decisive property: nominal
+      strength of this mechanism class; not assessed per implementation. A=2: an
+      in-tree option or subsystem. T_age=3, T_maintained=3 (11 substantive commits
+      on the cited files between 2024-11-01 and 2026-05-01).
+    last_updated: '2026-07-21'
+  C7c.1:
+    status: scored
+    P: 1
+    D: 2
+    S: 2
+    A: 2
+    T: 2
+    T_age: 3
+    T_maintained: 2
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - zircon/kernel/lib/arch/include/lib/arch/x86/bug.h:124-224 (mds)
+        - zircon/kernel/arch/x86/feature.cc:205-470 (mds)
+        - zircon/kernel/arch/x86/code-patches/include/arch/code-patches/case-id.h:26-30 (mds)
+        - zircon/kernel/arch/x86/platform_tests.cc:388-450 (mds)
+        - zircon/kernel/arch/x86/syscall.S:339-365 (mds)
+        - zircon/kernel/lib/boot-options/include/lib/boot-options/x86.inc:44-47 (mds)
+        - zircon/kernel/arch/x86/asm.S:72-81 (mds)
+        - zircon/kernel/arch/x86/code-patches/code-patches.cc:60-62 (mds)
+      default_state: on in the evaluated baseline, and it can be turned off
+    commits:
+      - hash: 3ce4f5424cbfee2c91c84f8d662a7f35aa23a5db
+        date: '2021-03-02'
+        description: '[kernel][x86] Refactor swapgs bug logic'
+      - hash: 8329be21476d4f630d564637ba35ddf9566d57ab
+        date: '2021-03-03'
+        description: '[kernel][x86] Migrate swapgs bug mitigation to v2 patching'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=2: on in the
+      evaluated baseline, and it can be turned off. S=2; decisive property: nominal
+      strength of this mechanism class; not assessed per implementation. A=2: an
+      in-tree option or subsystem. T_age=3, T_maintained=2 (7 substantive commits on
+      the cited files between 2024-11-01 and 2026-05-01).
+    last_updated: '2026-07-21'
+  C7c.2:
+    status: scored
+    P: 1
+    D: 1
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options:
+        - boot option kernel.smp.ht (zircon/kernel/lib/boot-options/include/lib/boot-options/options.inc:884)
+      source_files:
+        - zircon/kernel/lib/arch/include/lib/arch/x86/speculation.h:27-154 (stibp)
+        - zircon/kernel/lib/arch/include/lib/arch/x86/cpuid.h:529-1078 (stibp)
+        - zircon/kernel/arch/x86/hypervisor/vmexit.cc:248 (stibp)
+        - zircon/kernel/arch/x86/include/arch/x86/feature.h:200 (stibp)
+        - zircon/kernel/lib/boot-options/include/lib/boot-options/options.inc:884 (stibp)
+        - zircon/kernel/lib/boot-options/include/lib/boot-options/options.inc:884 (smt-knob)
+      default_state: off in the evaluated baseline, or protecting only what opts in
+    commits:
+      - hash: 02a25dda03e143aa317bb335e13ed74e8053b79a
+        date: '2020-10-15'
+        description: '[kernel] boot-options library'
+      - hash: 1ba650c4c809c0431b2807015cc0c1a217803ade
+        date: '2020-10-23'
+        description: '[kernel][arch][x86] Introduce hwreg-compatible CPUID abstraction'
+      - hash: 9d2e0d1bc89cc864e0f9227bf57b0105ae5c79ff
+        date: '2021-03-17'
+        description: '[kernel][x86] Refactor SSB detection/mitigation'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=1: off in the
+      evaluated baseline, or protecting only what opts in; switch: boot option
+      kernel.smp.ht
+      (zircon/kernel/lib/boot-options/include/lib/boot-options/options.inc:884).
+      S=2; decisive property: nominal strength of this mechanism class; not assessed
+      per implementation. A=2: an in-tree option or subsystem. T_age=3,
+      T_maintained=3 (29 substantive commits on the cited files between 2024-11-01
+      and 2026-05-01).
+    last_updated: '2026-07-21'
+  C7d.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - zircon/system/ulib/fbl/include/fbl/intrusive_wavl_tree.h:40-66 (time-protection)
+        - zircon/system/ulib/zircon-internal/include/lib/zircon-internal/device/cpu-trace/arm64-pm-events.inc:271-278 (time-protection)
+        - zircon/kernel/vm/include/vm/vm_address_region_subtree_state.h:114-135 (time-protection)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 18e076df1653: 12 hits
+      in the evaluated target, 3 outside it).
+    last_updated: '2026-07-21'

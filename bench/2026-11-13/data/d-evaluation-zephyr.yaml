@@ -1,0 +1,2308 @@
+# yaml-language-server: $schema=schema/evaluation.schema.json
+# zephyr: candidate evaluation produced by evalos run it3-zephyr.
+# Evidence digest 32bef6178bb0e68c; source ref 1f6485eca25431b5ff27ce9a754218c9e559bbbb.
+os: zephyr
+schema_version: 1
+baseline_class: shipped-default
+default_config: "zephyr @ 1f6485eca25431b5ff27ce9a754218c9e559bbbb, target armv8-m, baseline: the tree's defaults"
+comparator_configs: []
+
+mechanisms:
+  C1a.1:
+    status: scored
+    P: 1
+    D: 1
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options:
+        - 'CONFIG_STACK_CANARIES (off in the evaluated baseline: dependencies not met)'
+      source_files:
+        - kernel/compiler_stack_protect.c:17-53 (sentinel, ssp-runtime)
+        - arch/common/xip.c:16-67 (sentinel, ssp-runtime)
+        - arch/arm/core/cortex_m/arm-m-switch.c:48-293 (sentinel)
+        - arch/arm/core/userspace.S:103-200 (sentinel)
+        - kernel/Kconfig:915-935 (sentinel)
+        - arch/arm/core/cortex_m/thread.c:324-702 (sentinel)
+        - kernel/init.c:184-573 (ssp-runtime)
+        - kernel/thread.c:318-469 (sentinel)
+      default_state: off in the evaluated baseline, or protecting only what opts in
+    commits:
+      - hash: 0e301cc07f2a8207d243b376f77e923abc062a56
+        date: '2015-03-11'
+        description: Kconfig symbols for kernel and misc directory.
+      - hash: 456c6daa9f0c706131cff4eedcf3290fdfcf98e9
+        date: '2016-09-02'
+        description: 'unified: initial unified kernel implementation'
+      - hash: 1c047c9bef4da06b2a4b714b33b028511b27a114
+        date: '2017-12-08'
+        description: 'arm: userspace: Add ARM userspace infrastructure'
+      - hash: de69edbf42c3bbf1b8375fba775da0700776a32f
+        date: '2020-08-27'
+        description: 'kernel: move xip code to dedicated file'
+      - hash: 2d1252e0068d169197690d68f71f3f858d5bb158
+        date: '2025-02-04'
+        description: 'arch/arm: New arch_switch() based context layer for Cortex M:'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=1: off in the
+      evaluated baseline, or protecting only what opts in; switch:
+      CONFIG_STACK_CANARIES. S=2; decisive property: nominal strength of this
+      mechanism class; not assessed per implementation. A=2: an in-tree option or
+      subsystem. T_age=3, T_maintained=3 (50 substantive commits on the cited files
+      between 2024-12-10 and 2026-06-10).
+    last_updated: '2026-07-21'
+  C1a.2:
+    status: scored
+    P: 1
+    D: 1
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options:
+        - 'CONFIG_MPU_STACK_GUARD (off in the evaluated baseline: no default applies (arch/arm/core/mpu/Kconfig:24))'
+      source_files:
+        - include/zephyr/arch/arm/arch.h:167-267 (guard-page)
+        - arch/arm/core/mpu/arm_core_mpu.c:226-320 (guard-page)
+        - arch/arm/core/mpu/arm_core_mpu_dev.h:75-95 (guard-page)
+        - arch/arm/core/Kconfig:234-241 (guard-page)
+        - arch/arm/core/cortex_m/thread.c:62-382 (guard-page)
+        - arch/arm/core/mpu/nxp_mpu.c:249-325 (guard-page)
+        - kernel/mmu.c:621-715 (guard-page)
+        - kernel/init.c:569-572 (guard-page)
+      default_state: off in the evaluated baseline, or protecting only what opts in
+    commits:
+      - hash: 36e352dc2f258819db77057b3856cd585f64e80b
+        date: '2015-07-28'
+        description: 'arm: Improve Kconfig option organization'
+      - hash: 726c7b545fed8bc842a40c5cbdb424bdf38c2cc3
+        date: '2017-03-29'
+        description: 'arm: core: mpu: Add core MPU implementation'
+      - hash: acc9fb29a3419114b7ba86ba0900120c723e1025
+        date: '2017-03-29'
+        description: 'arm: core: mpu: Add arm core MPU interface'
+      - hash: 50a6dafdc5e6c695e9308def9682dfc6c0796af6
+        date: '2021-06-23'
+        description: 'arch: aarch32: cortex_m/r: Add arch helper function'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=1: off in the
+      evaluated baseline, or protecting only what opts in; switch:
+      CONFIG_MPU_STACK_GUARD. S=2; decisive property: nominal strength of this
+      mechanism class; not assessed per implementation. A=2: an in-tree option or
+      subsystem. T_age=3, T_maintained=3 (29 substantive commits on the cited files
+      between 2024-12-10 and 2026-06-10).
+    last_updated: '2026-07-21'
+  C1a.3:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 1f6485eca254: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 1f6485eca254: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C1a.4:
+    status: scored
+    P: 1
+    D: 2
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options:
+        - 'CONFIG_FORTIFY_SOURCE_NONE (off in the evaluated baseline: choice default is FORTIFY_SOURCE_COMPILE_TIME)'
+      source_files:
+        - Kconfig.zephyr:608-628 (fortify)
+        - cmake/compiler/gcc/compiler_flags.cmake:201-207 (fortify)
+        - drivers/dai/intel/ssp/ssp.h (fortify-path)
+        - cmake/compiler/arcmwdt/compiler_flags.cmake:179 (fortify)
+        - cmake/compiler/gcc/compiler_flags.cmake:201-207 (fortify-flag)
+        - CMakeLists.txt:181-188 (fortify-flag)
+        - cmake/compiler/arcmwdt/compiler_flags.cmake:179 (fortify-flag)
+      default_state: on in the evaluated baseline, and it can be turned off
+    commits:
+      - hash: 7d4163d2831fa4967ceec8f6ebd95fdee9660cf6
+        date: '2015-08-22'
+        description: Split main Kconfig to allow application specific Kconfig
+      - hash: c55c64e242ea7f3533f3245edf604d6fe3d3953f
+        date: '2020-08-18'
+        description: 'toolchain: improved toolchain abstraction for compilers and linker'
+      - hash: 93e063ffc846390fa964dbecd500fa704829bb44
+        date: '2020-09-04'
+        description: 'cmake: mwdt compiler adopted to new toolchain abstraction'
+      - hash: 8d38b64fdc7ba3096710c41122bef5e8342e9447
+        date: '2022-03-29'
+        description: 'drivers: dai: add dai driver subdir and ssp driver'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=2: on in the
+      evaluated baseline, and it can be turned off; switch:
+      CONFIG_FORTIFY_SOURCE_NONE. S=2; decisive property: nominal strength of this
+      mechanism class; not assessed per implementation. A=2: an in-tree option or
+      subsystem. T_age=3, T_maintained=3 (56 substantive commits on the cited files
+      between 2024-12-10 and 2026-06-10).
+    last_updated: '2026-07-21'
+  C1a.5:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - subsys/debug/asan_hacks.c (san-path)
+        - include/zephyr/drivers/haptics/cs40l5x.h:371-463 (lang-bounds)
+        - subsys/bluetooth/host/classic/avrcp_cover_art.c:202-611 (lang-bounds)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 4 presence/enablement probes at 1f6485eca254: 13 hits
+      in the evaluated target, 0 outside it).
+    last_updated: '2026-07-21'
+  C1a.6:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires mte, which the evaluated target (armv8-m) does not
+      provide.
+    last_updated: '2026-07-21'
+  C1a.7:
+    status: scored
+    P: 1
+    D: 1
+    S: 2
+    A: 2
+    T: 2
+    T_age: 2
+    T_maintained: 2
+    implementation:
+      status: present
+      config_options:
+        - 'CONFIG_UBSAN (off in the evaluated baseline: no default applies (subsys/debug/Kconfig:68))'
+      source_files:
+        - include/zephyr/drivers/haptics/cs40l5x.h:371-463 (lang-bounds)
+        - subsys/bluetooth/host/classic/avrcp_cover_art.c:202-611 (lang-bounds)
+        - drivers/dma/dma_nxp_edma.c:87-750 (lang-bounds)
+        - subsys/debug/Kconfig:68-77 (ubsan-flag)
+        - cmake/compiler/gcc/compiler_flags.cmake:210-211 (ubsan-flag)
+        - cmake/linker/ld/linker_flags.cmake:30-31 (ubsan-flag)
+        - arch/Kconfig:365 (ubsan-flag)
+      default_state: off in the evaluated baseline, or protecting only what opts in
+    commits:
+      - hash: 6abc5921e1ce81af50a6c45be8a81c8517569e3e
+        date: '2023-10-02'
+        description: "drivers: dma: Introduce driver for NXP's eDMA IP"
+      - hash: 8e144a89f3c7616fdb5343d61ecbcb3cff0856bd
+        date: '2025-09-24'
+        description: 'Bluetooth: Classic: AVRCP: Enable cover art feature'
+      - hash: bb8381d2bfe7d2bfaf0efc105579c5db056152b2
+        date: '2025-10-30'
+        description: 'drivers: haptics: Add support for CS40L5x haptic driver'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=1: off in the
+      evaluated baseline, or protecting only what opts in; switch: CONFIG_UBSAN.
+      S=2; decisive property: nominal strength of this mechanism class; not assessed
+      per implementation. A=2: an in-tree option or subsystem. T_age=2,
+      T_maintained=2 (9 substantive commits on the cited files between 2024-12-10
+      and 2026-06-10).
+    last_updated: '2026-07-21'
+  C1b.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - scripts/pylib/twister/twisterlib/quarantine.py:28-77 (uaf-quarantine)
+        - scripts/pylib/twister/twisterlib/testplan.py:40-234 (uaf-quarantine)
+        - scripts/pylib/twister/twisterlib/environment.py:729-740 (uaf-quarantine)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 1f6485eca254: 46 hits
+      in the evaluated target, 20 outside it).
+    last_updated: '2026-07-21'
+  C1b.2:
+    status: scored
+    P: 1
+    D: 1
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options:
+        - 'CONFIG_SYS_HEAP_VALIDATE (off in the evaluated baseline: no default applies (lib/heap/Kconfig:7))'
+      source_files:
+        - lib/heap/heap.c:33-148 (alloc-check, freelist-hard)
+        - lib/heap/Kconfig:7-130 (alloc-check)
+        - include/zephyr/sys/sys_heap.h:221-237 (alloc-check)
+        - lib/net_buf/buf.c:449-452 (alloc-check)
+        - lib/heap/CMakeLists.txt:14 (alloc-check)
+        - lib/heap/heap_validate.c:169 (alloc-check)
+        - subsys/bluetooth/host/cs.c:97 (alloc-check)
+        - subsys/net/ip/tp.c:117 (alloc-check)
+      default_state: off in the evaluated baseline, or protecting only what opts in
+    commits:
+      - hash: c1f007687f3ef2ff4d0e383220bb74f2d20bb334
+        date: '2015-10-07'
+        description: 'net: Add initial generic buffer implementation'
+      - hash: aa4227754c079be11fcfa601f1b2dd97193d4893
+        date: '2019-07-17'
+        description: 'lib/os: Add sys_heap, a new/simpler/faster memory allocator'
+      - hash: 5604b98f21bdd3ad5633928568185b6bcfcfffee
+        date: '2021-12-01'
+        description: 'lib: os: group heap related kconfigs under a menu'
+      - hash: 6cb588820f8e9b3bc466b8a85f3bc56a1e2e50e1
+        date: '2023-11-17'
+        description: 'lib: os: move heap to own folder'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=1: off in the
+      evaluated baseline, or protecting only what opts in; switch:
+      CONFIG_SYS_HEAP_VALIDATE. S=2; decisive property: nominal strength of this
+      mechanism class; not assessed per implementation. A=2: an in-tree option or
+      subsystem. T_age=3, T_maintained=3 (35 substantive commits on the cited files
+      between 2024-12-10 and 2026-06-10).
+    last_updated: '2026-07-21'
+  C1b.3:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 1f6485eca254: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 1f6485eca254: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C1b.4:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 1 presence/enablement probes at 1f6485eca254: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 1
+      presence/enablement probes at 1f6485eca254: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C1b.5:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires mte, which the evaluated target (armv8-m) does not
+      provide.
+    last_updated: '2026-07-21'
+  C1c.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 1f6485eca254: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 1f6485eca254: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C1c.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - kernel/mempool.c:117-135 (zero-alloc)
+        - subsys/net/lib/ocpp/ocpp.c:655-746 (zero-alloc)
+        - drivers/net/nsos_sockets.c:888-1533 (zero-alloc)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 1f6485eca254: 37 hits
+      in the evaluated target, 2 outside it).
+    last_updated: '2026-07-21'
+  C1d.1:
+    status: scored
+    P: 1
+    D: 1
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options:
+        - a setting shown in kernel/thread.c
+      source_files:
+        - kernel/Kconfig:1000 (kstack-rand)
+        - scripts/kconfig/hardened.csv:33 (kstack-rand)
+        - kernel/thread.c:350-485 (kstack-rand-knob)
+        - kernel/include/kernel_internal.h:108-110 (kstack-rand-knob)
+        - kernel/init.c:308-310 (kstack-rand-knob)
+      default_state: off in the evaluated baseline, or protecting only what opts in
+    commits:
+      - hash: 0e301cc07f2a8207d243b376f77e923abc062a56
+        date: '2015-03-11'
+        description: Kconfig symbols for kernel and misc directory.
+      - hash: e0b2fb75db2f148b4672651ab810154079fe1c5d
+        date: '2019-10-28'
+        description: 'hardening: Introducing hardenconfig tool'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=1: off in the
+      evaluated baseline, or protecting only what opts in; switch: a setting shown
+      in kernel/thread.c. S=2; decisive property: nominal strength of this mechanism
+      class; not assessed per implementation. A=2: an in-tree option or subsystem.
+      T_age=3, T_maintained=3 (37 substantive commits on the cited files between
+      2024-12-10 and 2026-06-10).
+    last_updated: '2026-07-21'
+  C1d.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 1f6485eca254: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 1f6485eca254: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C1d.3:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 1f6485eca254: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 1f6485eca254: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C1e.1:
+    status: scored
+    P: 1
+    D: 2
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options:
+        - 'CONFIG_EXECUTE_XOR_WRITE (on in the evaluated baseline: declared default y (kernel/Kconfig:991))'
+      source_files:
+        - kernel/Kconfig:987-988 (wx-policy)
+        - scripts/kconfig/hardened.csv:20 (wx-policy)
+        - arch/arm/core/mpu/Kconfig:72 (nx-bit)
+        - cmake/linker/ld/linker_flags.cmake:13 (wx-link)
+        - include/zephyr/linker/intlist.ld:28 (wx-link)
+      default_state: on in the evaluated baseline, and it can be turned off
+    commits:
+      - hash: 0e301cc07f2a8207d243b376f77e923abc062a56
+        date: '2015-03-11'
+        description: Kconfig symbols for kernel and misc directory.
+      - hash: e37214062cc3c8150aaa3e8d532c4d30748869b3
+        date: '2017-03-16'
+        description: 'arm: core: mpu: Add ARM MPU support'
+      - hash: e0b2fb75db2f148b4672651ab810154079fe1c5d
+        date: '2019-10-28'
+        description: 'hardening: Introducing hardenconfig tool'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=2: on in the
+      evaluated baseline, and it can be turned off; switch:
+      CONFIG_EXECUTE_XOR_WRITE. S=2; decisive property: nominal strength of this
+      mechanism class; not assessed per implementation. A=2: an in-tree option or
+      subsystem. T_age=3, T_maintained=3 (42 substantive commits on the cited files
+      between 2024-12-10 and 2026-06-10).
+    last_updated: '2026-07-21'
+  C1e.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - scripts/checkpatch.pl:399 (ro-after-init)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 1f6485eca254: 1 hits
+      in the evaluated target, 0 outside it).
+    last_updated: '2026-07-21'
+  C1e.3:
+    status: scored
+    P: 1
+    D: 1
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options:
+        - 'CONFIG_XIP (off in the evaluated baseline: no default applies (arch/Kconfig:245))'
+      source_files:
+        - arch/Kconfig:24-272 (immutable)
+        - cmake/linker_script/arm/linker.cmake:92-131 (immutable)
+        - drivers/flash/flash_bflb.c:267-1204 (immutable)
+        - drivers/memc/Kconfig.mcux:56-104 (immutable)
+        - drivers/mspi/mspi_dw.c:713-1252 (immutable)
+        - include/zephyr/drivers/mspi.h:198-330 (immutable)
+        - drivers/flash/flash_mcux_flexspi_nor.c:46-1358 (immutable)
+        - drivers/mspi/mspi_stm32_qspi.c:326-1038 (immutable)
+      default_state: off in the evaluated baseline, or protecting only what opts in
+    commits:
+      - hash: 132649f2cc7a4137f63126279d494b1be9127700
+        date: '2015-03-12'
+        description: Kconfig symbols for arch directory.
+      - hash: acca3c126c6309fa3f60844cfe014297ce39ec77
+        date: '2021-03-31'
+        description: 'mcux flexspi: move bus driver to drivers/memc'
+      - hash: c2842c388d8eaf20e17fc90de4d81005a4bcc20d
+        date: '2021-06-10'
+        description: 'cmake: linker: arm: adding Zephyr CMake linker files for arm arch'
+      - hash: b31eeb6c6e79f3418f8cf9b19558aa06a6d58a09
+        date: '2024-10-17'
+        description: 'drivers: mspi: Add driver for DesignWare SSI based controllers'
+      - hash: a2a7463ec0581284c86d7c02f20cc86e27391a2e
+        date: '2025-09-28'
+        description: 'drivers: flash: Introduce BFLB flash controller'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=1: off in the
+      evaluated baseline, or protecting only what opts in; switch: CONFIG_XIP. S=2;
+      decisive property: nominal strength of this mechanism class; not assessed per
+      implementation. A=2: an in-tree option or subsystem. T_age=3, T_maintained=3
+      (87 substantive commits on the cited files between 2024-12-10 and 2026-06-10).
+    last_updated: '2026-07-21'
+  C1e.4:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - drivers/dac/dac_nxp_hpdac.c:16-91 (smep)
+        - drivers/flash/flash_stm32_xspi.c:2027-2030 (smep)
+        - arch/arm/core/mpu/Kconfig:77-78 (smep)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 1f6485eca254: 16 hits
+      in the evaluated target, 6 outside it).
+    last_updated: '2026-07-21'
+  C1e.5:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - arch/arm/core/cortex_m/thread.c:172-607 (meta-isolation)
+        - include/zephyr/arch/arm/thread.h:74-165 (meta-isolation)
+        - subsys/bluetooth/audio/ascs.c (meta-path)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 1f6485eca254: 10 hits
+      in the evaluated target, 30 outside it).
+    last_updated: '2026-07-21'
+  C1e.6:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires mmu, which the evaluated target (armv8-m) does not
+      provide.
+    last_updated: '2026-07-21'
+  C1e.7:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires mmu, which the evaluated target (armv8-m) does not
+      provide.
+    last_updated: '2026-07-21'
+  C1e.8:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - subsys/canbus/isotp/Kconfig:66 (trapsled)
+        - subsys/fs/ext2/ext2_format.c:45 (trapsled)
+        - arch/common/CMakeLists.txt:95 (trapsled-ld)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 1f6485eca254: 4 hits
+      in the evaluated target, 1 outside it).
+    last_updated: '2026-07-21'
+  C1e.9:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 1 presence/enablement probes at 1f6485eca254: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 1
+      presence/enablement probes at 1f6485eca254: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C1f.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - include/zephyr/arch/arm/cortex_m/scripts/linker.ld:193 (rust-cfg)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 1f6485eca254: 1 hits
+      in the evaluated target, 1 outside it).
+    last_updated: '2026-07-21'
+  C2a.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - include/zephyr/arch/arm/cfi.h (cfi-path)
+        - include/zephyr/arch/cfi.h (cfi-path)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 3 presence/enablement probes at 1f6485eca254: 2 hits
+      in the evaluated target, 4 outside it).
+    last_updated: '2026-07-21'
+  C2a.2:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires x86, cet-ibt, which the evaluated target (armv8-m)
+      does not provide.
+    last_updated: '2026-07-21'
+  C2a.3:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires arm64, bti, which the evaluated target (armv8-m)
+      does not provide.
+    last_updated: '2026-07-21'
+  C2b.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - include/zephyr/drivers/counter.h:1003-1232 (retguard)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 3 presence/enablement probes at 1f6485eca254: 4 hits
+      in the evaluated target, 0 outside it).
+    last_updated: '2026-07-21'
+  C2b.2:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires x86, cet-ss, which the evaluated target (armv8-m)
+      does not provide.
+    last_updated: '2026-07-21'
+  C2b.3:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires arm64, pac, which the evaluated target (armv8-m)
+      does not provide.
+    last_updated: '2026-07-21'
+  C2b.4:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires arm64, gcs, which the evaluated target (armv8-m)
+      does not provide.
+    last_updated: '2026-07-21'
+  C2c.1:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the surface this mechanism hardens (in-kernel-vm) does not exist in the
+      evaluated kernel.
+    last_updated: '2026-07-21'
+  C3a.1:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires mmu, which the evaluated target (armv8-m) does not
+      provide.
+    last_updated: '2026-07-21'
+  C3a.2:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires mmu, which the evaluated target (armv8-m) does not
+      provide.
+    last_updated: '2026-07-21'
+  C3b.1:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires mmu, meltdown, which the evaluated target
+      (armv8-m) does not provide.
+    last_updated: '2026-07-21'
+  C3b.2:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires mmu, which the evaluated target (armv8-m) does not
+      provide.
+    last_updated: '2026-07-21'
+  C3c.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - modules/mbedtls/Kconfig.tf-psa-crypto:140-143 (zero-free)
+        - subsys/secure_storage/src/its/transform/aead_get.c:54-89 (zero-free)
+        - subsys/net/lib/wireguard/crypto/crypto.h:85 (zero-free)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 1f6485eca254: 6 hits
+      in the evaluated target, 0 outside it).
+    last_updated: '2026-07-21'
+  C3c.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - include/zephyr/usb/class/usbd_uac2.h:157 (stackleak)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 1f6485eca254: 1 hits
+      in the evaluated target, 0 outside it).
+    last_updated: '2026-07-21'
+  C3c.3:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - drivers/firmware/tisci/tisci.h:1159-1166 (zero-regs)
+        - drivers/can/can_mcan.c:628 (zero-regs)
+        - drivers/input/input_stmpe811.c:285 (zero-regs)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 1f6485eca254: 8 hits
+      in the evaluated target, 1 outside it).
+    last_updated: '2026-07-21'
+  C3d.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 1f6485eca254: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 1f6485eca254: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C3d.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 1 presence/enablement probes at 1f6485eca254: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 1
+      presence/enablement probes at 1f6485eca254: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C4.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - include/zephyr/arch/arm/mpu/arm_mpu_v8.h:71-292 (caps)
+        - include/zephyr/bluetooth/audio/pacs.h:40-127 (caps)
+        - include/zephyr/bluetooth/direction.h:75-150 (caps)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 3 presence/enablement probes at 1f6485eca254: 217
+      hits in the evaluated target, 15 outside it).
+    last_updated: '2026-07-21'
+  C4.3:
+    status: scored
+    P: 1
+    D: 2
+    S: 2
+    A: 2
+    T: 2
+    T_age: 3
+    T_maintained: 2
+    implementation:
+      status: present
+      config_options:
+        - 'CONFIG_USERSPACE (on in the evaluated baseline: CONFIG_USERSPACE=y in bench/baselines/zephyr.conf:14)'
+      source_files:
+        - arch/arm/core/cortex_m/svc.S:412-416 (syscall-filter)
+        - scripts/build/gen_syscalls.py:59-576 (syscall-filter)
+        - include/zephyr/internal/syscall_handler.h:25 (syscall-filter)
+      default_state: on in the evaluated baseline, and it can be turned off
+    commits:
+      - hash: fa94ee74602a04b2f159371cbe90721f85a5478e
+        date: '2017-09-28'
+        description: 'syscalls: greatly simplify system call declaration'
+      - hash: 89296edf30860745c8005c999c701fd2bbdb7cfc
+        date: '2025-08-06'
+        description: 'arch/arm: Split Cortex M PendSV vector from SVC'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=2: on in the
+      evaluated baseline, and it can be turned off; switch: CONFIG_USERSPACE. S=2;
+      decisive property: nominal strength of this mechanism class; not assessed per
+      implementation. A=2: an in-tree option or subsystem. T_age=3, T_maintained=2
+      (10 substantive commits on the cited files between 2024-12-10 and 2026-06-10).
+    last_updated: '2026-07-21'
+  C4.5:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - scripts/kconfig/kconfiglib.py:681-5126 (mod-restrict)
+        - drivers/adc/adc_ite_it51xxx.c:153 (mod-restrict)
+        - drivers/adc/adc_ite_it8xxx2.c:152 (mod-restrict)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 1 presence/enablement probes at 1f6485eca254: 7 hits
+      in the evaluated target, 0 outside it).
+    last_updated: '2026-07-21'
+  C4.6:
+    status: scored
+    P: 1
+    D: 2
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options:
+        - 'CONFIG_USERSPACE (on in the evaluated baseline: CONFIG_USERSPACE=y in bench/baselines/zephyr.conf:14)'
+      source_files:
+        - include/zephyr/app_memory/mem_domain.h:67-80 (domains, domains-path)
+        - kernel/Kconfig.mem_domain:9-27 (domains, domains-path)
+        - kernel/mem_domain.c:22-183 (domains, domains-path)
+        - arch/arm/core/mpu/arm_core_mpu.c:200-241 (domains)
+        - include/zephyr/arch/arch_interface.h:44-709 (domains)
+        - modules/acpica/CMakeLists.txt:84-89 (domains)
+        - scripts/west_commands/zspdx/walker.py:32-225 (domains)
+        - arch/arm/core/mpu/arm_core_mpu_dev.h:22-224 (domains)
+      default_state: on in the evaluated baseline, and it can be turned off
+    commits:
+      - hash: 726c7b545fed8bc842a40c5cbdb424bdf38c2cc3
+        date: '2017-03-29'
+        description: 'arm: core: mpu: Add core MPU implementation'
+      - hash: e9c9702818afa68bdf60568fcc4b87ac06bcd25d
+        date: '2017-07-07'
+        description: 'kernel: add memory domain APIs'
+      - hash: 169bc07e83f93187b4a191490b54cf366f0657d5
+        date: '2024-04-25'
+        description: 'kernel: move memory domain kconfigs into its own file'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=2: on in the
+      evaluated baseline, and it can be turned off; switch: CONFIG_USERSPACE. S=2;
+      decisive property: nominal strength of this mechanism class; not assessed per
+      implementation. A=2: an in-tree option or subsystem. T_age=3, T_maintained=3
+      (12 substantive commits on the cited files between 2024-12-10 and 2026-06-10).
+    last_updated: '2026-07-21'
+  C4.7:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the surface this mechanism hardens (credentials) does not exist in the
+      evaluated kernel.
+    last_updated: '2026-07-21'
+  C4.8:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 1f6485eca254: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 1f6485eca254: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C5a.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - drivers/modem/wncm14a2a.c:1176-1196 (driver-iso)
+        - subsys/bluetooth/audio/shell/micp_mic_ctlr.c:666-672 (driver-iso)
+        - modules/openthread/Kconfig:510-518 (driver-iso)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 3 presence/enablement probes at 1f6485eca254: 23 hits
+      in the evaluated target, 2 outside it).
+    last_updated: '2026-07-21'
+  C5a.2:
+    status: scored
+    P: 1
+    D: 1
+    S: 2
+    A: 2
+    T: 2
+    T_age: 2
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options:
+        - 'CONFIG_LLEXT (off in the evaluated baseline: no default applies (subsys/llext/Kconfig:4))'
+      source_files:
+        - include/zephyr/llext/llext.h:385 (ext-iso)
+        - subsys/llext/CMakeLists.txt:25 (ext-iso)
+        - subsys/llext/llext_mem.c:337 (ext-iso)
+      default_state: off in the evaluated baseline, or protecting only what opts in
+    commits:
+      - hash: 41e0a4a37141bad1c95cdd81653463032e4f05d7
+        date: '2023-09-27'
+        description: 'llext: Linkable loadable extensions'
+      - hash: 9c5412f79e37a03f45cbfaa30cabad01fa8f6a24
+        date: '2024-06-04'
+        description: 'llext: refact: move memory code to llext_mem.c'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=1: off in the
+      evaluated baseline, or protecting only what opts in; switch: CONFIG_LLEXT.
+      S=2; decisive property: nominal strength of this mechanism class; not assessed
+      per implementation. A=2: an in-tree option or subsystem. T_age=2,
+      T_maintained=3 (33 substantive commits on the cited files between 2024-12-10
+      and 2026-06-10).
+    last_updated: '2026-07-21'
+  C5a.3:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the surface this mechanism hardens (in-kernel-vm) does not exist in the
+      evaluated kernel.
+    last_updated: '2026-07-21'
+  C5b.1:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires virtualization, which the evaluated target
+      (armv8-m) does not provide.
+    last_updated: '2026-07-21'
+  C5b.2:
+    status: scored
+    P: 1
+    D: 2
+    S: 2
+    A: 2
+    T: 2
+    T_age: 2
+    T_maintained: 2
+    implementation:
+      status: present
+      config_options:
+        - 'CONFIG_BUILD_WITH_TFM (on in the evaluated baseline: CONFIG_BUILD_WITH_TFM=y in bench/baselines/zephyr.conf:16)'
+      source_files:
+        - drivers/tee/optee/Kconfig:4-11 (key-enclave, key-path)
+        - drivers/tee/optee/optee.c:8-294 (key-enclave, key-path)
+        - drivers/tee/optee/optee_msg.h:15-115 (key-enclave, key-path)
+        - drivers/tee/optee/optee_smc.h:11-288 (key-enclave, key-path)
+        - drivers/tee/Kconfig:4-16 (key-enclave, key-path)
+        - arch/arm/core/cortex_m/tz/Kconfig:1-15 (key-enclave)
+        - cmake/reports/CMakeLists.txt:50-68 (key-enclave)
+        - include/zephyr/drivers/tee.h:10-57 (key-enclave)
+      default_state: on in the evaluated baseline, and it can be turned off
+    commits:
+      - hash: cb3e0e7a915678def1abb0c76b584162be68fabf
+        date: '2023-05-31'
+        description: 'drivers: tee: Add Tee driver generic API'
+      - hash: 0fe2bfbd6a607c173134380c105da1e4f2c883e1
+        date: '2023-06-09'
+        description: 'drivers: tee: optee: Moving optee smc interface from optee client'
+      - hash: eb0b341ba6b1a9c3b2db6df92853c863aa8b9fdc
+        date: '2023-06-09'
+        description: 'drivers: tee: optee: Introducing OP-TEE driver implementation'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=2: on in the
+      evaluated baseline, and it can be turned off; switch: CONFIG_BUILD_WITH_TFM.
+      S=2; decisive property: nominal strength of this mechanism class; not assessed
+      per implementation. A=2: an in-tree option or subsystem. T_age=2,
+      T_maintained=2 (1 substantive commits on the cited files between 2024-12-10
+      and 2026-06-10).
+    last_updated: '2026-07-21'
+  C5c.1:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - arch/arm/core/cortex_m/fault.c:109-573 (iommu)
+        - arch/arm/include/cortex_m/cmse.h:103-208 (iommu)
+        - modules/hal_nordic/ironside/se/scripts/periphconf/builder.py:235-570 (iommu)
+        - arch/arm/core/mpu/arm_mpu_v8_internal.h:453-464 (iommu)
+        - drivers/interrupt_controller/Kconfig.intel_vtd (iommu-path)
+        - drivers/interrupt_controller/intc_intel_vtd.c (iommu-path)
+        - drivers/interrupt_controller/intc_intel_vtd.h (iommu-path)
+        - include/zephyr/drivers/interrupt_controller/intel_vtd.h (iommu-path)
+      default_state: always on; no supported way to turn it off was found
+    commits:
+      - hash: c842f32dddb2e318b66ce882c3aa110f9f9a2df2
+        date: '2018-03-28'
+        description: 'arch: arm: Define & implement API for test target (Non-Secure)'
+      - hash: 2a1fe6e28564812b397b8f1cf1e3d57860287915
+        date: '2018-07-06'
+        description: 'arch: arm: implement ARMv8-M MPU driver'
+      - hash: 557b17076f0cde108bdaaf35c772550806e80aa8
+        date: '2020-10-13'
+        description: 'drivers/interrupt_controller: Add Intel VT-D interrupt remapping driver'
+      - hash: 1cb9408f1934ad72db630a92b3c3ff10b7f6fd7b
+        date: '2025-09-09'
+        description: 'soc: nordic: nrf54h: generate PERIPHCONF entries based on devicetree'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      no supported way to turn it off was found. S=2; decisive property: nominal
+      strength of this mechanism class; not assessed per implementation. A=3: part
+      of the core design. T_age=3, T_maintained=3 (11 substantive commits on the
+      cited files between 2024-12-10 and 2026-06-10).
+    last_updated: '2026-07-21'
+  C5c.2:
+    status: scored
+    P: 1
+    D: 2
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options:
+        - 'CONFIG_USERSPACE (on in the evaluated baseline: CONFIG_USERSPACE=y in bench/baselines/zephyr.conf:14)'
+      source_files:
+        - arch/arm/core/mpu/arm_core_mpu_dev.h:68-226 (intra-kernel, intra-path)
+        - arch/arm/core/mpu/arm_mpu.c:58-195 (intra-kernel, intra-path)
+        - arch/arm/core/mpu/arm_mpu_v8_internal.h:29-215 (intra-kernel, intra-path)
+        - arch/arm/core/mpu/nxp_mpu.c:31-135 (intra-kernel, intra-path)
+        - include/zephyr/app_memory/mem_domain.h:36-97 (intra-kernel, intra-path)
+        - include/zephyr/arch/arm/mpu/nxp_mpu.h:112-250 (intra-kernel, intra-path)
+        - kernel/mem_domain.c:22-88 (intra-kernel, intra-path)
+        - arch/arm/core/mpu/arm_core_mpu.c:238-246 (intra-kernel, intra-path)
+      default_state: on in the evaluated baseline, and it can be turned off
+    commits:
+      - hash: e37214062cc3c8150aaa3e8d532c4d30748869b3
+        date: '2017-03-16'
+        description: 'arm: core: mpu: Add ARM MPU support'
+      - hash: adf0bf90b6053e45cad0ef2d46bd42436d638f66
+        date: '2017-03-24'
+        description: 'arm: soc: nxp k6x: Add Initial support for NXP MPU'
+      - hash: acc9fb29a3419114b7ba86ba0900120c723e1025
+        date: '2017-03-29'
+        description: 'arm: core: mpu: Add arm core MPU interface'
+      - hash: 2a1fe6e28564812b397b8f1cf1e3d57860287915
+        date: '2018-07-06'
+        description: 'arch: arm: implement ARMv8-M MPU driver'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=2: on in the
+      evaluated baseline, and it can be turned off; switch: CONFIG_USERSPACE. S=2;
+      decisive property: nominal strength of this mechanism class; not assessed per
+      implementation. A=2: an in-tree option or subsystem. T_age=3, T_maintained=3
+      (12 substantive commits on the cited files between 2024-12-10 and 2026-06-10).
+    last_updated: '2026-07-21'
+  C5c.3:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires mte, which the evaluated target (armv8-m) does not
+      provide.
+    last_updated: '2026-07-21'
+  C5d.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - include/zephyr/ipc/ipc_service.h:256-324 (micro-path, microkernel)
+        - drivers/bluetooth/hci/hci_sf32lb.c:70-145 (microkernel)
+        - include/zephyr/bluetooth/bluetooth.h:873-890 (microkernel)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 3 presence/enablement probes at 1f6485eca254: 222
+      hits in the evaluated target, 57 outside it).
+    last_updated: '2026-07-21'
+  C5d.2:
+    status: scored
+    P: 1
+    D: 2
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options:
+        - 'CONFIG_USERSPACE (on in the evaluated baseline: CONFIG_USERSPACE=y in bench/baselines/zephyr.conf:14)'
+      source_files:
+        - include/zephyr/app_memory/mem_domain.h:80-148 (compartment, compartment-path)
+        - kernel/mem_domain.c:22-261 (compartment, compartment-path)
+        - arch/arm/core/mpu/arm_core_mpu.c:238-249 (compartment)
+        - include/zephyr/arch/arch_interface.h:44-811 (compartment)
+        - kernel/Kconfig.mem_domain:23 (compartment, compartment-path)
+        - arch/arm/core/mpu/arm_core_mpu_dev.h:224-226 (compartment)
+        - kernel/include/kernel_internal.h:148-151 (compartment)
+        - include/zephyr/dt-bindings/sensor/lsm6dso.h (compartment-path)
+      default_state: on in the evaluated baseline, and it can be turned off
+    commits:
+      - hash: 726c7b545fed8bc842a40c5cbdb424bdf38c2cc3
+        date: '2017-03-29'
+        description: 'arm: core: mpu: Add core MPU implementation'
+      - hash: e9c9702818afa68bdf60568fcc4b87ac06bcd25d
+        date: '2017-07-07'
+        description: 'kernel: add memory domain APIs'
+      - hash: 169bc07e83f93187b4a191490b54cf366f0657d5
+        date: '2024-04-25'
+        description: 'kernel: move memory domain kconfigs into its own file'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=2: on in the
+      evaluated baseline, and it can be turned off; switch: CONFIG_USERSPACE. S=2;
+      decisive property: nominal strength of this mechanism class; not assessed per
+      implementation. A=2: an in-tree option or subsystem. T_age=3, T_maintained=3
+      (12 substantive commits on the cited files between 2024-12-10 and 2026-06-10).
+    last_updated: '2026-07-21'
+  C5e.1:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - arch/arm/core/cortex_m/fault.c:10-1004 (fault-path, fault-recover)
+        - drivers/watchdog/Kconfig:1-22 (fault-path, fault-recover)
+        - drivers/watchdog/Kconfig.npcx:7-22 (fault-path, fault-recover)
+        - drivers/watchdog/Kconfig.nxp_fs26:5-28 (fault-path, fault-recover)
+        - drivers/watchdog/wdt_andes_atcwdt200.c:10-212 (fault-path, fault-recover)
+        - drivers/watchdog/wdt_cc13xx_cc26xx.c:9-85 (fault-path, fault-recover)
+        - drivers/watchdog/wdt_cmsdk_apb.c:10-27 (fault-path, fault-recover)
+        - drivers/watchdog/wdt_dw.c:10-125 (fault-path, fault-recover)
+      default_state: always on; no supported way to turn it off was found
+    commits:
+      - hash: a9ed4ba9f5ad32c8ac2fb08915b22f35346f652d
+        date: '2015-11-21'
+        description: 'watchdog: add DesignWare watchdog driver'
+      - hash: 1c21ca829bfc752354d441c8a75c2ac6e18327ba
+        date: '2020-08-17'
+        description: 'drivers: wdt: add watchdog driver support for NPCX7 series.'
+      - hash: a9955d3e177cdb251eb12adeac856798745515dc
+        date: '2023-06-15'
+        description: 'drivers: watchdog: Add Andestech ATCWDT200 driver.'
+      - hash: 3d36af15fadcba83f75f9b0295c3e06bf90c852a
+        date: '2023-07-06'
+        description: 'drivers: watchdog: support NXP FS26 watchdog'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      no supported way to turn it off was found. S=2; decisive property: nominal
+      strength of this mechanism class; not assessed per implementation. A=3: part
+      of the core design. T_age=3, T_maintained=3 (30 substantive commits on the
+      cited files between 2024-12-10 and 2026-06-10).
+    last_updated: '2026-07-21'
+  C5e.2:
+    status: scored
+    P: 1
+    D: 1
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options:
+        - a setting shown in kernel/timeslicing.c
+      source_files:
+        - subsys/bluetooth/audio/mcs.c:20-1319 (cpu-budget, sched-path)
+        - include/zephyr/drivers/wifi/nrf_wifi/off_raw_tx/off_raw_tx_api.h:55-65 (cpu-budget)
+        - include/zephyr/kernel.h:1120-1321 (cpu-budget)
+        - kernel/Kconfig:84-339 (cpu-budget)
+        - kernel/timeslicing.c:18-107 (cpu-budget, sched-path)
+        - drivers/wifi/nrf_wifi/src/wpa_supp_if.c:1592-1609 (cpu-budget)
+        - subsys/bluetooth/audio/mpl.c:18-2360 (cpu-budget)
+        - include/zephyr/bluetooth/audio/mcs.h:3-17 (cpu-budget, sched-path)
+      default_state: off in the evaluated baseline, or protecting only what opts in
+    commits:
+      - hash: 0e301cc07f2a8207d243b376f77e923abc062a56
+        date: '2015-03-11'
+        description: Kconfig symbols for kernel and misc directory.
+      - hash: 4d9f5168158387e37fc2d9fe9332aeb6ce4491d7
+        date: '2021-10-22'
+        description: 'Bluetooth: Audio: Media control service'
+      - hash: 37df48546364510262c8faa3edceb840c8811c52
+        date: '2024-03-08'
+        description: 'kernel: split timeslicing/ipi code out of sched.c'
+      - hash: 28b74947e07822d52187458b5a79a18782269e53
+        date: '2024-09-27'
+        description: 'wifi: Add wrapper APIs for offloaded raw TX feature'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=1: off in the
+      evaluated baseline, or protecting only what opts in; switch: a setting shown
+      in kernel/timeslicing.c. S=2; decisive property: nominal strength of this
+      mechanism class; not assessed per implementation. A=2: an in-tree option or
+      subsystem. T_age=3, T_maintained=3 (105 substantive commits on the cited files
+      between 2024-12-10 and 2026-06-10).
+    last_updated: '2026-07-21'
+  C5e.3:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - drivers/disk/nvme/nvme_controller_cmd.c:28-149 (quota)
+        - drivers/usb/device/usb_dc_numaker.c:719-1484 (quota)
+        - include/zephyr/bluetooth/audio/audio.h:383-564 (quota)
+        - include/zephyr/bluetooth/audio/bap.h:1287-3032 (quota)
+        - include/zephyr/bluetooth/gatt.h:1719-2132 (quota)
+        - include/zephyr/kernel.h:461-641 (quota)
+        - include/zephyr/rtio/rtio.h:211-728 (quota)
+        - lib/utils/json.c:1353-1567 (quota)
+      default_state: always on; no supported way to turn it off was found
+    commits:
+      - hash: 7499fae5cd497b5a1bdf071fb5f71318cccdb38c
+        date: '2022-11-15'
+        description: 'drivers/nvme: Add command infrastructure'
+      - hash: bc1a988f9d6d3b8366d7d823ae80b88b65632f82
+        date: '2023-11-28'
+        description: 'drivers: usb: device: support Nuvoton NuMaker series USBD controller driver'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      no supported way to turn it off was found. S=2; decisive property: nominal
+      strength of this mechanism class; not assessed per implementation. A=3: part
+      of the core design. T_age=3, T_maintained=3 (39 substantive commits on the
+      cited files between 2024-12-10 and 2026-06-10).
+    last_updated: '2026-07-21'
+  C6.1:
+    status: scored
+    P: 1
+    D: 2
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options:
+        - 'CONFIG_BOOTLOADER_MCUBOOT (on in the evaluated baseline: CONFIG_BOOTLOADER_MCUBOOT=y in bench/baselines/zephyr.conf:15)'
+      source_files:
+        - cmake/mcuboot.cmake:7-72 (secure-boot, secure-boot-path)
+        - include/zephyr/dfu/mcuboot.h:10-56 (secure-boot, secure-boot-path)
+        - modules/Kconfig.mcuboot:8-19 (secure-boot, secure-boot-path)
+        - modules/trusted-firmware-m/CMakeLists.txt:6-231 (secure-boot, secure-boot-path)
+        - modules/trusted-firmware-m/Kconfig.tfm:1-63 (secure-boot, secure-boot-path)
+        - modules/trusted-firmware-m/Kconfig.tfm.partitions:1-61 (secure-boot, secure-boot-path)
+        - share/sysbuild/images/bootloader/Kconfig:23-44 (secure-boot, secure-boot-path)
+        - modules/trusted-firmware-m/interface/interface.c:16-103 (secure-boot, secure-boot-path)
+      default_state: on in the evaluated baseline, and it can be turned off
+    commits:
+      - hash: f66a0c3772d5ee21e11675864cb7ef7b5413990b
+        date: '2020-08-18'
+        description: 'build: auto-generate signed mcuboot binaries'
+      - hash: dfa52a3ba7a22f49a99672e850356b5223886579
+        date: '2020-12-18'
+        description: 'module: moving TFM CMakeLists.txt into Zephyr repo'
+      - hash: 207f2ab1e67a757f387a2af15bfb62e49c3b73d9
+        date: '2021-06-04'
+        description: 'modules: tf-m: split TF-M configuration in multiple Kconfig files'
+      - hash: 865f8014701e9b13ffbfd1998cf9d5ec1bca0911
+        date: '2023-05-11'
+        description: 'kconfig: Separate MCUboot options to Kconfig.mcuboot'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=2: on in the
+      evaluated baseline, and it can be turned off; switch:
+      CONFIG_BOOTLOADER_MCUBOOT. S=2; decisive property: nominal strength of this
+      mechanism class; not assessed per implementation. A=2: an in-tree option or
+      subsystem. T_age=3, T_maintained=3 (86 substantive commits on the cited files
+      between 2024-12-10 and 2026-06-10).
+    last_updated: '2026-07-21'
+  C6.2:
+    status: scored
+    P: 1
+    D: 1
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options:
+        - 'CONFIG_TFM_PARTITION_INITIAL_ATTESTATION (off in the evaluated baseline: no default applies (modules/trusted-firmware-m/Kconfig.tfm.partitions:44))'
+      source_files:
+        - drivers/pinctrl/pinctrl_mchp_xec.c:65-76 (measured-boot)
+        - drivers/timer/realtek_rts5912_rtmr.c:47-236 (measured-boot)
+        - modules/trusted-firmware-m/Kconfig.tfm:199-437 (measured-boot)
+        - drivers/timer/mchp_xec_rtos_timer.c:126-180 (measured-boot)
+        - include/zephyr/dt-bindings/gpio/andestech-atcgpio100.h (measured-path)
+        - drivers/gpio/Kconfig.andes_atcgpio100 (measured-path)
+        - drivers/gpio/gpio_andes_atcgpio100.c (measured-path)
+        - modules/cmsis-dsp/Kconfig:232 (measured-boot)
+      default_state: off in the evaluated baseline, or protecting only what opts in
+    commits:
+      - hash: bdaab8cfa0071127bbe28fcce33a0037fb661077
+        date: '2019-06-12'
+        description: 'drivers : timer : Add MEC1501 32KHz kernel timer driver'
+      - hash: 207f2ab1e67a757f387a2af15bfb62e49c3b73d9
+        date: '2021-06-04'
+        description: 'modules: tf-m: split TF-M configuration in multiple Kconfig files'
+      - hash: 2cd02bd8262b60f58296a62ec24bb4ee6aa8b6db
+        date: '2022-01-20'
+        description: 'drivers: pinctrl: Microchip MEC172x pinctrl driver'
+      - hash: cfb2074a5e939bc6737fa9d63d211ff0f5a2dd94
+        date: '2024-11-22'
+        description: 'driver: timer: Add timer driver initial version of RTS5912.'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=1: off in the
+      evaluated baseline, or protecting only what opts in; switch:
+      CONFIG_TFM_PARTITION_INITIAL_ATTESTATION. S=2; decisive property: nominal
+      strength of this mechanism class; not assessed per implementation. A=2: an
+      in-tree option or subsystem. T_age=3, T_maintained=3 (31 substantive commits
+      on the cited files between 2024-12-10 and 2026-06-10).
+    last_updated: '2026-07-21'
+  C6.3:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - cmake/sca/coverity/sca.cmake (signing-path)
+        - cmake/mcuboot.cmake:198-231 (code-signing)
+        - drivers/dma/Kconfig.dw_common:40 (code-signing)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 1f6485eca254: 6 hits
+      in the evaluated target, 28 outside it).
+    last_updated: '2026-07-21'
+  C6.4:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - arch/Kconfig:24-271 (runtime-integrity)
+        - drivers/flash/flash_bflb.c:267-1204 (runtime-integrity)
+        - drivers/flash/flash_mcux_flexspi_nor.c:46-392 (runtime-integrity)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 1f6485eca254: 248
+      hits in the evaluated target, 364 outside it).
+    last_updated: '2026-07-21'
+  C6.5:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - include/zephyr/bluetooth/mesh/cdb.h:70-372 (exec-integrity)
+        - include/zephyr/bluetooth/mesh/cfg.h:524-559 (exec-integrity)
+        - subsys/bluetooth/mesh/app_keys.c:53-77 (exec-integrity)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 1f6485eca254: 211
+      hits in the evaluated target, 27 outside it).
+    last_updated: '2026-07-21'
+  C7a.1:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires speculation, which the evaluated target (armv8-m)
+      does not provide.
+    last_updated: '2026-07-21'
+  C7a.2:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires speculation, which the evaluated target (armv8-m)
+      does not provide.
+    last_updated: '2026-07-21'
+  C7a.3:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires speculation, which the evaluated target (armv8-m)
+      does not provide.
+    last_updated: '2026-07-21'
+  C7a.4:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires speculation, which the evaluated target (armv8-m)
+      does not provide.
+    last_updated: '2026-07-21'
+  C7b.1:
+    status: xref
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: null
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: 'xref: scored under C3b.1; not counted here.'
+    last_updated: '2026-07-21'
+  C7b.2:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires x86, speculation, which the evaluated target
+      (armv8-m) does not provide.
+    last_updated: '2026-07-21'
+  C7c.1:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires x86, speculation, which the evaluated target
+      (armv8-m) does not provide.
+    last_updated: '2026-07-21'
+  C7c.2:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires smt, speculation, which the evaluated target
+      (armv8-m) does not provide.
+    last_updated: '2026-07-21'
+  C7d.1:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires speculation, which the evaluated target (armv8-m)
+      does not provide.
+    last_updated: '2026-07-21'

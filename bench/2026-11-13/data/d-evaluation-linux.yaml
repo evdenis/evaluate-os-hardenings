@@ -1,0 +1,3136 @@
+# yaml-language-server: $schema=schema/evaluation.schema.json
+# linux: candidate evaluation produced by evalos run it3-linux.
+# Evidence digest b14f7f6f3d9addd9; source ref 7a5cef0db4795d9d453a12e0f61b5b7634fc4d40.
+os: linux
+schema_version: 1
+baseline_class: shipped-default
+default_config: "linux @ 7a5cef0db4795d9d453a12e0f61b5b7634fc4d40, target x86_64, baseline: the tree's defaults"
+comparator_configs: []
+
+mechanisms:
+  C1a.1:
+    status: scored
+    P: 1
+    D: 2
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options:
+        - 'CONFIG_STACKPROTECTOR (on in the evaluated baseline: CONFIG_STACKPROTECTOR=y in configs/kernel-x86_64-fedora-44.config:977)'
+      source_files:
+        - arch/x86/include/asm/stackprotector.h:7-46 (sentinel, ssp-path, ssp-runtime)
+        - tools/include/nolibc/stackprotector.h:22-47 (ssp-path, ssp-runtime)
+        - include/linux/stackprotector.h:31 (ssp-path, ssp-runtime)
+        - arch/x86/include/asm/cpu_entry_area.h:58-70 (stack-placement)
+        - arch/x86/kernel/cpu/common.c:810-2324 (sentinel, ssp-runtime)
+        - drivers/misc/lkdtm/bugs.c:195-251 (sentinel)
+        - fs/smb/client/ntlmssp.h (ssp-path)
+        - fs/smb/server/ntlmssp.h (ssp-path)
+      default_state: on in the evaluated baseline, and it can be turned off
+    commits:
+      - hash: 9b5609fd773e6ac0b1d6d6e1bf68f32cca64e06b
+        date: '2008-02-14'
+        description: 'stackprotector: include files'
+      - hash: ed1bbc40a0d10e0c5c74fe7bdc6298295cf40255
+        date: '2017-12-20'
+        description: 'x86/cpu_entry_area: Move it to a separate unit'
+      - hash: 7188d4637e95b9becde246fa08bb419a3b080f9b
+        date: '2023-03-25'
+        description: 'tools/nolibc: add support for stack protector'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=2: on in the
+      evaluated baseline, and it can be turned off; switch: CONFIG_STACKPROTECTOR.
+      S=2; decisive property: nominal strength of this mechanism class; not assessed
+      per implementation. A=2: an in-tree option or subsystem. T_age=3,
+      T_maintained=3 (60 substantive commits on the cited files between 2025-01-18
+      and 2026-07-18).
+    last_updated: '2026-07-21'
+  C1a.2:
+    status: scored
+    P: 1
+    D: 2
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options:
+        - 'CONFIG_VMAP_STACK (on in the evaluated baseline: CONFIG_VMAP_STACK=y in configs/kernel-x86_64-fedora-44.config:1031)'
+      source_files:
+        - arch/x86/kernel/traps.c:553-692 (guard-page)
+        - include/linux/mm.h:367-4274 (guard-page)
+        - mm/mmap.c:185-953 (guard-page)
+        - mm/vma.c:3133-3222 (guard-page)
+        - drivers/gpu/drm/i915/gt/intel_ggtt.c:48-952 (guard-page)
+        - mm/kfence/kfence_test.c:232-466 (guard-page)
+        - arch/Kconfig:1505-1509 (guard-page)
+        - arch/x86/include/asm/cpu_entry_area.h:95-96 (guard-page)
+      default_state: on in the evaluated baseline, and it can be turned off
+    commits:
+      - hash: 2c86e55d2ab55b036d901384eae43fdae4487459
+        date: '2020-01-07'
+        description: 'drm/i915/gtt: split up i915_gem_gtt'
+      - hash: 49b1b8d6f6831026cb105b0eafa18f13db612d86
+        date: '2024-07-29'
+        description: 'mm: move internal core VMA manipulation functions to own file'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=2: on in the
+      evaluated baseline, and it can be turned off; switch: CONFIG_VMAP_STACK. S=2;
+      decisive property: nominal strength of this mechanism class; not assessed per
+      implementation. A=2: an in-tree option or subsystem. T_age=3, T_maintained=3
+      (277 substantive commits on the cited files between 2025-01-18 and
+      2026-07-18).
+    last_updated: '2026-07-21'
+  C1a.3:
+    status: scored
+    P: 1
+    D: 2
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options:
+        - boot parameter hardened_usercopy= (mm/usercopy.c:276)
+      source_files:
+        - mm/usercopy.c:78-159 (usercopy-hard, usercopy-path)
+        - include/linux/uaccess.h:104-872 (usercopy-hard)
+        - include/linux/ucopysize.h:10-59 (usercopy-hard)
+        - mm/slub.c:8169-8192 (usercopy-hard)
+        - security/Kconfig.hardening:225-240 (usercopy-hard)
+        - arch/x86/lib/usercopy.c (usercopy-path)
+        - arch/x86/lib/usercopy_32.c (usercopy-path)
+        - arch/x86/lib/usercopy_64.c (usercopy-path)
+      default_state: on in the evaluated baseline, and it can be turned off
+    commits:
+      - hash: c22ce143d15eb288543fe9873e1c5ac1c01b69a1
+        date: '2006-06-23'
+        description: '[PATCH] x86: cache pollution aware __copy_from_user_ll()'
+      - hash: 81819f0fc8285a2a5a921c019e3e3d7b6169d225
+        date: '2007-05-06'
+        description: SLUB core
+      - hash: f5509cc18daa7f82bcc553be70df2117c8eedc16
+        date: '2016-06-07'
+        description: 'mm: Hardened usercopy'
+      - hash: 9f671e58159adea641f76c56d1f0bbdcb3c524ff
+        date: '2019-04-10'
+        description: 'security: Create "kernel hardening" config area'
+      - hash: 808aac63e2bdf9bae08485e072bf3d317a18acbf
+        date: '2025-02-28'
+        description: 'uaccess: Introduce ucopysize.h'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=2: on in the
+      evaluated baseline, and it can be turned off; switch: boot parameter
+      hardened_usercopy= (mm/usercopy.c:276). S=2; decisive property: nominal
+      strength of this mechanism class; not assessed per implementation. A=2: an
+      in-tree option or subsystem. T_age=3, T_maintained=3 (170 substantive commits
+      on the cited files between 2025-01-18 and 2026-07-18).
+    last_updated: '2026-07-21'
+  C1a.4:
+    status: scored
+    P: 1
+    D: 2
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options:
+        - 'CONFIG_FORTIFY_SOURCE (on in the evaluated baseline: CONFIG_FORTIFY_SOURCE=y in configs/kernel-x86_64-fedora-44.config:11326)'
+      source_files:
+        - include/linux/fortify-string.h:17-175 (fortify, fortify-path)
+        - include/linux/compiler_types.h:524-529 (fortify)
+        - include/linux/string.h:415-491 (fortify)
+        - drivers/misc/lkdtm/fortify.c:70-71 (fortify, fortify-path)
+        - lib/test_fortify/.gitignore (fortify-path)
+        - lib/test_fortify/Makefile (fortify-path)
+        - lib/test_fortify/read_overflow-memchr.c (fortify-path)
+        - lib/test_fortify/read_overflow-memchr_inv.c (fortify-path)
+      default_state: on in the evaluated baseline, and it can be turned off
+    commits:
+      - hash: d15155824c5014803d91b829736d249c500bdda6
+        date: '2017-10-24'
+        description: 'linux/compiler.h: Split into compiler.h and compiler_types.h'
+      - hash: febebaf366868a4204deb3955ef5dda17f676fc1
+        date: '2020-12-15'
+        description: 'drivers/misc/lkdtm: add new file in LKDTM to test fortified strscpy'
+      - hash: a28a6e860c6cf231cf3c5171c75c342adcd00406
+        date: '2021-02-25'
+        description: 'string.h: move fortified functions definitions in a dedicated header.'
+      - hash: 4e9903b0861c9df3464b82db4a7025863bac1897
+        date: '2024-07-28'
+        description: 'fortify: refactor test_fortify Makefile to fix some build problems'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=2: on in the
+      evaluated baseline, and it can be turned off; switch: CONFIG_FORTIFY_SOURCE.
+      S=2; decisive property: nominal strength of this mechanism class; not assessed
+      per implementation. A=2: an in-tree option or subsystem. T_age=3,
+      T_maintained=3 (36 substantive commits on the cited files between 2025-01-18
+      and 2026-07-18).
+    last_updated: '2026-07-21'
+  C1a.5:
+    status: scored
+    P: 1
+    D: 2
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options:
+        - 'CONFIG_KFENCE (on in the evaluated baseline: CONFIG_KFENCE=y in configs/kernel-x86_64-fedora-44.config:11947)'
+      source_files:
+        - arch/x86/include/asm/kasan.h:6-19 (kasan, san-path)
+        - arch/x86/mm/kasan_init_64.c:171-351 (kasan, san-path)
+        - include/linux/kasan.h:27-33 (kasan, san-path)
+        - include/linux/kcsan-checks.h:3-19 (kasan, san-path)
+        - include/linux/kfence.h:3-37 (kasan, san-path)
+        - include/linux/kmsan-checks.h:3-30 (kasan, san-path)
+        - include/linux/kmsan.h:3-38 (kasan, san-path)
+        - include/linux/kmsan_types.h:3-20 (kasan, san-path)
+      default_state: on in the evaluated baseline, and it can be turned off
+    commits:
+      - hash: 0b24becc810dc3be6e3f94103a866f214c282394
+        date: '2015-02-13'
+        description: 'kasan: add kernel address sanitizer infrastructure'
+      - hash: ef7f0d6a6ca8c9e4b27d78895af86c2fbfaeedb2
+        date: '2015-02-13'
+        description: 'x86_64: add KASan support'
+      - hash: dfd402a4c4baae42398ce9180ff424d589b8bffc
+        date: '2019-11-14'
+        description: 'kcsan: Add Kernel Concurrency Sanitizer infrastructure'
+      - hash: 0ce20dd840897b12ae70869c69f1ba34d6d16965
+        date: '2021-02-25'
+        description: 'mm: add Kernel Electric-Fence infrastructure'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=2: on in the
+      evaluated baseline, and it can be turned off; switch: CONFIG_KFENCE. S=2;
+      decisive property: nominal strength of this mechanism class; not assessed per
+      implementation. A=2: an in-tree option or subsystem. T_age=3, T_maintained=3
+      (12 substantive commits on the cited files between 2025-01-18 and 2026-07-18).
+    last_updated: '2026-07-21'
+  C1a.6:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires mte, which the evaluated target (x86_64) does not
+      provide.
+    last_updated: '2026-07-21'
+  C1a.7:
+    status: scored
+    P: 1
+    D: 2
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options:
+        - 'CONFIG_UBSAN_BOUNDS (on in the evaluated baseline: CONFIG_UBSAN_BOUNDS=y in configs/kernel-x86_64-fedora-44.config:11885)'
+      source_files:
+        - lib/ubsan.c:37-267 (lang-bounds, ubsan-bounds, ubsan-path)
+        - lib/ubsan.h:147-152 (ubsan-bounds, ubsan-path)
+        - drivers/gpu/drm/amd/include/pptable.h:483-579 (ubsan-bounds)
+        - drivers/gpu/drm/amd/pm/powerplay/hwmgr/pptable_v1_0.h:167-238 (ubsan-bounds)
+        - drivers/net/ethernet/intel/idpf/virtchnl2.h:599-1050 (ubsan-bounds)
+        - fs/ocfs2/ocfs2_fs.h:472-805 (ubsan-bounds)
+        - include/linux/compiler_types.h:376-413 (ubsan-bounds)
+        - include/net/cfg80211.h:931-3058 (ubsan-bounds)
+      default_state: on in the evaluated baseline, and it can be turned off
+    commits:
+      - hash: a02860aa2b2d082ad133067eaea5f33c4ca465e1
+        date: '2015-04-20'
+        description: 'drm/amdgpu: add atombios headers'
+      - hash: c82baa28184356a75c0157129f88af42b2e7b695
+        date: '2015-08-18'
+        description: 'drm/amd/powerplay: add Tonga dpm support (v3)'
+      - hash: c6d308534aef6c99904bf5862066360ae067abc4
+        date: '2016-01-20'
+        description: 'UBSAN: run-time undefined behavior sanity checker'
+      - hash: 0d7502a9b4a7b7e99dea1dc90c2de6c31d015e26
+        date: '2023-08-07'
+        description: 'virtchnl: add virtchnl version 2 ops'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=2: on in the
+      evaluated baseline, and it can be turned off; switch: CONFIG_UBSAN_BOUNDS.
+      S=2; decisive property: nominal strength of this mechanism class; not assessed
+      per implementation. A=2: an in-tree option or subsystem. T_age=3,
+      T_maintained=3 (12 substantive commits on the cited files between 2025-01-18
+      and 2026-07-18).
+    last_updated: '2026-07-21'
+  C1b.1:
+    status: scored
+    P: 1
+    D: 1
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options:
+        - 'CONFIG_SLUB_DEBUG_ON (off in the evaluated baseline: not set in configs/kernel-x86_64-fedora-44.config:11913)'
+      source_files:
+        - mm/slub.c:979-1374 (uaf-poison, uaf-quarantine)
+        - include/linux/slab.h:104-162 (uaf-poison, uaf-quarantine)
+        - kernel/locking/lockdep.c:388-1193 (uaf-quarantine)
+        - mm/kasan/common.c:183-276 (uaf-quarantine)
+        - mm/kasan/kasan_test_c.c:481-1069 (uaf-quarantine)
+        - mm/kasan/quarantine.c:3-150 (uaf-quarantine)
+        - mm/kfence/core.c:447-1250 (uaf-quarantine)
+        - mm/slab_common.c:50-541 (uaf-quarantine)
+      default_state: off in the evaluated baseline, or protecting only what opts in
+    commits:
+      - hash: fbb9ce9530fd9b66096d5187fa6a115d16d9746c
+        date: '2006-07-03'
+        description: '[PATCH] lockdep: core'
+      - hash: 81819f0fc8285a2a5a921c019e3e3d7b6169d225
+        date: '2007-05-06'
+        description: SLUB core
+      - hash: 3f15801cdc2379ca4bf507f48bffd788f9e508ae
+        date: '2015-02-13'
+        description: 'lib: add kasan test module'
+      - hash: bffa986c6f80e39d9903015fc7d0d99a66bbf559
+        date: '2018-12-28'
+        description: 'kasan: move common generic and tag-based code to common.c'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=1: off in the
+      evaluated baseline, or protecting only what opts in; switch:
+      CONFIG_SLUB_DEBUG_ON. S=2; decisive property: nominal strength of this
+      mechanism class; not assessed per implementation. A=2: an in-tree option or
+      subsystem. T_age=3, T_maintained=3 (181 substantive commits on the cited files
+      between 2025-01-18 and 2026-07-18).
+    last_updated: '2026-07-21'
+  C1b.2:
+    status: scored
+    P: 1
+    D: 2
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options:
+        - 'CONFIG_SLAB_FREELIST_HARDENED (on in the evaluated baseline: CONFIG_SLAB_FREELIST_HARDENED=y in configs/kernel-x86_64-fedora-44.config:1237)'
+      source_files:
+        - mm/slub.c:504-2631 (alloc-check, freelist-hard)
+        - mm/Kconfig:204-280 (freelist-hard)
+        - mm/slab_common.c:746-1014 (freelist-hard)
+        - include/linux/slab.h:665-676 (freelist-hard)
+        - mm/kasan/kasan_test_c.c:1080-1274 (alloc-check)
+        - mm/kfence/kfence_test.c:131-414 (alloc-check)
+        - scripts/coccinelle/free/devm_free.cocci:5-141 (alloc-check)
+        - include/linux/kasan.h:189-347 (alloc-check)
+      default_state: on in the evaluated baseline, and it can be turned off
+    commits:
+      - hash: 3a9da7655d2d5b7f790a370328cf093440c80496
+        date: '2005-06-23'
+        description: '[PATCH] create mm/Kconfig for arch-independent memory options'
+      - hash: 81819f0fc8285a2a5a921c019e3e3d7b6169d225
+        date: '2007-05-06'
+        description: SLUB core
+      - hash: 039363f38bfe5f6281e9eae5e0518b11577d9d50
+        date: '2012-07-06'
+        description: 'mm, sl[aou]b: Extract common code for kmem_cache_create()'
+      - hash: 3f15801cdc2379ca4bf507f48bffd788f9e508ae
+        date: '2015-02-13'
+        description: 'lib: add kasan test module'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=2: on in the
+      evaluated baseline, and it can be turned off; switch:
+      CONFIG_SLAB_FREELIST_HARDENED. S=2; decisive property: nominal strength of
+      this mechanism class; not assessed per implementation. A=2: an in-tree option
+      or subsystem. T_age=3, T_maintained=3 (216 substantive commits on the cited
+      files between 2025-01-18 and 2026-07-18).
+    last_updated: '2026-07-21'
+  C1b.3:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - include/linux/refcount.h:12-40 (refcount-path, refcount-sat)
+        - lib/refcount.c:13-119 (refcount-path, refcount-sat)
+        - drivers/misc/lkdtm/refcount.c:12-63 (refcount-path, refcount-sat)
+        - drivers/block/nbd.c:289-2022 (refcount-sat)
+        - drivers/gpu/drm/drm_gem_shmem_helper.c:219-384 (refcount-sat)
+        - drivers/net/ethernet/mellanox/mlx5/core/en/tc_ct.c:512-1074 (refcount-sat)
+        - drivers/net/ethernet/mellanox/mlx5/core/en/tc_tun_encap.c:510-1157 (refcount-sat)
+        - drivers/net/ethernet/mellanox/mlxsw/spectrum_router.c:701-8902 (refcount-sat)
+      default_state: always on; no supported way to turn it off was found
+    commits:
+      - hash: f405df5de3170c00e5c54f8b7cf4766044a032ba
+        date: '2016-11-14'
+        description: 'refcount_t: Introduce a special purpose refcount type'
+      - hash: 29dee3c03abce04cd527878ef5f9e5f91b7b83f4
+        date: '2017-02-10'
+        description: 'locking/refcounts: Out-of-line everything'
+      - hash: 95925c99b9043d52db626645e6ef5ee5f62c97e4
+        date: '2017-04-24'
+        description: 'lkdtm: Provide more complete coverage for REFCOUNT tests'
+      - hash: 2194a63a818db71065ebe09c8104f5f021ca4e7b
+        date: '2019-03-12'
+        description: 'drm: Add library for shmem backed GEM objects'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      no supported way to turn it off was found. S=2; decisive property: nominal
+      strength of this mechanism class; not assessed per implementation. A=3: part
+      of the core design. T_age=3, T_maintained=3 (46 substantive commits on the
+      cited files between 2025-01-18 and 2026-07-18).
+    last_updated: '2026-07-21'
+  C1b.4:
+    status: scored
+    P: 1
+    D: 2
+    S: 2
+    A: 2
+    T: 2
+    T_age: 3
+    T_maintained: 2
+    implementation:
+      status: present
+      config_options:
+        - 'CONFIG_LIST_HARDENED (on in the evaluated baseline: CONFIG_LIST_HARDENED=y in configs/kernel-x86_64-fedora-44.config:11334)'
+      source_files:
+        - include/linux/list.h:61-112 (list-hard)
+        - lib/list_debug.c:6-57 (list-hard)
+        - scripts/include/list.h:26-362 (list-hard)
+        - include/linux/rculist.h:100-622 (list-hard)
+        - drivers/md/dm-writecache.c:775-778 (list-hard)
+        - tools/include/linux/list.h:108-649 (list-hard)
+        - tools/include/linux/poison.h:19-28 (list-hard)
+        - tools/usb/usbip/libsrc/list.h:77-95 (list-hard)
+      default_state: on in the evaluated baseline, and it can be turned off
+    commits:
+      - hash: 199a9afc3dbe98c35326f1d3907ab94dae953a6e
+        date: '2006-09-29'
+        description: '[PATCH] Debug variants of linked list macros'
+      - hash: 82524746c27fa418c250a56dd7606b9d3fc79826
+        date: '2008-05-12'
+        description: 'rcu: split list.h and move rcu-protected lists into rculist.h'
+      - hash: bad9955db1b73d7286f74a8136a0628a9b1ac017
+        date: '2012-10-21'
+        description: 'menuconfig: Replace CIRCLEQ by list_head-style lists.'
+      - hash: 48debafe4f2feabcc99f8e2659e80557e3ca6b39
+        date: '2018-03-08'
+        description: 'dm: add writecache target'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=2: on in the
+      evaluated baseline, and it can be turned off; switch: CONFIG_LIST_HARDENED.
+      S=2; decisive property: nominal strength of this mechanism class; not assessed
+      per implementation. A=2: an in-tree option or subsystem. T_age=3,
+      T_maintained=2 (9 substantive commits on the cited files between 2025-01-18
+      and 2026-07-18).
+    last_updated: '2026-07-21'
+  C1b.5:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires mte, which the evaluated target (x86_64) does not
+      provide.
+    last_updated: '2026-07-21'
+  C1c.1:
+    status: scored
+    P: 1
+    D: 2
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options:
+        - 'CONFIG_INIT_STACK_ALL_ZERO (on in the evaluated baseline: CONFIG_INIT_STACK_ALL_ZERO=y in configs/kernel-x86_64-fedora-44.config:11316)'
+      source_files:
+        - security/Kconfig.hardening:7-25 (auto-init)
+        - Makefile:980-988 (auto-init)
+        - include/net/libeth/xdp.h:82-526 (auto-init)
+        - drivers/net/ethernet/intel/idpf/xdp.c:388-409 (auto-init)
+        - include/linux/compiler_attributes.h:330-332 (auto-init)
+        - drivers/net/ethernet/intel/idpf/xsk.c:489 (auto-init)
+        - include/linux/randomize_kstack.h:21 (auto-init)
+        - rust/Makefile:426 (auto-init)
+      default_state: on in the evaluated baseline, and it can be turned off
+    commits:
+      - hash: a3f8a30f3f0079c7edfc72e329eee8594fb3e3cb
+        date: '2018-08-30'
+        description: 'Compiler Attributes: use feature checks instead of version checks'
+      - hash: 9f671e58159adea641f76c56d1f0bbdcb3c524ff
+        date: '2019-04-10'
+        description: 'security: Create "kernel hardening" config area'
+      - hash: 8591c3afe8882a00d9070daf78c384b003b596f3
+        date: '2025-06-12'
+        description: 'libeth: xdp: add XDP_TX buffers sending'
+      - hash: ac8a861f632e68e669ba8fb28645fd118f19a7ab
+        date: '2025-08-26'
+        description: 'idpf: prepare structures to support XDP'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=2: on in the
+      evaluated baseline, and it can be turned off; switch:
+      CONFIG_INIT_STACK_ALL_ZERO. S=2; decisive property: nominal strength of this
+      mechanism class; not assessed per implementation. A=2: an in-tree option or
+      subsystem. T_age=3, T_maintained=3 (192 substantive commits on the cited files
+      between 2025-01-18 and 2026-07-18).
+    last_updated: '2026-07-21'
+  C1c.2:
+    status: scored
+    P: 1
+    D: 2
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options:
+        - boot parameter init_on_alloc (mm/mm_init.c:2501)
+      source_files:
+        - drivers/irqchip/irq-gic-v3-its.c:261-3042 (zero-alloc)
+        - include/linux/slab.h:762-1138 (zero-alloc)
+        - mm/mm_init.c:2426-2556 (zero-alloc)
+        - mm/slub.c:1920-4543 (zero-alloc)
+        - mm/vmalloc.c:3833-4219 (zero-alloc)
+        - arch/x86/kvm/svm/sev.c:458-4940 (zero-alloc)
+        - arch/x86/kvm/mmu/mmu.c:6714-6890 (zero-alloc)
+        - mm/page_alloc.c:1807-7715 (zero-alloc)
+      default_state: on in the evaluated baseline, and it can be turned off
+    commits:
+      - hash: 81819f0fc8285a2a5a921c019e3e3d7b6169d225
+        date: '2007-05-06'
+        description: SLUB core
+      - hash: 6b74ab97bc12ce74acec900f1d89a4aee2e4d70d
+        date: '2008-07-23'
+        description: 'mm: add a basic debugging framework for memory initialisation'
+      - hash: cc2d3216f53c9fff0030eb71cacc4ce5f39d1d7e
+        date: '2014-11-24'
+        description: 'irqchip: GICv3: ITS command queue'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=2: on in the
+      evaluated baseline, and it can be turned off; switch: boot parameter
+      init_on_alloc (mm/mm_init.c:2501). S=2; decisive property: nominal strength of
+      this mechanism class; not assessed per implementation. A=2: an in-tree option
+      or subsystem. T_age=3, T_maintained=3 (276 substantive commits on the cited
+      files between 2025-01-18 and 2026-07-18).
+    last_updated: '2026-07-21'
+  C1d.1:
+    status: scored
+    P: 1
+    D: 2
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options:
+        - boot parameter randomize_kstack_offset (init/main.c:862)
+      source_files:
+        - arch/Kconfig:1528-1556 (kstack-rand)
+        - include/linux/randomize_kstack.h:12-81 (kstack-rand)
+        - arch/x86/entry/syscall_32.c:148-279 (kstack-rand)
+        - init/main.c:837-862 (kstack-rand)
+        - Makefile:1004 (kstack-rand)
+        - arch/x86/entry/syscall_64.c:92 (kstack-rand)
+        - arch/x86/mm/mmap.c:94 (kstack-rand)
+        - fs/exec.c:621 (kstack-rand)
+      default_state: on in the evaluated baseline, and it can be turned off
+    commits:
+      - hash: fb32e03fdc170251a381449a8d9b82cf7e811a6f
+        date: '2008-02-02'
+        description: Create arch/Kconfig
+      - hash: 303395ac3bf3e2cb488435537d416bc840438fcb
+        date: '2011-11-11'
+        description: 'x86: Generate system call tables and unistd_*.h from tables'
+      - hash: 39218ff4c625dbf2e68224024fe0acaa60bcd51a
+        date: '2021-04-01'
+        description: 'stack: Optionally randomize kernel stack offset each syscall'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=2: on in the
+      evaluated baseline, and it can be turned off; switch: boot parameter
+      randomize_kstack_offset (init/main.c:862). S=2; decisive property: nominal
+      strength of this mechanism class; not assessed per implementation. A=2: an
+      in-tree option or subsystem. T_age=3, T_maintained=3 (190 substantive commits
+      on the cited files between 2025-01-18 and 2026-07-18).
+    last_updated: '2026-07-21'
+  C1d.2:
+    status: scored
+    P: 1
+    D: 2
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options:
+        - 'CONFIG_RANDOM_KMALLOC_CACHES (on in the evaluated baseline: CONFIG_RANDOM_KMALLOC_CACHES=y in configs/kernel-x86_64-fedora-44.config:1240)'
+      source_files:
+        - mm/Kconfig:204-288 (heap-rand)
+        - mm/slab_common.c:746-1068 (heap-rand, heap-rand-path)
+        - mm/slub.c:3357-3500 (heap-rand)
+        - include/linux/slab.h:665-676 (heap-rand)
+        - kernel/bpf/percpu_freelist.c (heap-rand-path)
+        - kernel/bpf/percpu_freelist.h (heap-rand-path)
+        - mm/shuffle.c (heap-rand-path)
+        - mm/shuffle.h (heap-rand-path)
+      default_state: on in the evaluated baseline, and it can be turned off
+    commits:
+      - hash: 3a9da7655d2d5b7f790a370328cf093440c80496
+        date: '2005-06-23'
+        description: '[PATCH] create mm/Kconfig for arch-independent memory options'
+      - hash: 81819f0fc8285a2a5a921c019e3e3d7b6169d225
+        date: '2007-05-06'
+        description: SLUB core
+      - hash: 039363f38bfe5f6281e9eae5e0518b11577d9d50
+        date: '2012-07-06'
+        description: 'mm, sl[aou]b: Extract common code for kmem_cache_create()'
+      - hash: e19494edab82f55a633911f25094581891bdc351
+        date: '2016-03-07'
+        description: 'bpf: introduce percpu_freelist'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=2: on in the
+      evaluated baseline, and it can be turned off; switch:
+      CONFIG_RANDOM_KMALLOC_CACHES. S=2; decisive property: nominal strength of this
+      mechanism class; not assessed per implementation. A=2: an in-tree option or
+      subsystem. T_age=3, T_maintained=3 (208 substantive commits on the cited files
+      between 2025-01-18 and 2026-07-18).
+    last_updated: '2026-07-21'
+  C1d.3:
+    status: scored
+    P: 1
+    D: 1
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options:
+        - 'CONFIG_RANDSTRUCT_NONE (on in the evaluated baseline: CONFIG_RANDSTRUCT_NONE=y in configs/kernel-x86_64-fedora-44.config:11339)'
+      source_files:
+        - scripts/Makefile.randstruct:3-11 (randstruct, randstruct-path)
+        - scripts/gcc-plugins/randomize_layout_plugin.c:13-32 (randstruct, randstruct-path)
+        - security/Kconfig.hardening:288-315 (randstruct)
+        - include/linux/compiler_types.h:468-475 (randstruct)
+        - scripts/basic/Makefile:7-16 (randstruct)
+        - arch/x86/include/asm/paravirt_types.h:28-192 (randstruct)
+        - include/linux/fs.h:491-1970 (randstruct)
+        - scripts/gen-randstruct-seed.sh:7 (randstruct, randstruct-path)
+      default_state: off in the evaluated baseline, or protecting only what opts in
+    commits:
+      - hash: 313dd1b629219db50cad532dba6a3b3b22ffe622
+        date: '2017-05-05'
+        description: 'gcc-plugins: Add the randstruct plugin'
+      - hash: d15155824c5014803d91b829736d249c500bdda6
+        date: '2017-10-24'
+        description: 'linux/compiler.h: Split into compiler.h and compiler_types.h'
+      - hash: 9f671e58159adea641f76c56d1f0bbdcb3c524ff
+        date: '2019-04-10'
+        description: 'security: Create "kernel hardening" config area'
+      - hash: 613f4b3ed7902d1dbbc6ade6401e452a63dfbc21
+        date: '2022-05-03'
+        description: 'randstruct: Split randstruct Makefile and CFLAGS'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=1: off in the
+      evaluated baseline, or protecting only what opts in; switch:
+      CONFIG_RANDSTRUCT_NONE. S=2; decisive property: nominal strength of this
+      mechanism class; not assessed per implementation. A=2: an in-tree option or
+      subsystem. T_age=3, T_maintained=3 (38 substantive commits on the cited files
+      between 2025-01-18 and 2026-07-18).
+    last_updated: '2026-07-21'
+  C1e.1:
+    status: scored
+    P: 1
+    D: 2
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options:
+        - 'CONFIG_STRICT_KERNEL_RWX (on in the evaluated baseline: CONFIG_STRICT_KERNEL_RWX=y in configs/kernel-x86_64-fedora-44.config:1036)'
+      source_files:
+        - arch/x86/mm/pat/set_memory.c:502-688 (nx-bit, wx-policy)
+        - include/linux/set_memory.h:11-20 (wx-policy)
+        - arch/x86/mm/dump_pagetables.c:219-339 (nx-bit, wx-policy)
+        - kernel/module/strict_rwx.c:42-82 (wx-policy)
+        - arch/x86/mm/init_64.c:107-1441 (nx-bit, wx-policy)
+        - arch/Kconfig:340-1584 (wx-policy)
+        - arch/x86/include/asm/pgtable.h:35-1097 (nx-bit, wx-policy)
+        - arch/x86/mm/init_32.c:500-740 (nx-bit, wx-policy)
+      default_state: on in the evaluated baseline, and it can be turned off
+    commits:
+      - hash: 926e5392ba8a388ae32ca0d2714cc2c73945c609
+        date: '2008-04-17'
+        description: 'x86: add code to dump the (kernel) page tables for visual inspection by kernel developers'
+      - hash: 938f846492d6682584cbe4f3f19c4ebffec46311
+        date: '2017-07-06'
+        description: provide linux/set_memory.h
+      - hash: b33465fe9c52a3719f013deeca261bd82af235ee
+        date: '2022-03-22'
+        description: 'module: Move strict rwx support to a separate file'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=2: on in the
+      evaluated baseline, and it can be turned off; switch:
+      CONFIG_STRICT_KERNEL_RWX. S=2; decisive property: nominal strength of this
+      mechanism class; not assessed per implementation. A=2: an in-tree option or
+      subsystem. T_age=3, T_maintained=3 (45 substantive commits on the cited files
+      between 2025-01-18 and 2026-07-18).
+    last_updated: '2026-07-21'
+  C1e.2:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - init/main.c:148-1556 (ro-after-init, ro-seal-fn)
+        - arch/x86/kernel/alternative.c:110-1252 (ro-after-init)
+        - arch/x86/kernel/apic/apic.c:74-100 (ro-after-init)
+        - arch/x86/kernel/cpu/bugs.c:72-299 (ro-after-init)
+        - arch/x86/kernel/cpu/common.c:90-105 (ro-after-init)
+        - arch/x86/kvm/svm/svm.c:116-138 (ro-after-init)
+        - drivers/clk/tegra/clk-tegra30.c:354-473 (ro-after-init)
+        - drivers/clocksource/arm_arch_timer.c:43-66 (ro-after-init)
+      default_state: always on; no supported way to turn it off was found
+    commits:
+      - hash: 9a0b5817ad97bb718ab85322759d19a238712b47
+        date: '2006-03-23'
+        description: '[PATCH] x86: SMP alternatives'
+      - hash: 1353ebb4b48151e3810d9a60449edd43a90ea3c3
+        date: '2007-05-02'
+        description: '[PATCH] i386: Clean up asm-i386/bugs.h'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      no supported way to turn it off was found. S=2; decisive property: nominal
+      strength of this mechanism class; not assessed per implementation. A=3: part
+      of the core design. T_age=3, T_maintained=3 (273 substantive commits on the
+      cited files between 2025-01-18 and 2026-07-18).
+    last_updated: '2026-07-21'
+  C1e.3:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - arch/x86/kernel/alternative.c:110-1252 (immutable)
+        - arch/x86/kernel/apic/apic.c:74-100 (immutable)
+        - arch/x86/kernel/cpu/bugs.c:72-299 (immutable)
+        - arch/x86/kernel/cpu/common.c:90-105 (immutable)
+        - arch/x86/kvm/svm/svm.c:116-138 (immutable)
+        - drivers/clk/tegra/clk-tegra30.c:354-473 (immutable)
+        - drivers/clocksource/arm_arch_timer.c:43-66 (immutable)
+        - drivers/net/phy/phy_device.c:67-82 (immutable)
+      default_state: always on; no supported way to turn it off was found
+    commits:
+      - hash: 9a0b5817ad97bb718ab85322759d19a238712b47
+        date: '2006-03-23'
+        description: '[PATCH] x86: SMP alternatives'
+      - hash: 6aa8b732ca01c3d7a54e93f4d701b8aabbe60fb7
+        date: '2006-12-10'
+        description: '[PATCH] kvm: userspace interface'
+      - hash: 1353ebb4b48151e3810d9a60449edd43a90ea3c3
+        date: '2007-05-02'
+        description: '[PATCH] i386: Clean up asm-i386/bugs.h'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      no supported way to turn it off was found. S=2; decisive property: nominal
+      strength of this mechanism class; not assessed per implementation. A=3: part
+      of the core design. T_age=3, T_maintained=3 (423 substantive commits on the
+      cited files between 2025-01-18 and 2026-07-18).
+    last_updated: '2026-07-21'
+  C1e.4:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - drivers/gpu/drm/amd/amdgpu/dce_v10_0.c:68-73 (smep)
+        - drivers/gpu/drm/amd/amdgpu/dce_v6_0.c:79-84 (smep)
+        - drivers/gpu/drm/amd/amdgpu/dce_v8_0.c:67-72 (smep)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 7a5cef0db479: 1350
+      hits in the evaluated target, 206 outside it).
+    last_updated: '2026-07-21'
+  C1e.5:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - arch/x86/kernel/alternative.c:110-1252 (meta-isolation)
+        - arch/x86/kernel/apic/apic.c:74-100 (meta-isolation)
+        - arch/x86/kernel/cpu/bugs.c:72-299 (meta-isolation)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 7a5cef0db479: 780
+      hits in the evaluated target, 380 outside it).
+    last_updated: '2026-07-21'
+  C1e.6:
+    status: scored
+    P: 1
+    D: 2
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options:
+        - 'CONFIG_LEGACY_VSYSCALL_XONLY (on in the evaluated baseline: CONFIG_LEGACY_VSYSCALL_XONLY=y in configs/kernel-x86_64-fedora-44.config:579)'
+      source_files:
+        - arch/x86/kvm/mmu/mmu.c:5406-5542 (xonly)
+        - drivers/clk/samsung/clk-exynos4.c:1014-1046 (xonly)
+        - arch/x86/mm/pkeys.c:20-87 (xonly)
+        - arch/x86/entry/vsyscall/vsyscall_64.c:44-398 (xonly)
+        - arch/x86/kvm/vmx/nested.c:471-5311 (xonly)
+        - arch/x86/include/asm/kvm_host.h:338-404 (xonly)
+        - arch/x86/kernel/cpu/common.c:568-589 (xonly)
+        - arch/x86/kvm/mmu/paging_tmpl.h:176-931 (xonly)
+      default_state: on in the evaluated baseline, and it can be turned off
+    commits:
+      - hash: 6aa8b732ca01c3d7a54e93f4d701b8aabbe60fb7
+        date: '2006-12-10'
+        description: '[PATCH] kvm: userspace interface'
+      - hash: e062b571777f52dfbfc15f9edc2d36a45664bb3a
+        date: '2013-03-09'
+        description: 'clk: exynos4: register clocks using common clock framework'
+      - hash: 62b5f7d013fc455b8db26cf01e421f4c0d264b92
+        date: '2016-02-12'
+        description: 'mm/core, x86/mm/pkeys: Add execute-only protection keys support'
+      - hash: 55d2375e58a61be072431dd3d3c8a320f4a4a01b
+        date: '2018-12-03'
+        description: 'KVM: nVMX: Move nested code to dedicated files'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=2: on in the
+      evaluated baseline, and it can be turned off; switch:
+      CONFIG_LEGACY_VSYSCALL_XONLY. S=2; decisive property: nominal strength of this
+      mechanism class; not assessed per implementation. A=2: an in-tree option or
+      subsystem. T_age=3, T_maintained=3 (124 substantive commits on the cited files
+      between 2025-01-18 and 2026-07-18).
+    last_updated: '2026-07-21'
+  C1e.7:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - mm/mseal.c:3-142 (mseal, mseal-path)
+        - include/linux/mm.h:516-5176 (mseal)
+        - mm/madvise.c:1284-1311 (mseal)
+        - mm/vma.h:671-676 (mseal)
+        - security/Kconfig:53-71 (mseal)
+        - mm/mremap.c:1735-1736 (mseal)
+        - mm/vma.c:1422-1442 (mseal)
+        - MAINTAINERS:17132 (mseal)
+      default_state: always on; no supported way to turn it off was found
+    commits:
+      - hash: 8be7258aad44b5e25977a98db136f677fa6f4370
+        date: '2024-04-15'
+        description: 'mseal: add mseal syscall'
+      - hash: 49b1b8d6f6831026cb105b0eafa18f13db612d86
+        date: '2024-07-29'
+        description: 'mm: move internal core VMA manipulation functions to own file'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      no supported way to turn it off was found. S=2; decisive property: nominal
+      strength of this mechanism class; not assessed per implementation. A=3: part
+      of the core design. T_age=3, T_maintained=3 (271 substantive commits on the
+      cited files between 2025-01-18 and 2026-07-18).
+    last_updated: '2026-07-21'
+  C1e.8:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - drivers/accel/rocket/rocket_registers.h:3399-3429 (trapsled)
+        - drivers/staging/media/atomisp/pci/hive_isp_css_common/debug_global.h:55-61 (trapsled)
+        - arch/x86/include/asm/idtentry.h:555-571 (trapsled)
+        - fs/udf/udfdecl.h:42-135 (trapsled)
+        - arch/x86/kernel/alternative.c:2284 (trapsled)
+        - arch/x86/kernel/head_32.S:312 (trapsled)
+        - arch/x86/kernel/head_64.S:503 (trapsled)
+        - arch/x86/lib/copy_user_uncached_64.S:40 (trapsled)
+      default_state: always on; no supported way to turn it off was found
+    commits:
+      - hash: 9a0b5817ad97bb718ab85322759d19a238712b47
+        date: '2006-03-23'
+        description: '[PATCH] x86: SMP alternatives'
+      - hash: 53aaf262c66ee237e4163f1af347939ebd9c51c2
+        date: '2020-02-25'
+        description: 'x86/idtentry: Provide macros to define/declare IDT entry points'
+      - hash: 5fc2bfddb0ae6c6ebd5e690014abf551c6b29bfd
+        date: '2025-07-21'
+        description: 'accel/rocket: Add registers header'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      no supported way to turn it off was found. S=2; decisive property: nominal
+      strength of this mechanism class; not assessed per implementation. A=3: part
+      of the core design. T_age=3, T_maintained=3 (99 substantive commits on the
+      cited files between 2025-01-18 and 2026-07-18).
+    last_updated: '2026-07-21'
+  C1e.9:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - arch/x86/kernel/cpu/common.c:438-456 (cr-pin)
+        - drivers/mmc/host/atmel-mci.c:210-670 (cr-pin)
+        - arch/x86/kvm/mmu/mmu.c:5566-5772 (cr-pin)
+        - drivers/misc/lkdtm/bugs.c:694-736 (cr-pin)
+        - arch/x86/include/asm/special_insns.h:13-181 (cr-pin)
+        - arch/x86/include/asm/kvm_host.h:347-362 (cr-pin)
+        - arch/x86/include/asm/tlbflush.h:513-514 (cr-pin)
+        - arch/x86/kernel/paravirt.c:110-111 (cr-pin)
+      default_state: always on; no supported way to turn it off was found
+    commits:
+      - hash: 6aa8b732ca01c3d7a54e93f4d701b8aabbe60fb7
+        date: '2006-12-10'
+        description: '[PATCH] kvm: userspace interface'
+      - hash: 7d2be0749a59096a334c94dc48f43294193cb8ed
+        date: '2008-06-30'
+        description: 'atmel-mci: Driver for Atmel on-chip MMC controllers'
+      - hash: f05e798ad4c09255f590f5b2c00a7ca6c172f983
+        date: '2012-03-28'
+        description: Disintegrate asm/system.h for X86
+      - hash: 00f496c416122e7f5a572a4511cf87c7240ba761
+        date: '2016-06-26'
+        description: 'lkdtm: split remaining logic bug tests to separate file'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      no supported way to turn it off was found. S=2; decisive property: nominal
+      strength of this mechanism class; not assessed per implementation. A=3: part
+      of the core design. T_age=3, T_maintained=3 (133 substantive commits on the
+      cited files between 2025-01-18 and 2026-07-18).
+    last_updated: '2026-07-21'
+  C1f.1:
+    status: scored
+    P: 1
+    D: 2
+    S: 2
+    A: 2
+    T: 2
+    T_age: 3
+    T_maintained: 2
+    implementation:
+      status: present
+      config_options:
+        - 'CONFIG_RUST (on in the evaluated baseline: CONFIG_RUST=y in configs/kernel-x86_64-fedora-44.config:338)'
+      source_files:
+        - lib/find_bit_benchmark_rust.rs (rust-kernel)
+        - mm/kasan/kasan_test_rust.rs (rust-kernel)
+        - rust/bindings/lib.rs (rust-kernel)
+        - rust/build_error.rs (rust-kernel)
+        - rust/compiler_builtins.rs (rust-kernel)
+        - rust/ffi.rs (rust-kernel)
+        - rust/kernel/acpi.rs (rust-kernel)
+        - rust/kernel/alloc.rs (rust-kernel)
+      default_state: on in the evaluated baseline, and it can be turned off
+    commits:
+      - hash: db958dcf88e512c55595a30944467cb5bf3647fb
+        date: '2021-07-03'
+        description: 'rust: add `compiler_builtins` crate'
+      - hash: 8326ac05ee8841e625a6a54d225242eec579fa13
+        date: '2022-07-25'
+        description: 'rust: add `bindings` crate'
+      - hash: ecaa6ddff2fd843c0236a931bcc62bf239956617
+        date: '2022-11-10'
+        description: 'rust: add `build_error` crate'
+      - hash: a2f11547052001bd448ccec81dd1e68409078fbb
+        date: '2024-08-20'
+        description: 'kasan: rust: Add KASAN smoke test via UAF'
+      - hash: 38cc91db2e87ab55bfca2b194e791867b77f9e55
+        date: '2025-09-08'
+        description: 'rust: add find_bit_benchmark_rust module.'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=2: on in the
+      evaluated baseline, and it can be turned off; switch: CONFIG_RUST. S=2;
+      decisive property: nominal strength of this mechanism class; not assessed per
+      implementation. A=2: an in-tree option or subsystem. T_age=3, T_maintained=2
+      (10 substantive commits on the cited files between 2025-01-18 and 2026-07-18).
+    last_updated: '2026-07-21'
+  C2a.1:
+    status: scored
+    P: 1
+    D: 1
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options:
+        - 'CONFIG_CFI (off in the evaluated baseline: absent from configs/kernel-x86_64-fedora-44.config, a full configuration)'
+      source_files:
+        - arch/Kconfig:905-940 (sw-cfi)
+        - arch/x86/kernel/alternative.c:1289-1804 (sw-cfi)
+        - arch/x86/Kconfig:128-2430 (sw-cfi)
+        - include/linux/cfi.h:18-24 (cfi-path, sw-cfi)
+        - arch/x86/include/asm/linkage.h:74-106 (sw-cfi)
+        - drivers/firmware/efi/runtime-wrappers.c:218-511 (sw-cfi)
+        - arch/x86/kernel/cfi.c:93 (cfi-path, sw-cfi)
+        - kernel/cfi.c:14 (cfi-path, sw-cfi)
+      default_state: off in the evaluated baseline, or protecting only what opts in
+    commits:
+      - hash: 9a0b5817ad97bb718ab85322759d19a238712b47
+        date: '2006-03-23'
+        description: '[PATCH] x86: SMP alternatives'
+      - hash: e279b6c1d329e50b766bce96aacc197eae8a053b
+        date: '2007-11-06'
+        description: 'x86: start unification of arch/x86/Kconfig.*'
+      - hash: fb32e03fdc170251a381449a8d9b82cf7e811a6f
+        date: '2008-02-02'
+        description: Create arch/Kconfig
+      - hash: cf68fffb66d60d96209446bfc4a15291dc5a5d41
+        date: '2021-04-08'
+        description: add support for Clang CFI
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=1: off in the
+      evaluated baseline, or protecting only what opts in; switch: CONFIG_CFI. S=2;
+      decisive property: nominal strength of this mechanism class; not assessed per
+      implementation. A=2: an in-tree option or subsystem. T_age=3, T_maintained=3
+      (195 substantive commits on the cited files between 2025-01-18 and
+      2026-07-18).
+    last_updated: '2026-07-21'
+  C2a.2:
+    status: scored
+    P: 1
+    D: 2
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options:
+        - 'CONFIG_X86_KERNEL_IBT (on in the evaluated baseline: CONFIG_X86_KERNEL_IBT=y in configs/kernel-x86_64-fedora-44.config:537)'
+      source_files:
+        - arch/x86/entry/entry_64.S:89-823 (ibt)
+        - arch/x86/include/asm/cfi.h:31-73 (ibt)
+        - arch/x86/include/asm/ibt.h:8-32 (ibt)
+        - arch/x86/kernel/alternative.c:1125-1166 (ibt)
+        - arch/x86/kernel/cpu/common.c:608-625 (ibt)
+        - arch/x86/kvm/emulate.c:1505-5111 (ibt)
+        - arch/x86/kvm/vmx/vmx.c:2244-5065 (ibt)
+        - arch/x86/kvm/x86.c:352-3859 (ibt)
+      default_state: on in the evaluated baseline, and it can be turned off
+    commits:
+      - hash: 9a0b5817ad97bb718ab85322759d19a238712b47
+        date: '2006-03-23'
+        description: '[PATCH] x86: SMP alternatives'
+      - hash: 156ff4a544ae13c5fd6759a09ecb069f7059c1a1
+        date: '2022-03-08'
+        description: 'x86/ibt: Base IBT bits'
+      - hash: 3c516f89e17e56b4738f05588e51267e295b5e63
+        date: '2022-09-08'
+        description: 'x86: Add support for CONFIG_CFI_CLANG'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=2: on in the
+      evaluated baseline, and it can be turned off; switch: CONFIG_X86_KERNEL_IBT.
+      S=2; decisive property: nominal strength of this mechanism class; not assessed
+      per implementation. A=2: an in-tree option or subsystem. T_age=3,
+      T_maintained=3 (156 substantive commits on the cited files between 2025-01-18
+      and 2026-07-18).
+    last_updated: '2026-07-21'
+  C2a.3:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires arm64, bti, which the evaluated target (x86_64)
+      does not provide.
+    last_updated: '2026-07-21'
+  C2b.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - arch/Kconfig:743-756 (scs)
+        - include/linux/scs.h:3-30 (scs)
+        - kernel/scs.c:3-54 (scs)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 3 presence/enablement probes at 7a5cef0db479: 72 hits
+      in the evaluated target, 89 outside it).
+    last_updated: '2026-07-21'
+  C2b.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - arch/x86/kernel/shstk.c:76-234 (shstk)
+        - arch/x86/kvm/vmx/nested.c:769-2539 (shstk)
+        - arch/x86/kvm/vmx/vmx.c:4303-4309 (shstk)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 7a5cef0db479: 142
+      hits in the evaluated target, 38 outside it).
+    last_updated: '2026-07-21'
+  C2b.3:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires arm64, pac, which the evaluated target (x86_64)
+      does not provide.
+    last_updated: '2026-07-21'
+  C2b.4:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires arm64, gcs, which the evaluated target (x86_64)
+      does not provide.
+    last_updated: '2026-07-21'
+  C2c.1:
+    status: scored
+    P: 1
+    D: 1
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options:
+        - sysctl bpf_jit_harden (net/core/sysctl_net_core.c:501)
+      source_files:
+        - include/linux/filter.h:1089-1396 (jit-harden)
+        - kernel/bpf/core.c:550-1252 (jit-harden)
+        - tools/bpf/bpftool/feature.c:199-316 (jit-harden)
+        - kernel/bpf/Kconfig:55-79 (jit-harden)
+        - net/core/sysctl_net_core.c:501-521 (jit-harden)
+        - kernel/bpf/syscall.c:1442-6618 (jit-harden)
+        - arch/x86/net/bpf_jit_comp.c:3832 (jit-harden)
+        - arch/x86/net/bpf_jit_comp32.c:2584 (jit-harden)
+      default_state: off in the evaluated baseline, or protecting only what opts in
+    commits:
+      - hash: f5bffecda951b59d0d3cdd616d68952abc52bc40
+        date: '2014-07-22'
+        description: 'net: filter: split filter.c into two files'
+      - hash: 49eb7ab3b2b5a106307494d2a46248ecb1530578
+        date: '2019-01-17'
+        description: 'tools: bpftool: add basic probe capability, probe syscall availability'
+      - hash: b24abcff918a5cbf44b0c982bd3477a93e8e4911
+        date: '2021-05-11'
+        description: 'bpf, kconfig: Add consolidated menu entry for bpf with core options'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=1: off in the
+      evaluated baseline, or protecting only what opts in; switch: sysctl
+      bpf_jit_harden (net/core/sysctl_net_core.c:501). S=2; decisive property:
+      nominal strength of this mechanism class; not assessed per implementation.
+      A=2: an in-tree option or subsystem. T_age=3, T_maintained=3 (81 substantive
+      commits on the cited files between 2025-01-18 and 2026-07-18).
+    last_updated: '2026-07-21'
+  C3a.1:
+    status: scored
+    P: 1
+    D: 2
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options:
+        - 'CONFIG_RANDOMIZE_BASE (on in the evaluated baseline: CONFIG_RANDOMIZE_BASE=y in configs/kernel-x86_64-fedora-44.config:572)'
+      source_files:
+        - arch/x86/boot/compressed/kaslr.c:7-869 (kaslr, kaslr-path)
+        - arch/x86/kernel/relocate_kernel_64.S:3-127 (kaslr, kaslr-path)
+        - arch/x86/kernel/relocate_kernel_32.S:3-198 (kaslr, kaslr-path)
+        - arch/x86/mm/kaslr.c:3-119 (kaslr, kaslr-path)
+        - drivers/firmware/efi/libstub/kaslr.c:11-97 (kaslr, kaslr-path)
+        - arch/x86/Kconfig:2090-2161 (kaslr)
+        - arch/x86/mm/init.c:172-1072 (kaslr)
+        - arch/x86/lib/kaslr.c:3-61 (kaslr, kaslr-path)
+      default_state: on in the evaluated baseline, and it can be turned off
+    commits:
+      - hash: 5033cba087f6ac773002123aafbea1aad4267682
+        date: '2005-06-25'
+        description: '[PATCH] kexec: x86 kexec core'
+      - hash: 5234f5eb04abbbfa306ccfbc2ccbb6e73f515b15
+        date: '2005-06-25'
+        description: '[PATCH] kexec: x86_64 kexec implementation'
+      - hash: 8ab3820fd5b2896d66da7bb2a906bc382e63e7bc
+        date: '2013-10-10'
+        description: 'x86, kaslr: Return location from decompress_kernel'
+      - hash: 0483e1fa6e09d4948272680f691dccb1edb9677f
+        date: '2016-06-21'
+        description: 'x86/mm: Implement ASLR for kernel memory regions'
+      - hash: 6b56beb5f6940f0b77cb520263651328a8378efa
+        date: '2023-07-22'
+        description: 'arm64: libstub: Move KASLR handling functions to kaslr.c'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=2: on in the
+      evaluated baseline, and it can be turned off; switch: CONFIG_RANDOMIZE_BASE.
+      S=2; decisive property: nominal strength of this mechanism class; not assessed
+      per implementation. A=2: an in-tree option or subsystem. T_age=3,
+      T_maintained=3 (15 substantive commits on the cited files between 2025-01-18
+      and 2026-07-18).
+    last_updated: '2026-07-21'
+  C3a.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - CREDITS:1299-2083 (fgkaslr)
+        - drivers/power/supply/ab8500_btemp.c:9-829 (fgkaslr)
+        - drivers/power/supply/ab8500_chargalg.c:10-1849 (fgkaslr)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 7a5cef0db479: 60 hits
+      in the evaluated target, 3 outside it).
+    last_updated: '2026-07-21'
+  C3b.1:
+    status: scored
+    P: 1
+    D: 2
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options:
+        - boot parameter nopti (arch/x86/mm/pti.c:134)
+      source_files:
+        - arch/x86/mm/pti.c:7-627 (kpti, kpti-path)
+        - arch/x86/kernel/ldt.c:64-295 (kpti)
+        - arch/x86/mm/tlb.c:88-516 (kpti)
+        - arch/x86/entry/calling.h:154-231 (kpti)
+        - arch/x86/realmode/init.c:33-171 (kpti)
+        - arch/x86/include/asm/pti.h:7-11 (kpti, kpti-path)
+        - drivers/thermal/mediatek/auxadc_thermal.c:479-644 (kpti)
+        - arch/x86/entry/entry_32.S:58-290 (kpti)
+      default_state: on in the evaluated baseline, and it can be turned off
+    commits:
+      - hash: c048fdfe6178e082be918d4062c86d9764979112
+        date: '2008-03-03'
+        description: 'x86: create tlb files'
+      - hash: 084ee1c641a068bfd1194d545f7dc9ab2043eb35
+        date: '2012-05-08'
+        description: 'x86, realmode: Relocator for realmode code'
+      - hash: aa8c6248f8c75acfd610fe15d8cae23cf70d9d09
+        date: '2017-12-04'
+        description: 'x86/mm/pti: Add infrastructure for page table isolation'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=2: on in the
+      evaluated baseline, and it can be turned off; switch: boot parameter nopti
+      (arch/x86/mm/pti.c:134). S=2; decisive property: nominal strength of this
+      mechanism class; not assessed per implementation. A=2: an in-tree option or
+      subsystem. T_age=3, T_maintained=3 (35 substantive commits on the cited files
+      between 2025-01-18 and 2026-07-18).
+    last_updated: '2026-07-21'
+  C3b.2:
+    status: scored
+    P: 1
+    D: 2
+    S: 3
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - arch/x86/include/asm/smap.h:18-30 (smap, smap-path)
+        - arch/x86/include/asm/uaccess.h:37-525 (smap, smap-path)
+        - include/linux/uaccess.h:596-644 (smap, smap-path)
+        - arch/x86/include/asm/uaccess_64.h:61-184 (smap, smap-path)
+        - arch/x86/lib/getuser.S:65-90 (smap)
+        - arch/x86/lib/putuser.S:51-75 (smap)
+        - arch/x86/kernel/cpu/bugs.c:1033-1078 (smap)
+        - arch/x86/kernel/signal_32.c:290-408 (smap)
+      default_state: on in the evaluated baseline, and it can be turned off
+    commits:
+      - hash: c22ce143d15eb288543fe9873e1c5ac1c01b69a1
+        date: '2006-06-23'
+        description: '[PATCH] x86: cache pollution aware __copy_from_user_ll()'
+      - hash: 51ae4a2d775e1ee456282d7c60e49693d0a8555d
+        date: '2012-09-21'
+        description: 'x86, smap: Add a header file with macros for STAC/CLAC'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=2: on in the
+      evaluated baseline, and it can be turned off. S=3; decisive property: nominal
+      strength of this mechanism class; not assessed per implementation. A=2: an
+      in-tree option or subsystem. T_age=3, T_maintained=3 (26 substantive commits
+      on the cited files between 2025-01-18 and 2026-07-18).
+    last_updated: '2026-07-21'
+  C3c.1:
+    status: scored
+    P: 1
+    D: 1
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options:
+        - 'CONFIG_INIT_ON_FREE_DEFAULT_ON (off in the evaluated baseline: not set in configs/kernel-x86_64-fedora-44.config:11318)'
+      source_files:
+        - crypto/drbg.c:876-1033 (zero-free)
+        - crypto/krb5/rfc3961_simplified.c:175-648 (zero-free)
+        - drivers/char/random.c:288-706 (zero-free)
+        - drivers/crypto/caam/caampkc.c:868-873 (zero-free)
+        - drivers/crypto/inside-secure/safexcel_cipher.c:399-1391 (zero-free)
+        - drivers/crypto/intel/keembay/keembay-ocs-ecc.c:266-557 (zero-free)
+        - drivers/crypto/intel/qat/qat_common/qat_asym_algs.c:171-588 (zero-free)
+        - drivers/crypto/sa2ul.c:462-901 (zero-free)
+      default_state: off in the evaluated baseline, or protecting only what opts in
+    commits:
+      - hash: 541af946fe1360ec1b45730964e87d7f93c50781
+        date: '2014-05-31'
+        description: 'crypto: drbg - SP800-90A Deterministic Random Bit Generator'
+      - hash: 8c419778ab57e497b5de1352aa39dbe2efb3ed54
+        date: '2016-07-04'
+        description: 'crypto: caam - add support for RSA algorithm'
+      - hash: 1b44c5a60c137e5fd0c2c8b86e58fdbc9cd181ce
+        date: '2017-05-24'
+        description: 'crypto: inside-secure - add SafeXcel EIP197 crypto engine driver'
+      - hash: c8d8f6af66c3cd7896460da4a0ddd006f391f6d2
+        date: '2020-09-03'
+        description: 'crypto/krb5: Implement the Kerberos5 rfc3961 key derivation'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=1: off in the
+      evaluated baseline, or protecting only what opts in; switch:
+      CONFIG_INIT_ON_FREE_DEFAULT_ON. S=2; decisive property: nominal strength of
+      this mechanism class; not assessed per implementation. A=2: an in-tree option
+      or subsystem. T_age=3, T_maintained=3 (36 substantive commits on the cited
+      files between 2025-01-18 and 2026-07-18).
+    last_updated: '2026-07-21'
+  C3c.2:
+    status: scored
+    P: 1
+    D: 1
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options:
+        - 'CONFIG_KSTACK_ERASE (off in the evaluated baseline: absent from configs/kernel-x86_64-fedora-44.config, a full configuration)'
+      source_files:
+        - kernel/kstack_erase.c:4-29 (stackleak, stackleak-path)
+        - drivers/misc/lkdtm/kstack_erase.c:12-144 (stackleak, stackleak-path)
+        - scripts/gcc-plugins/stackleak_plugin.c:107-605 (stackleak, stackleak-path)
+        - security/Kconfig.hardening:88-128 (stackleak)
+        - include/linux/kstack_erase.h:72-86 (stackleak, stackleak-path)
+        - scripts/Makefile.kstack_erase (stackleak-path)
+        - MAINTAINERS:13931-13940 (stackleak)
+        - arch/x86/entry/calling.h:373-391 (stackleak)
+      default_state: off in the evaluated baseline, or protecting only what opts in
+    commits:
+      - hash: 10e9ae9fabaf96c8e5227c1cd4827d58b3aa406d
+        date: '2018-08-17'
+        description: 'gcc-plugins: Add STACKLEAK plugin for tracking the kernel stack'
+      - hash: afaef01c001537fa97a25092d7f54d764dc7d8c1
+        date: '2018-08-17'
+        description: 'x86/entry: Add STACKLEAK erasing the kernel stack at the end of syscalls'
+      - hash: f90d1e0c7804b52e12fea501aa46a12c1ff6a567
+        date: '2018-08-17'
+        description: 'lkdtm: Add a test for STACKLEAK'
+      - hash: 9f671e58159adea641f76c56d1f0bbdcb3c524ff
+        date: '2019-04-10'
+        description: 'security: Create "kernel hardening" config area'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=1: off in the
+      evaluated baseline, or protecting only what opts in; switch:
+      CONFIG_KSTACK_ERASE. S=2; decisive property: nominal strength of this
+      mechanism class; not assessed per implementation. A=2: an in-tree option or
+      subsystem. T_age=3, T_maintained=3 (12 substantive commits on the cited files
+      between 2025-01-18 and 2026-07-18).
+    last_updated: '2026-07-21'
+  C3c.3:
+    status: scored
+    P: 1
+    D: 1
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options:
+        - 'CONFIG_ZERO_CALL_USED_REGS (off in the evaluated baseline: not set in configs/kernel-x86_64-fedora-44.config:11320)'
+      source_files:
+        - arch/x86/entry/entry_64.S:165-1478 (zero-regs)
+        - security/Kconfig.hardening:190-198 (zero-regs)
+        - arch/x86/entry/entry_32.S:875-1210 (zero-regs)
+        - drivers/cache/sifive_ccache.c:214-244 (zero-regs)
+        - drivers/gpu/drm/msm/registers/adreno/a6xx.xml:4755-4818 (zero-regs)
+        - arch/x86/entry/calling.h:102-128 (zero-regs)
+        - drivers/firmware/ti_sci.h:886-893 (zero-regs)
+        - drivers/net/ethernet/renesas/ravb_main.c:545-581 (zero-regs)
+      default_state: off in the evaluated baseline, or protecting only what opts in
+    commits:
+      - hash: 9f671e58159adea641f76c56d1f0bbdcb3c524ff
+        date: '2019-04-10'
+        description: 'security: Create "kernel hardening" config area'
+      - hash: ca120a79cf5a3323172c82e77efd70ae10d120ef
+        date: '2022-09-13'
+        description: 'soc: sifive: ccache: Rename SiFive L2 cache to Composable cache.'
+      - hash: 9cd078bbe52f8d96a224e7c9631d614407f3b338
+        date: '2024-04-01'
+        description: 'drm/msm: import A6xx XML display registers database'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=1: off in the
+      evaluated baseline, or protecting only what opts in; switch:
+      CONFIG_ZERO_CALL_USED_REGS. S=2; decisive property: nominal strength of this
+      mechanism class; not assessed per implementation. A=2: an in-tree option or
+      subsystem. T_age=3, T_maintained=3 (26 substantive commits on the cited files
+      between 2025-01-18 and 2026-07-18).
+    last_updated: '2026-07-21'
+  C3d.1:
+    status: scored
+    P: 1
+    D: 2
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options:
+        - sysctl dmesg_restrict (kernel/printk/sysctl.c:61)
+      source_files:
+        - drivers/scsi/lpfc/lpfc_hbadisc.c:104-237 (kptr-restrict)
+        - drivers/scsi/lpfc/lpfc_nvme.c:123-217 (kptr-restrict)
+        - drivers/scsi/lpfc/lpfc_nvmet.c:1382-3197 (kptr-restrict)
+        - drivers/scsi/lpfc/lpfc_scsi.c:1710-6011 (kptr-restrict)
+        - drivers/scsi/lpfc/lpfc_sli.c:2908-12271 (kptr-restrict)
+        - lib/vsprintf.c:60-851 (kptr-restrict)
+        - mm/kmemleak.c:1093-1187 (kptr-restrict)
+        - drivers/scsi/lpfc/lpfc_els.c:1468-8587 (kptr-restrict)
+      default_state: on in the evaluated baseline, and it can be turned off
+    commits:
+      - hash: dea3101e0a5c897d2c9351a7444e139db9f40247
+        date: '2005-04-17'
+        description: 'lpfc: add Emulex FC driver version 8.0.28'
+      - hash: 01649561a8b4b77247bd234f240d737367bb8a52
+        date: '2017-02-12'
+        description: 'scsi: lpfc: NVME Initiator: bind to nvme_fc api'
+      - hash: d613b6a7aa922690e341c9ff0faba66ae299b5ad
+        date: '2017-02-12'
+        description: 'scsi: lpfc: NVME Target: bind to nvmet_fc api'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=2: on in the
+      evaluated baseline, and it can be turned off; switch: sysctl dmesg_restrict
+      (kernel/printk/sysctl.c:61). S=2; decisive property: nominal strength of this
+      mechanism class; not assessed per implementation. A=2: an in-tree option or
+      subsystem. T_age=3, T_maintained=3 (43 substantive commits on the cited files
+      between 2025-01-18 and 2026-07-18).
+    last_updated: '2026-07-21'
+  C3d.2:
+    status: scored
+    P: 1
+    D: 2
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options:
+        - 'CONFIG_SECURITY_LOCKDOWN_LSM (on in the evaluated baseline: CONFIG_SECURITY_LOCKDOWN_LSM=y in configs/kernel-x86_64-fedora-44.config:11239)'
+      source_files:
+        - drivers/gpu/drm/xe/xe_guard.h:14-65 (diag-restrict)
+        - drivers/gpu/drm/xe/xe_sriov_pf.c:179-207 (diag-restrict)
+        - drivers/tty/serial/msm_serial.c:565-781 (diag-restrict)
+        - drivers/tty/sysrq.c:30-355 (diag-restrict)
+        - drivers/usb/serial/generic.c:13-579 (diag-restrict)
+        - drivers/xen/manage.c:3-303 (diag-restrict)
+        - fs/proc/root.c:32-73 (diag-restrict)
+        - include/linux/serial_core.h:20-1191 (diag-restrict)
+      default_state: on in the evaluated baseline, and it can be turned off
+    commits:
+      - hash: 04896a77a97b87e1611dedd61be88264ef4ac96c
+        date: '2009-06-22'
+        description: 'msm_serial: serial driver for MSM7K onboard serial peripheral.'
+      - hash: 146e4384956926d95c7636020adb5c4949c690da
+        date: '2024-04-04'
+        description: 'drm/xe: Add proper detection of the SR-IOV PF mode'
+      - hash: 387aba39b7be9e4b7fbacb04f22d8bb40be51a34
+        date: '2025-11-09'
+        description: 'drm/xe/pf: Allow to lockdown the PF using custom guard'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=2: on in the
+      evaluated baseline, and it can be turned off; switch:
+      CONFIG_SECURITY_LOCKDOWN_LSM. S=2; decisive property: nominal strength of this
+      mechanism class; not assessed per implementation. A=2: an in-tree option or
+      subsystem. T_age=3, T_maintained=3 (18 substantive commits on the cited files
+      between 2025-01-18 and 2026-07-18).
+    last_updated: '2026-07-21'
+  C4.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - include/linux/capability.h:147-170 (caps, caps-path)
+        - kernel/capability.c:331-365 (caps, caps-path)
+        - include/uapi/linux/capability.h:25-408 (caps, caps-path)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 3 presence/enablement probes at 7a5cef0db479: 1845
+      hits in the evaluated target, 129 outside it).
+    last_updated: '2026-07-21'
+  C4.3:
+    status: scored
+    P: 1
+    D: 2
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options:
+        - 'CONFIG_SECCOMP (on in the evaluated baseline: CONFIG_SECCOMP=y in configs/kernel-x86_64-fedora-44.config:972)'
+      source_files:
+        - include/uapi/linux/seccomp.h:9-91 (filter-path, syscall-filter)
+        - kernel/seccomp.c:3-92 (filter-path, syscall-filter)
+        - security/landlock/syscalls.c:30-260 (filter-path, syscall-filter)
+        - tools/include/uapi/linux/seccomp.h:9-91 (filter-path, syscall-filter)
+        - include/linux/seccomp.h:5-57 (filter-path, syscall-filter)
+        - include/linux/seccomp_types.h:11-30 (filter-path, syscall-filter)
+        - security/landlock/Kconfig:3-35 (filter-path, syscall-filter)
+        - MAINTAINERS:14465-14472 (syscall-filter)
+      default_state: on in the evaluated baseline, and it can be turned off
+    commits:
+      - hash: 265885daf3e5082eb9f6e2a23bdbf9ba4456a21b
+        date: '2021-04-22'
+        description: 'landlock: Add syscall implementations'
+      - hash: 417ecb614fd870a9c898f5ce6fd3d338606aaf5d
+        date: '2023-09-13'
+        description: "tools headers UAPI: Copy seccomp.h to be able to build 'perf bench' in older systems"
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=2: on in the
+      evaluated baseline, and it can be turned off; switch: CONFIG_SECCOMP. S=2;
+      decisive property: nominal strength of this mechanism class; not assessed per
+      implementation. A=2: an in-tree option or subsystem. T_age=3, T_maintained=3
+      (19 substantive commits on the cited files between 2025-01-18 and 2026-07-18).
+    last_updated: '2026-07-21'
+  C4.5:
+    status: scored
+    P: 1
+    D: 1
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options:
+        - 'CONFIG_MODULE_SIG_FORCE (off in the evaluated baseline: not set in configs/kernel-x86_64-fedora-44.config:1091)'
+      source_files:
+        - Makefile:1670-2100 (mod-restrict)
+        - drivers/bus/ti-sysc.c:135-994 (mod-restrict)
+        - include/linux/module.h:150-946 (mod-restrict)
+        - kernel/module/Kconfig:124-283 (mod-restrict)
+        - kernel/trace/trace.c:4871-9189 (mod-restrict)
+        - kernel/trace/trace_events.c:910-1789 (mod-restrict)
+        - kernel/module/main.c:130-3214 (mod-restrict)
+        - kernel/module/signing.c:22-70 (mod-restrict)
+      default_state: off in the evaluated baseline, or protecting only what opts in
+    commits:
+      - hash: bc0c38d139ec7fcd5c030aea16b008f3732e42ac
+        date: '2008-05-12'
+        description: 'ftrace: latency tracer infrastructure'
+      - hash: 0eecc636e5a2f667e69df318867b63edc8b44218
+        date: '2017-10-10'
+        description: 'bus: ti-sysc: Add minimal TI sysc interconnect target driver'
+      - hash: 73b4fc92f97d775da26d86d2732497be6c610ec6
+        date: '2022-07-12'
+        description: "module: Move module's Kconfig items in kernel/module/"
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=1: off in the
+      evaluated baseline, or protecting only what opts in; switch:
+      CONFIG_MODULE_SIG_FORCE. S=2; decisive property: nominal strength of this
+      mechanism class; not assessed per implementation. A=2: an in-tree option or
+      subsystem. T_age=3, T_maintained=3 (295 substantive commits on the cited files
+      between 2025-01-18 and 2026-07-18).
+    last_updated: '2026-07-21'
+  C4.6:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - block/bfq-cgroup.c:8-728 (domains, domains-path)
+        - block/blk-cgroup.c:3-232 (domains, domains-path)
+        - block/blk-cgroup.h:5-128 (domains, domains-path)
+        - fs/namespace.c:3-156 (domains, domains-path)
+        - include/linux/cgroup-defs.h:3-65 (domains, domains-path)
+        - include/linux/cgroup.h:5-120 (domains, domains-path)
+        - include/linux/misc_cgroup.h:3-52 (domains, domains-path)
+        - include/linux/nsproxy.h:12-25 (domains, domains-path)
+      default_state: always on; no supported way to turn it off was found
+    commits:
+      - hash: 31e4c28d95e64f2d5d3c497a3ecf37c62de635b4
+        date: '2009-12-03'
+        description: 'blkio: Introduce blkio controller cgroup interface'
+      - hash: b4a04ab7a37b490cad48e69abfe14288cacb669c
+        date: '2015-05-13'
+        description: 'cgroup: separate out include/linux/cgroup-defs.h'
+      - hash: ea25da48086d3bbebf3a2eeff387ea00ed96f5c4
+        date: '2017-04-19'
+        description: 'block, bfq: split bfq-iosched.c into multiple source files'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      no supported way to turn it off was found. S=2; decisive property: nominal
+      strength of this mechanism class; not assessed per implementation. A=3: part
+      of the core design. T_age=3, T_maintained=3 (246 substantive commits on the
+      cited files between 2025-01-18 and 2026-07-18).
+    last_updated: '2026-07-21'
+  C4.7:
+    status: scored
+    P: 1
+    D: 2
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options:
+        - sysctl ptrace_scope (security/yama/yama_lsm.c:452)
+      source_files:
+        - kernel/cred.c:166-224 (cred-hard, cred-path)
+        - security/yama/yama_lsm.c:28-453 (cred-hard, cred-path)
+        - kernel/ptrace.c:290-458 (cred-hard, cred-path)
+        - fs/exec.c:1139-1286 (cred-hard)
+        - fs/proc/base.c:422-1864 (cred-hard)
+        - include/linux/cred.h:158-197 (cred-hard)
+        - kernel/seccomp.c:482-654 (cred-hard)
+        - kernel/sys.c:429-628 (cred-hard)
+      default_state: on in the evaluated baseline, and it can be turned off
+    commits:
+      - hash: f1752eec6145c97163dbce62d17cf5d928e28a27
+        date: '2008-11-14'
+        description: 'CRED: Detach the credentials from task_struct'
+      - hash: 2d514487faf188938a4ee4fb3464eeecfbdcf8eb
+        date: '2011-12-21'
+        description: 'security: Yama LSM'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=2: on in the
+      evaluated baseline, and it can be turned off; switch: sysctl ptrace_scope
+      (security/yama/yama_lsm.c:452). S=2; decisive property: nominal strength of
+      this mechanism class; not assessed per implementation. A=2: an in-tree option
+      or subsystem. T_age=3, T_maintained=3 (53 substantive commits on the cited
+      files between 2025-01-18 and 2026-07-18).
+    last_updated: '2026-07-21'
+  C4.8:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options:
+        - 'searched 2 presence/enablement probes at 7a5cef0db479: 0 hits in the evaluated target, 0 outside it'
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: no probe for this mechanism matches anything in the tree (searched 2
+      presence/enablement probes at 7a5cef0db479: 0 hits in the evaluated target, 0
+      outside it).
+    last_updated: '2026-07-21'
+  C5a.1:
+    status: scored
+    P: 1
+    D: 2
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options:
+        - 'CONFIG_VFIO (on in the evaluated baseline: CONFIG_VFIO=m in configs/kernel-x86_64-fedora-44.config:9218)'
+      source_files:
+        - include/linux/vfio.h:3-208 (driver-iso, driver-path)
+        - include/uapi/linux/vfio.h:3-106 (driver-iso, driver-path)
+        - drivers/iommu/iommufd/vfio_compat.c:9-317 (driver-iso, driver-path)
+        - drivers/uio/Kconfig:2-54 (driver-iso, driver-path)
+        - drivers/uio/uio.c:3-428 (driver-iso, driver-path)
+        - drivers/uio/uio_fsl_elbc_gpcm.c:2-385 (driver-iso, driver-path)
+        - drivers/vfio/Kconfig:2-18 (driver-iso, driver-path)
+        - drivers/vfio/Makefile:2-8 (driver-iso, driver-path)
+      default_state: on in the evaluated baseline, and it can be turned off
+    commits:
+      - hash: beafc54c4e2fba24e1ca45cdb7f79d9aa83e3db1
+        date: '2006-12-07'
+        description: 'UIO: Add the User IO core code'
+      - hash: cba3345cc494ad286ca8823f44b2c16cae496679
+        date: '2012-07-31'
+        description: 'vfio: VFIO core'
+      - hash: d624d6652a65ad4f47a58b8651a1ec1163bb81d3
+        date: '2022-11-29'
+        description: 'iommufd: vfio container FD ioctl compatibility'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=2: on in the
+      evaluated baseline, and it can be turned off; switch: CONFIG_VFIO. S=2;
+      decisive property: nominal strength of this mechanism class; not assessed per
+      implementation. A=2: an in-tree option or subsystem. T_age=3, T_maintained=3
+      (18 substantive commits on the cited files between 2025-01-18 and 2026-07-18).
+    last_updated: '2026-07-21'
+  C5a.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - drivers/bluetooth/btintel.c:1254-2381 (ext-iso)
+        - drivers/net/dsa/ocelot/felix_vsc9959.c:1907-1927 (ext-iso)
+        - drivers/net/ethernet/freescale/enetc/enetc_qos.c:604-638 (ext-iso)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 1 presence/enablement probes at 7a5cef0db479: 114
+      hits in the evaluated target, 39 outside it).
+    last_updated: '2026-07-21'
+  C5a.3:
+    status: scored
+    P: 1
+    D: 2
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options:
+        - 'CONFIG_BPF_SYSCALL (on in the evaluated baseline: CONFIG_BPF_SYSCALL=y in configs/kernel-x86_64-fedora-44.config:137)'
+      source_files:
+        - drivers/net/ethernet/netronome/nfp/bpf/verifier.c:83-346 (bpf-path, bpf-verifier)
+        - kernel/bpf/btf.c:320-1668 (bpf-path, bpf-verifier)
+        - kernel/bpf/cfg.c:51-151 (bpf-path, bpf-verifier)
+        - kernel/bpf/cgroup.c:113-1727 (bpf-path, bpf-verifier)
+        - kernel/bpf/core.c:1554-2417 (bpf-path, bpf-verifier)
+        - kernel/bpf/fixups.c:88-200 (bpf-path, bpf-verifier)
+        - kernel/bpf/liveness.c:61-218 (bpf-path, bpf-verifier)
+        - kernel/bpf/log.c:16-188 (bpf-path, bpf-verifier)
+      default_state: on in the evaluated baseline, and it can be turned off
+    commits:
+      - hash: f5bffecda951b59d0d3cdd616d68952abc52bc40
+        date: '2014-07-22'
+        description: 'net: filter: split filter.c into two files'
+      - hash: cd7df56ed3e60d046ddb3acd987778c00aa9ee33
+        date: '2016-09-21'
+        description: 'nfp: add BPF to NFP code translator'
+      - hash: 3007098494bec614fb55dee7bc0410bb7db5ad18
+        date: '2016-11-23'
+        description: 'cgroup: add support for eBPF programs'
+      - hash: 69b693f0aefa0ed521e8bd02260523b5ae446ad7
+        date: '2018-04-18'
+        description: 'bpf: btf: Introduce BPF Type Format (BTF)'
+      - hash: f8a8faceab9953ed074cd4125b31cc6a562237d8
+        date: '2026-04-12'
+        description: 'bpf: Move check_cfg() into cfg.c'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=2: on in the
+      evaluated baseline, and it can be turned off; switch: CONFIG_BPF_SYSCALL. S=2;
+      decisive property: nominal strength of this mechanism class; not assessed per
+      implementation. A=2: an in-tree option or subsystem. T_age=3, T_maintained=3
+      (111 substantive commits on the cited files between 2025-01-18 and
+      2026-07-18).
+    last_updated: '2026-07-21'
+  C5b.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - drivers/gpu/drm/vmwgfx/vmwgfx_binding.c:1017-1031 (heki)
+        - drivers/video/fbdev/nvidia/nv_hw.c:245-319 (heki)
+        - drivers/video/fbdev/riva/riva_hw.c:662-731 (heki)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 7a5cef0db479: 97 hits
+      in the evaluated target, 201 outside it).
+    last_updated: '2026-07-21'
+  C5b.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - arch/x86/boot/compressed/sev.c:18-326 (key-enclave, key-path)
+        - arch/x86/boot/startup/sev-shared.c:93-492 (key-enclave, key-path)
+        - arch/x86/coco/sev/core.c:10-75 (key-enclave, key-path)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 7a5cef0db479: 4252
+      hits in the evaluated target, 559 outside it).
+    last_updated: '2026-07-21'
+  C5c.1:
+    status: scored
+    P: 1
+    D: 2
+    S: 2
+    A: 2
+    T: 2
+    T_age: 3
+    T_maintained: 2
+    implementation:
+      status: present
+      config_options:
+        - 'CONFIG_AMD_IOMMU (on in the evaluated baseline: CONFIG_AMD_IOMMU=y in configs/kernel-x86_64-fedora-44.config:9711)'
+      source_files:
+        - arch/x86/events/amd/iommu.c:8-241 (iommu, iommu-path)
+        - drivers/crypto/bcm/spu.c:19-348 (iommu, iommu-path)
+        - drivers/crypto/bcm/spu.h:7-149 (iommu, iommu-path)
+        - drivers/crypto/bcm/spu2.c:7-656 (iommu, iommu-path)
+        - drivers/crypto/bcm/spum.h:7-63 (iommu, iommu-path)
+        - drivers/iommu/Kconfig:15-91 (iommu, iommu-path)
+        - drivers/iommu/amd/Kconfig:2-29 (iommu, iommu-path)
+        - drivers/iommu/amd/amd_iommu.h:21-28 (iommu, iommu-path)
+      default_state: on in the evaluated baseline, and it can be turned off
+    commits:
+      - hash: 7be6296fdd75f716f7348251433ea68c4b362cf3
+        date: '2013-06-05'
+        description: 'perf/x86/amd: AMD IOMMU Performance Counter PERF uncore PMU implementation'
+      - hash: 9d12ba86f818aa9cfe9f01b750336aa441f2ffa2
+        date: '2017-02-03'
+        description: 'crypto: brcm - Add Broadcom SPU driver'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=2: on in the
+      evaluated baseline, and it can be turned off; switch: CONFIG_AMD_IOMMU. S=2;
+      decisive property: nominal strength of this mechanism class; not assessed per
+      implementation. A=2: an in-tree option or subsystem. T_age=3, T_maintained=2
+      (3 substantive commits on the cited files between 2025-01-18 and 2026-07-18).
+    last_updated: '2026-07-21'
+  C5c.2:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - drivers/ata/ahci_xgene.c:143-196 (intra-kernel)
+        - drivers/ata/libahci.c:498-1120 (intra-kernel)
+        - drivers/ata/libata-core.c:210-437 (intra-kernel)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 7a5cef0db479: 414
+      hits in the evaluated target, 735 outside it).
+    last_updated: '2026-07-21'
+  C5c.3:
+    status: na
+    P: null
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: null
+    T_maintained: null
+    implementation:
+      status: not applicable
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      N/A: the mechanism requires mte, which the evaluated target (x86_64) does not
+      provide.
+    last_updated: '2026-07-21'
+  C5d.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - drivers/firmware/efi/capsule-loader.c:3-87 (microkernel)
+        - drivers/firmware/efi/capsule.c:3-48 (microkernel)
+        - drivers/firmware/efi/runtime-wrappers.c:100-542 (microkernel)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 3 presence/enablement probes at 7a5cef0db479: 1134
+      hits in the evaluated target, 179 outside it).
+    last_updated: '2026-07-21'
+  C5d.2:
+    status: scored
+    P: 1
+    D: 3
+    S: 2
+    A: 3
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options: []
+      source_files:
+        - include/linux/lsm_hooks.h:28-77 (compartment, compartment-path)
+        - include/uapi/linux/lsm.h:3-33 (compartment, compartment-path)
+        - security/Kconfig:170-271 (compartment, compartment-path)
+        - security/integrity/ima/ima_policy.c:119-418 (compartment, compartment-path)
+        - security/ipe/hooks.c:23-227 (compartment, compartment-path)
+        - security/lockdown/Kconfig:2-16 (compartment, compartment-path)
+        - security/lockdown/lockdown.c:16-80 (compartment, compartment-path)
+        - security/lsm_init.c:3-24 (compartment, compartment-path)
+      default_state: always on; no supported way to turn it off was found
+    commits:
+      - hash: 3323eec921efd815178a23107ab63588c605c0b2
+        date: '2009-02-04'
+        description: 'integrity: IMA as an integrity service provider'
+      - hash: 3c4ed7bdf5997d8020cbb8d4abbef2fcfb9f1284
+        date: '2015-05-02'
+        description: 'LSM: Split security.h'
+      - hash: f3b8788cde61b02f1e6c202f8fac4360e6adbafc
+        date: '2023-09-12'
+        description: 'LSM: Identify modules by more than name'
+      - hash: 52443cb60c356707df494910fa134bbb0a8b1a66
+        date: '2024-08-02'
+        description: 'ipe: add LSM hooks on execution and kernel read'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=3: always on;
+      no supported way to turn it off was found. S=2; decisive property: nominal
+      strength of this mechanism class; not assessed per implementation. A=3: part
+      of the core design. T_age=3, T_maintained=3 (21 substantive commits on the
+      cited files between 2025-01-18 and 2026-07-18).
+    last_updated: '2026-07-21'
+  C5e.1:
+    status: scored
+    P: 1
+    D: 1
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options:
+        - 'CONFIG_DETECT_HUNG_TASK (off in the evaluated baseline: not set in configs/kernel-x86_64-fedora-44.config:11977)'
+      source_files:
+        - arch/x86/include/asm/mce.h:8-158 (fault-path, fault-recover)
+        - arch/x86/kernel/cpu/mce/core.c:3-236 (fault-path, fault-recover)
+        - include/linux/watchdog.h:3-33 (fault-path, fault-recover)
+        - kernel/hung_task.c:3-85 (fault-path, fault-recover)
+        - kernel/panic.c:57-168 (fault-path, fault-recover)
+        - kernel/watchdog.c:7-222 (fault-path, fault-recover)
+        - kernel/watchdog_buddy.c:35-77 (fault-path, fault-recover)
+        - kernel/watchdog_perf.c:7-45 (fault-path, fault-recover)
+      default_state: off in the evaluated baseline, or protecting only what opts in
+    commits:
+      - hash: e162b39a368f0401e41b558f430c354d12a85b37
+        date: '2009-01-15'
+        description: 'softlockup: decouple hung tasks check from softlockup detection'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=1: off in the
+      evaluated baseline, or protecting only what opts in; switch:
+      CONFIG_DETECT_HUNG_TASK. S=2; decisive property: nominal strength of this
+      mechanism class; not assessed per implementation. A=2: an in-tree option or
+      subsystem. T_age=3, T_maintained=3 (73 substantive commits on the cited files
+      between 2025-01-18 and 2026-07-18).
+    last_updated: '2026-07-21'
+  C5e.2:
+    status: scored
+    P: 1
+    D: 2
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options:
+        - 'CONFIG_CFS_BANDWIDTH (on in the evaluated baseline: CONFIG_CFS_BANDWIDTH=y in configs/kernel-x86_64-fedora-44.config:234)'
+      source_files:
+        - block/bfq-iosched.c:3-1063 (cpu-budget, sched-path)
+        - block/bfq-iosched.h:145-327 (cpu-budget, sched-path)
+        - include/linux/sched.h:456-655 (cpu-budget, sched-path)
+        - kernel/sched/core.c:4483-9866 (cpu-budget, sched-path)
+        - kernel/sched/deadline.c:3-180 (cpu-budget, sched-path)
+        - kernel/sched/debug.c:330-363 (cpu-budget, sched-path)
+        - kernel/sched/fair.c:100-2963 (cpu-budget, sched-path)
+        - kernel/sched/rt.c:142-486 (cpu-budget, sched-path)
+      default_state: on in the evaluated baseline, and it can be turned off
+    commits:
+      - hash: aab03e05e8f7e26f51dee792beddcb5cca9215a5
+        date: '2013-11-28'
+        description: 'sched/deadline: Add SCHED_DEADLINE structures & implementation'
+      - hash: aee69d78dec0ffdf82e35d57c626e80dddc314d5
+        date: '2017-04-19'
+        description: 'block, bfq: introduce the BFQ-v0 I/O scheduler as an extra scheduler'
+      - hash: ea25da48086d3bbebf3a2eeff387ea00ed96f5c4
+        date: '2017-04-19'
+        description: 'block, bfq: split bfq-iosched.c into multiple source files'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=2: on in the
+      evaluated baseline, and it can be turned off; switch: CONFIG_CFS_BANDWIDTH.
+      S=2; decisive property: nominal strength of this mechanism class; not assessed
+      per implementation. A=2: an in-tree option or subsystem. T_age=3,
+      T_maintained=3 (236 substantive commits on the cited files between 2025-01-18
+      and 2026-07-18).
+    last_updated: '2026-07-21'
+  C5e.3:
+    status: scored
+    P: 1
+    D: 2
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options:
+        - 'CONFIG_CGROUPS (on in the evaluated baseline: CONFIG_CGROUPS=y in configs/kernel-x86_64-fedora-44.config:223)'
+      source_files:
+        - block/bfq-cgroup.c:8-721 (quota, quota-path)
+        - block/blk-cgroup.c:3-82 (quota, quota-path)
+        - block/blk-cgroup.h:5-128 (quota, quota-path)
+        - fs/ceph/quota.c:3-321 (quota, quota-path)
+        - fs/gfs2/quota.c:8-18 (quota, quota-path)
+        - fs/ntfs/quota.c:3-49 (quota, quota-path)
+        - fs/ocfs2/quota.h:3-30 (quota, quota-path)
+        - fs/ocfs2/quota_global.c:3-40 (quota, quota-path)
+      default_state: on in the evaluated baseline, and it can be turned off
+    commits:
+      - hash: b3b94faa5fe5968827ba0640ee9fba4b3e7f736e
+        date: '2006-01-16'
+        description: '[GFS2] The core of GFS2'
+      - hash: 31e4c28d95e64f2d5d3c497a3ecf37c62de635b4
+        date: '2009-12-03'
+        description: 'blkio: Introduce blkio controller cgroup interface'
+      - hash: ea25da48086d3bbebf3a2eeff387ea00ed96f5c4
+        date: '2017-04-19'
+        description: 'block, bfq: split bfq-iosched.c into multiple source files'
+      - hash: fb18a57568c2b84cd611e242c0f6fa97b45e4907
+        date: '2018-01-05'
+        description: 'ceph: quota: add initial infrastructure to support cephfs quotas'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=2: on in the
+      evaluated baseline, and it can be turned off; switch: CONFIG_CGROUPS. S=2;
+      decisive property: nominal strength of this mechanism class; not assessed per
+      implementation. A=2: an in-tree option or subsystem. T_age=3, T_maintained=3
+      (28 substantive commits on the cited files between 2025-01-18 and 2026-07-18).
+    last_updated: '2026-07-21'
+  C6.1:
+    status: scored
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: absent
+      config_options: []
+      source_files:
+        - fs/btrfs/verity.c:11-560 (secure-boot, secure-boot-path)
+        - fs/verity/signature.c:9-72 (secure-boot, secure-boot-path)
+        - include/linux/fsverity.h:3-145 (secure-boot, secure-boot-path)
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=0: the matches in the evaluated target were examined and do not implement
+      this mechanism (searched 2 presence/enablement probes at 7a5cef0db479: 2934
+      hits in the evaluated target, 470 outside it).
+    last_updated: '2026-07-21'
+  C6.2:
+    status: scored
+    P: 1
+    D: 2
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options:
+        - 'CONFIG_IMA (on in the evaluated baseline: CONFIG_IMA=y in configs/kernel-x86_64-fedora-44.config:11269)'
+      source_files:
+        - security/integrity/ima/Kconfig:4-33 (measured-boot, measured-path)
+        - security/integrity/ima/Makefile:4-12 (measured-boot, measured-path)
+        - security/integrity/ima/ima.h:9-66 (measured-boot, measured-path)
+        - security/integrity/ima/ima_api.c:19-188 (measured-boot, measured-path)
+        - security/integrity/ima/ima_appraise.c:15-54 (measured-boot, measured-path)
+        - security/integrity/ima/ima_main.c:14-51 (measured-boot, measured-path)
+        - security/integrity/ima/ima_policy.c:6-77 (measured-boot, measured-path)
+        - security/integrity/ima/ima_template.c:13-25 (measured-boot, measured-path)
+      default_state: on in the evaluated baseline, and it can be turned off
+    commits:
+      - hash: 3323eec921efd815178a23107ab63588c605c0b2
+        date: '2009-02-04'
+        description: 'integrity: IMA as an integrity service provider'
+      - hash: 2fe5d6def1672ae6635dd71867bf36dcfaa7434b
+        date: '2012-02-13'
+        description: 'ima: integrity appraisal extension'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=2: on in the
+      evaluated baseline, and it can be turned off; switch: CONFIG_IMA. S=2;
+      decisive property: nominal strength of this mechanism class; not assessed per
+      implementation. A=2: an in-tree option or subsystem. T_age=3, T_maintained=3
+      (17 substantive commits on the cited files between 2025-01-18 and 2026-07-18).
+    last_updated: '2026-07-21'
+  C6.3:
+    status: scored
+    P: 1
+    D: 1
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options:
+        - 'CONFIG_MODULE_SIG_FORCE (off in the evaluated baseline: not set in configs/kernel-x86_64-fedora-44.config:1091)'
+      source_files:
+        - fs/btrfs/verity.c:11-54 (code-signing, signing-path)
+        - fs/verity/Kconfig:5-27 (code-signing, signing-path)
+        - fs/verity/enable.c:30-253 (code-signing, signing-path)
+        - fs/verity/fsverity_private.h:3-39 (code-signing, signing-path)
+        - fs/verity/open.c:3-76 (code-signing, signing-path)
+        - fs/verity/pagecache.c:7-33 (code-signing, signing-path)
+        - fs/verity/signature.c:9-72 (code-signing, signing-path)
+        - fs/verity/verify.c:39-199 (code-signing, signing-path)
+      default_state: off in the evaluated baseline, or protecting only what opts in
+    commits:
+      - hash: 3fda4c617e84c21c8a03b7cc2b3dbfe6c6461592
+        date: '2019-07-22'
+        description: 'fs-verity: implement FS_IOC_ENABLE_VERITY ioctl'
+      - hash: 671e67b47e9fffd12c8f69eda853a202cb5b3fc5
+        date: '2019-07-22'
+        description: 'fs-verity: add Kconfig and the helper functions for hashing'
+      - hash: fd2d1acfcadfe2e42567afaec5e989b38061a7d2
+        date: '2019-07-22'
+        description: 'fs-verity: add the hook for file ->open()'
+      - hash: 146054090b0859b28fc39015c7704ccc3c3a347f
+        date: '2021-06-30'
+        description: 'btrfs: initial fsverity support'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=1: off in the
+      evaluated baseline, or protecting only what opts in; switch:
+      CONFIG_MODULE_SIG_FORCE. S=2; decisive property: nominal strength of this
+      mechanism class; not assessed per implementation. A=2: an in-tree option or
+      subsystem. T_age=3, T_maintained=3 (22 substantive commits on the cited files
+      between 2025-01-18 and 2026-07-18).
+    last_updated: '2026-07-21'
+  C6.4:
+    status: scored
+    P: 1
+    D: 1
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options:
+        - boot parameter lockdown (security/lockdown/lockdown.c:53)
+      source_files:
+        - security/lockdown/Kconfig:1-13 (integrity-path, runtime-integrity)
+        - security/lockdown/lockdown.c:53-159 (integrity-path, runtime-integrity)
+        - drivers/crypto/caam/caamalg_desc.c:54-632 (runtime-integrity)
+        - drivers/gpu/drm/xe/xe_guard.h:14-65 (runtime-integrity)
+        - drivers/gpu/drm/xe/xe_sriov_pf.c:179-207 (runtime-integrity)
+        - drivers/mtd/chips/cfi_cmdset_0002.c:14-1153 (runtime-integrity)
+        - include/linux/security.h:104-125 (runtime-integrity)
+        - kernel/debug/kdb/kdb_main.c:152-161 (runtime-integrity)
+      default_state: off in the evaluated baseline, or protecting only what opts in
+    commits:
+      - hash: 8cea7b66b821fd914aa26a2af156604f9ef5f709
+        date: '2016-11-22'
+        description: 'crypto: caam - refactor encryption descriptors generation'
+      - hash: 000d388ed3bbed745f366ce71b2bb7c2ee70f449
+        date: '2019-08-19'
+        description: 'security: Add a static lockdown policy LSM'
+      - hash: 146e4384956926d95c7636020adb5c4949c690da
+        date: '2024-04-04'
+        description: 'drm/xe: Add proper detection of the SR-IOV PF mode'
+      - hash: 387aba39b7be9e4b7fbacb04f22d8bb40be51a34
+        date: '2025-11-09'
+        description: 'drm/xe/pf: Allow to lockdown the PF using custom guard'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=1: off in the
+      evaluated baseline, or protecting only what opts in; switch: boot parameter
+      lockdown (security/lockdown/lockdown.c:53). S=2; decisive property: nominal
+      strength of this mechanism class; not assessed per implementation. A=2: an
+      in-tree option or subsystem. T_age=3, T_maintained=3 (18 substantive commits
+      on the cited files between 2025-01-18 and 2026-07-18).
+    last_updated: '2026-07-21'
+  C6.5:
+    status: scored
+    P: 1
+    D: 2
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options:
+        - 'CONFIG_FS_VERITY (on in the evaluated baseline: CONFIG_FS_VERITY=y in configs/kernel-x86_64-fedora-44.config:10857)'
+      source_files:
+        - fs/btrfs/verity.c:11-54 (exec-integrity, exec-integrity-path)
+        - fs/ext4/verity.c:3-175 (exec-integrity, exec-integrity-path)
+        - fs/verity/Kconfig:3-21 (exec-integrity, exec-integrity-path)
+        - fs/verity/enable.c:22-69 (exec-integrity, exec-integrity-path)
+        - fs/verity/fsverity_private.h:3-39 (exec-integrity, exec-integrity-path)
+        - fs/verity/open.c:3-73 (exec-integrity, exec-integrity-path)
+        - fs/verity/pagecache.c:7-33 (exec-integrity, exec-integrity-path)
+        - fs/verity/signature.c:9-72 (exec-integrity, exec-integrity-path)
+      default_state: on in the evaluated baseline, and it can be turned off
+    commits:
+      - hash: 3fda4c617e84c21c8a03b7cc2b3dbfe6c6461592
+        date: '2019-07-22'
+        description: 'fs-verity: implement FS_IOC_ENABLE_VERITY ioctl'
+      - hash: 671e67b47e9fffd12c8f69eda853a202cb5b3fc5
+        date: '2019-07-22'
+        description: 'fs-verity: add Kconfig and the helper functions for hashing'
+      - hash: c93d8f88580921c84d2213161ef3c22560511b84
+        date: '2019-07-22'
+        description: 'ext4: add basic fs-verity support'
+      - hash: 146054090b0859b28fc39015c7704ccc3c3a347f
+        date: '2021-06-30'
+        description: 'btrfs: initial fsverity support'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=2: on in the
+      evaluated baseline, and it can be turned off; switch: CONFIG_FS_VERITY. S=2;
+      decisive property: nominal strength of this mechanism class; not assessed per
+      implementation. A=2: an in-tree option or subsystem. T_age=3, T_maintained=3
+      (24 substantive commits on the cited files between 2025-01-18 and 2026-07-18).
+      Effective strength is capped at 1 by its prerequisite C6.1 (absent).
+    last_updated: '2026-07-21'
+  C7a.1:
+    status: scored
+    P: 1
+    D: 2
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options:
+        - 'CONFIG_MITIGATION_SPECTRE_V1 (on in the evaluated baseline: CONFIG_MITIGATION_SPECTRE_V1=y in configs/kernel-x86_64-fedora-44.config:622)'
+      source_files:
+        - include/linux/nospec.h:14-42 (spectre-v1, v1-path)
+        - arch/x86/kvm/x86.c:1562-4345 (spectre-v1)
+        - drivers/hid/usbhid/hiddev.c:26-515 (spectre-v1)
+        - drivers/media/usb/pvrusb2/pvrusb2-ctrl.c:283-462 (spectre-v1)
+        - drivers/misc/altera-stapl/altera.c:1981-2022 (spectre-v1)
+        - drivers/net/ethernet/microchip/lan743x_main.c:3810-3861 (spectre-v1)
+        - drivers/net/usb/lan78xx.c:4889-4964 (spectre-v1)
+        - drivers/net/wireless/ath/ath9k/ar9003_phy.c:377-421 (spectre-v1)
+      default_state: on in the evaluated baseline, and it can be turned off
+    commits:
+      - hash: 043405e10001fe7aae60c46a57189515f13a6468
+        date: '2007-10-10'
+        description: 'KVM: Move x86 msr handling to new files x86.[ch]'
+      - hash: fa766c9be58bd872784b081074a7d15a3ce61c5f
+        date: '2011-01-25'
+        description: '[media] Altera FPGA firmware download module'
+      - hash: f3804203306e098dae9ca51540fcd5eb700d7f40
+        date: '2018-01-29'
+        description: 'array_index_nospec: Sanitize speculative array de-references'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=2: on in the
+      evaluated baseline, and it can be turned off; switch:
+      CONFIG_MITIGATION_SPECTRE_V1. S=2; decisive property: nominal strength of this
+      mechanism class; not assessed per implementation. A=2: an in-tree option or
+      subsystem. T_age=3, T_maintained=3 (224 substantive commits on the cited files
+      between 2025-01-18 and 2026-07-18).
+    last_updated: '2026-07-21'
+  C7a.2:
+    status: scored
+    P: 1
+    D: 2
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options:
+        - 'CONFIG_MITIGATION_RETPOLINE (on in the evaluated baseline: CONFIG_MITIGATION_RETPOLINE=y in configs/kernel-x86_64-fedora-44.config:605)'
+      source_files:
+        - arch/x86/include/asm/nospec-branch.h:17-243 (spectre-v2, v2-path)
+        - arch/x86/kernel/cpu/bugs.c:65-128 (spectre-v2, v2-path)
+        - arch/x86/lib/retpoline.S:27-287 (spectre-v2, v2-path)
+        - arch/x86/Kconfig:1773-2506 (spectre-v2)
+        - arch/x86/include/asm/cpufeatures.h:196-213 (spectre-v2)
+        - arch/x86/include/asm/msr-index.h:29-77 (spectre-v2)
+        - arch/x86/kernel/alternative.c:872-1012 (spectre-v2)
+        - arch/x86/kernel/cpu/common.c:981-1268 (spectre-v2)
+      default_state: on in the evaluated baseline, and it can be turned off
+    commits:
+      - hash: 1353ebb4b48151e3810d9a60449edd43a90ea3c3
+        date: '2007-05-02'
+        description: '[PATCH] i386: Clean up asm-i386/bugs.h'
+      - hash: e279b6c1d329e50b766bce96aacc197eae8a053b
+        date: '2007-11-06'
+        description: 'x86: start unification of arch/x86/Kconfig.*'
+      - hash: cd4d09ec6f6c12a2cc3db5b7d8876a325a53545b
+        date: '2016-01-26'
+        description: 'x86/cpufeature: Carve out X86_FEATURE_*'
+      - hash: 76b043848fd22dbf7f8bf3a1452f8c70d557b860
+        date: '2018-01-11'
+        description: 'x86/retpoline: Add initial retpoline support'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=2: on in the
+      evaluated baseline, and it can be turned off; switch:
+      CONFIG_MITIGATION_RETPOLINE. S=2; decisive property: nominal strength of this
+      mechanism class; not assessed per implementation. A=2: an in-tree option or
+      subsystem. T_age=3, T_maintained=3 (233 substantive commits on the cited files
+      between 2025-01-18 and 2026-07-18).
+    last_updated: '2026-07-21'
+  C7a.3:
+    status: scored
+    P: 1
+    D: 2
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options:
+        - 'CONFIG_MITIGATION_SSB (on in the evaluated baseline: CONFIG_MITIGATION_SSB=y in configs/kernel-x86_64-fedora-44.config:625)'
+      source_files:
+        - arch/x86/include/asm/cpufeatures.h:201-347 (ssb)
+        - arch/x86/kernel/cpu/bugs.c:120-200 (ssb)
+        - arch/x86/kernel/process.c:570-619 (ssb)
+        - arch/x86/kvm/svm/svm.c:2870-5510 (ssb)
+        - tools/arch/x86/include/asm/cpufeatures.h:201-347 (ssb)
+        - arch/x86/include/asm/msr-index.h:76-673 (ssb)
+        - arch/x86/kernel/cpu/amd.c:454-471 (ssb)
+        - arch/x86/kvm/cpuid.c:830-1202 (ssb)
+      default_state: on in the evaluated baseline, and it can be turned off
+    commits:
+      - hash: 6aa8b732ca01c3d7a54e93f4d701b8aabbe60fb7
+        date: '2006-12-10'
+        description: '[PATCH] kvm: userspace interface'
+      - hash: 1353ebb4b48151e3810d9a60449edd43a90ea3c3
+        date: '2007-05-02'
+        description: '[PATCH] i386: Clean up asm-i386/bugs.h'
+      - hash: 61c4628b538608c1a85211ed8438136adfeb9a95
+        date: '2008-03-10'
+        description: 'x86, fpu: split FPU state from task struct - v5'
+      - hash: cd4d09ec6f6c12a2cc3db5b7d8876a325a53545b
+        date: '2016-01-26'
+        description: 'x86/cpufeature: Carve out X86_FEATURE_*'
+      - hash: 7d7d1bf1d1dabe435ef50efb051724b8664749cb
+        date: '2016-07-11'
+        description: 'perf bench: Copy kernel files needed to build mem{cpy,set} x86_64 benchmarks'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=2: on in the
+      evaluated baseline, and it can be turned off; switch: CONFIG_MITIGATION_SSB.
+      S=2; decisive property: nominal strength of this mechanism class; not assessed
+      per implementation. A=2: an in-tree option or subsystem. T_age=3,
+      T_maintained=3 (318 substantive commits on the cited files between 2025-01-18
+      and 2026-07-18).
+    last_updated: '2026-07-21'
+  C7a.4:
+    status: scored
+    P: 1
+    D: 2
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options:
+        - 'CONFIG_MITIGATION_SLS (on in the evaluated baseline: CONFIG_MITIGATION_SLS=y in configs/kernel-x86_64-fedora-44.config:613)'
+      source_files:
+        - drivers/md/dm-vdo/indexer/index-layout.c:222-232 (sls)
+        - drivers/thunderbolt/xdomain.c:510-1282 (sls)
+        - include/uapi/linux/pci_regs.h:547-552 (sls)
+        - arch/x86/Kconfig:2391-2560 (sls)
+        - arch/x86/lib/retpoline.S:329-354 (sls)
+        - scripts/generate_rust_target.rs:219-225 (sls)
+        - tools/objtool/check.c:1423-5052 (sls)
+        - arch/x86/include/asm/linkage.h:47-59 (sls)
+      default_state: on in the evaluated baseline, and it can be turned off
+    commits:
+      - hash: e279b6c1d329e50b766bce96aacc197eae8a053b
+        date: '2007-11-06'
+        description: 'x86: start unification of arch/x86/Kconfig.*'
+      - hash: d1ff70241a275133e1a0258b7c23588b122276c8
+        date: '2017-10-02'
+        description: 'thunderbolt: Add support for XDomain discovery protocol'
+      - hash: 76b043848fd22dbf7f8bf3a1452f8c70d557b860
+        date: '2018-01-11'
+        description: 'x86/retpoline: Add initial retpoline support'
+      - hash: b46d79bdb82aa12bf1101c1a38f0233cefe94cb1
+        date: '2023-11-16'
+        description: 'dm vdo: add deduplication index storage interface'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=2: on in the
+      evaluated baseline, and it can be turned off; switch: CONFIG_MITIGATION_SLS.
+      S=2; decisive property: nominal strength of this mechanism class; not assessed
+      per implementation. A=2: an in-tree option or subsystem. T_age=3,
+      T_maintained=3 (124 substantive commits on the cited files between 2025-01-18
+      and 2026-07-18).
+    last_updated: '2026-07-21'
+  C7b.1:
+    status: xref
+    P: 0
+    D: 0
+    S: 0
+    A: 0
+    T: 0
+    T_age: 0
+    T_maintained: 0
+    implementation:
+      status: null
+      config_options: []
+      source_files: []
+      default_state: null
+    commits: []
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: 'xref: scored under C3b.1; not counted here.'
+    last_updated: '2026-07-21'
+  C7b.2:
+    status: scored
+    P: 1
+    D: 2
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options:
+        - 'CONFIG_MITIGATION_L1TF (on in the evaluated baseline: CONFIG_MITIGATION_L1TF=y in configs/kernel-x86_64-fedora-44.config:620)'
+      source_files:
+        - arch/x86/include/asm/pgtable.h:252-744 (l1tf)
+        - arch/x86/kernel/cpu/bugs.c:142-2762 (l1tf)
+        - arch/x86/kvm/vmx/vmx.c:235-257 (l1tf)
+        - arch/x86/kvm/x86.c:290-3995 (l1tf)
+        - arch/x86/kvm/mmu/spte.c:447-537 (l1tf)
+        - arch/x86/include/asm/pgtable-invert.h:16-34 (l1tf)
+        - arch/x86/mm/mmap.c:222-235 (l1tf)
+        - arch/x86/Kconfig:2628-2635 (l1tf)
+      default_state: on in the evaluated baseline, and it can be turned off
+    commits:
+      - hash: 6aa8b732ca01c3d7a54e93f4d701b8aabbe60fb7
+        date: '2006-12-10'
+        description: '[PATCH] kvm: userspace interface'
+      - hash: 1353ebb4b48151e3810d9a60449edd43a90ea3c3
+        date: '2007-05-02'
+        description: '[PATCH] i386: Clean up asm-i386/bugs.h'
+      - hash: 043405e10001fe7aae60c46a57189515f13a6468
+        date: '2007-10-10'
+        description: 'KVM: Move x86 msr handling to new files x86.[ch]'
+      - hash: 5a9624affe7c7498fb395879d9bb613628e89e60
+        date: '2020-10-16'
+        description: 'KVM: mmu: extract spte.h and spte.c'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=2: on in the
+      evaluated baseline, and it can be turned off; switch: CONFIG_MITIGATION_L1TF.
+      S=2; decisive property: nominal strength of this mechanism class; not assessed
+      per implementation. A=2: an in-tree option or subsystem. T_age=3,
+      T_maintained=3 (441 substantive commits on the cited files between 2025-01-18
+      and 2026-07-18).
+    last_updated: '2026-07-21'
+  C7c.1:
+    status: scored
+    P: 1
+    D: 2
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options:
+        - 'CONFIG_MITIGATION_MDS (on in the evaluated baseline: CONFIG_MITIGATION_MDS=y in configs/kernel-x86_64-fedora-44.config:617)'
+      source_files:
+        - arch/x86/Kconfig:2564-2595 (mds)
+        - arch/x86/include/asm/cpufeatures.h:90-550 (mds)
+        - arch/x86/include/asm/msr-index.h:140-215 (mds)
+        - arch/x86/include/asm/nospec-branch.h:305-318 (mds)
+        - arch/x86/kernel/cpu/bugs.c:234-273 (mds)
+        - arch/x86/kernel/cpu/common.c:1263-1277 (mds)
+        - arch/x86/kernel/cpu/tsx.c:34-189 (mds)
+        - arch/x86/kvm/vmx/vmx.c:503-518 (mds)
+      default_state: on in the evaluated baseline, and it can be turned off
+    commits:
+      - hash: 1353ebb4b48151e3810d9a60449edd43a90ea3c3
+        date: '2007-05-02'
+        description: '[PATCH] i386: Clean up asm-i386/bugs.h'
+      - hash: e279b6c1d329e50b766bce96aacc197eae8a053b
+        date: '2007-11-06'
+        description: 'x86: start unification of arch/x86/Kconfig.*'
+      - hash: cd4d09ec6f6c12a2cc3db5b7d8876a325a53545b
+        date: '2016-01-26'
+        description: 'x86/cpufeature: Carve out X86_FEATURE_*'
+      - hash: 76b043848fd22dbf7f8bf3a1452f8c70d557b860
+        date: '2018-01-11'
+        description: 'x86/retpoline: Add initial retpoline support'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=2: on in the
+      evaluated baseline, and it can be turned off; switch: CONFIG_MITIGATION_MDS.
+      S=2; decisive property: nominal strength of this mechanism class; not assessed
+      per implementation. A=2: an in-tree option or subsystem. T_age=3,
+      T_maintained=3 (257 substantive commits on the cited files between 2025-01-18
+      and 2026-07-18).
+    last_updated: '2026-07-21'
+  C7c.2:
+    status: scored
+    P: 1
+    D: 2
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options:
+        - 'CONFIG_SCHED_CORE (on in the evaluated baseline: CONFIG_SCHED_CORE=y in configs/kernel-x86_64-fedora-44.config:155)'
+      source_files:
+        - arch/x86/kernel/cpu/bugs.c:96-173 (stibp)
+        - kernel/cpu.c:611-640 (stibp)
+        - kernel/sched/ext.c:1296-3281 (stibp)
+        - tools/sched_ext/scx_qmap.bpf.c:105-330 (stibp)
+        - kernel/sched/core_sched.c:4-67 (stibp)
+        - include/linux/cpu.h:205-229 (stibp)
+        - include/linux/cpu_smt.h:14-28 (stibp)
+        - kernel/Kconfig.preempt:151-165 (stibp)
+      default_state: on in the evaluated baseline, and it can be turned off
+    commits:
+      - hash: 1353ebb4b48151e3810d9a60449edd43a90ea3c3
+        date: '2007-05-02'
+        description: '[PATCH] i386: Clean up asm-i386/bugs.h'
+      - hash: 6e33cad0af49336952e5541464bd02f5b5fd433e
+        date: '2021-03-26'
+        description: 'sched: Trivial core scheduling cookie management'
+      - hash: 2a52ca7c98960aafb0eca9ef96b2d0c932171357
+        date: '2024-06-18'
+        description: 'sched_ext: Add scx_simple and scx_example_qmap example schedulers'
+      - hash: f0e1a0643a59bf1f922fa209cec86a170b784f3f
+        date: '2024-06-18'
+        description: 'sched_ext: Implement BPF extensible scheduler class'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=2: on in the
+      evaluated baseline, and it can be turned off; switch: CONFIG_SCHED_CORE. S=2;
+      decisive property: nominal strength of this mechanism class; not assessed per
+      implementation. A=2: an in-tree option or subsystem. T_age=3, T_maintained=3
+      (453 substantive commits on the cited files between 2025-01-18 and
+      2026-07-18).
+    last_updated: '2026-07-21'
+  C7d.1:
+    status: scored
+    P: 1
+    D: 2
+    S: 2
+    A: 2
+    T: 3
+    T_age: 3
+    T_maintained: 3
+    implementation:
+      status: present
+      config_options:
+        - 'CONFIG_RESCTRL_FS (on in the evaluated baseline: CONFIG_RESCTRL_FS=y in configs/kernel-x86_64-fedora-44.config:11017)'
+      source_files:
+        - arch/x86/kernel/cpu/resctrl/core.c:3-142 (time-protection, timeprot-path)
+        - arch/x86/kernel/cpu/resctrl/intel_aet.c:3-63 (time-protection, timeprot-path)
+        - arch/x86/kernel/cpu/resctrl/monitor.c:3-355 (time-protection, timeprot-path)
+        - fs/resctrl/monitor.c:3-236 (time-protection, timeprot-path)
+        - fs/resctrl/pseudo_lock.c:3-601 (time-protection, timeprot-path)
+        - fs/resctrl/rdtgroup.c:3-896 (time-protection, timeprot-path)
+        - include/linux/resctrl.h:12-209 (time-protection, timeprot-path)
+        - fs/resctrl/internal.h:5-206 (time-protection, timeprot-path)
+      default_state: on in the evaluated baseline, and it can be turned off
+    commits:
+      - hash: 78e99b4a2b9afb1c304259fcd4a1c71ca97e3acd
+        date: '2016-10-22'
+        description: 'x86/intel_rdt: Add CONFIG, Makefile, and basic initialization'
+      - hash: 6a445edce657810992594c7b9e679219aaf78ad9
+        date: '2017-07-25'
+        description: 'x86/intel_rdt/cqm: Add RDT monitoring initialization'
+      - hash: bff70402d6d67843fe319338e4c56e1cba13fbd8
+        date: '2025-05-15'
+        description: 'fs/resctrl: Add boiler plate for external resctrl code'
+      - hash: 1fb2daa60de640efb13f907d43d72d28763f696c
+        date: '2026-01-08'
+        description: 'x86/resctrl: Discover hardware telemetry events'
+    discussions: []
+    references: []
+    bypass_references: []
+    fork_notes: null
+    rationale: |
+      P=1: implemented in the evaluated target (see source_files). D=2: on in the
+      evaluated baseline, and it can be turned off; switch: CONFIG_RESCTRL_FS. S=2;
+      decisive property: nominal strength of this mechanism class; not assessed per
+      implementation. A=2: an in-tree option or subsystem. T_age=3, T_maintained=3
+      (100 substantive commits on the cited files between 2025-01-18 and
+      2026-07-18).
+    last_updated: '2026-07-21'

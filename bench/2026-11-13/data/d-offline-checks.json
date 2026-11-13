@@ -1,0 +1,220 @@
+[
+ {
+  "baseline": {
+   "boards/nordic/nrf52840dk/Cargo.toml": "cargo manifest"
+  },
+  "interim_d": {
+   "match": 11,
+   "pct": 91.7,
+   "rows": 12
+  },
+  "interim_flips": 0,
+  "os": "tock",
+  "recall": {
+   "match": 0,
+   "pct": null,
+   "rows": 0
+  },
+  "state": {
+   "match": 0,
+   "pct": null,
+   "rows": 0
+  }
+ },
+ {
+  "baseline": {
+   "configs/AARCH64_zynqmp_verified.cmake": "cmake cache script"
+  },
+  "interim_d": {
+   "match": 4,
+   "pct": 80.0,
+   "rows": 5
+  },
+  "interim_flips": 0,
+  "os": "sel4",
+  "recall": {
+   "match": 1,
+   "pct": 100.0,
+   "rows": 1
+  },
+  "state": {
+   "match": 2,
+   "pct": 100.0,
+   "rows": 2
+  }
+ },
+ {
+  "baseline": {
+   "bench/baselines/zephyr.conf": "configuration fragment"
+  },
+  "interim_d": {
+   "match": 11,
+   "pct": 55.0,
+   "rows": 20
+  },
+  "interim_flips": 0,
+  "os": "zephyr",
+  "recall": {
+   "match": 15,
+   "pct": 83.3,
+   "rows": 18
+  },
+  "state": {
+   "match": 16,
+   "pct": 72.7,
+   "rows": 22
+  }
+ },
+ {
+  "baseline": {
+   "sys/amd64/conf/GENERIC": "machine file"
+  },
+  "interim_d": {
+   "match": 23,
+   "pct": 74.2,
+   "rows": 31
+  },
+  "interim_flips": 0,
+  "os": "freebsd",
+  "recall": {
+   "match": 10,
+   "pct": 62.5,
+   "rows": 16
+  },
+  "state": {
+   "match": 20,
+   "pct": 87.0,
+   "rows": 23
+  }
+ },
+ {
+  "baseline": {
+   "configs/kernel-x86_64-fedora-44.config": "full configuration"
+  },
+  "interim_d": {
+   "match": 42,
+   "pct": 77.8,
+   "rows": 54
+  },
+  "interim_flips": 2,
+  "os": "linux",
+  "recall": {
+   "match": 46,
+   "pct": 90.2,
+   "rows": 51
+  },
+  "state": {
+   "match": 45,
+   "pct": 86.5,
+   "rows": 52
+  }
+ },
+ {
+  "baseline": {
+   "sys/arch/amd64/conf/GENERIC": "machine file"
+  },
+  "interim_d": {
+   "match": 16,
+   "pct": 69.6,
+   "rows": 23
+  },
+  "interim_flips": 2,
+  "os": "netbsd",
+  "recall": {
+   "match": 9,
+   "pct": 56.2,
+   "rows": 16
+  },
+  "state": {
+   "match": 23,
+   "pct": 85.2,
+   "rows": 27
+  }
+ },
+ {
+  "baseline": {
+   "sys/arch/amd64/conf/GENERIC": "machine file"
+  },
+  "interim_d": {
+   "match": 16,
+   "pct": 59.3,
+   "rows": 27
+  },
+  "interim_flips": 2,
+  "os": "openbsd",
+  "recall": {
+   "match": 2,
+   "pct": 33.3,
+   "rows": 6
+  },
+  "state": {
+   "match": 3,
+   "pct": 75.0,
+   "rows": 4
+  }
+ },
+ {
+  "baseline": {},
+  "interim_d": {
+   "match": 15,
+   "pct": 55.6,
+   "rows": 27
+  },
+  "interim_flips": 2,
+  "os": "fuchsia",
+  "recall": {
+   "match": 0,
+   "pct": null,
+   "rows": 0
+  },
+  "state": {
+   "match": 0,
+   "pct": null,
+   "rows": 0
+  }
+ },
+ {
+  "baseline": {
+   "bench/baselines/nuttx.conf": "configuration fragment"
+  },
+  "interim_d": {
+   "match": 7,
+   "pct": 87.5,
+   "rows": 8
+  },
+  "interim_flips": 0,
+  "os": "nuttx",
+  "recall": {
+   "match": 4,
+   "pct": 57.1,
+   "rows": 7
+  },
+  "state": {
+   "match": 14,
+   "pct": 82.4,
+   "rows": 17
+  }
+ },
+ {
+  "baseline": {
+   "Cargo.toml": "cargo manifest"
+  },
+  "interim_d": {
+   "match": 8,
+   "pct": 80.0,
+   "rows": 10
+  },
+  "interim_flips": 0,
+  "os": "redox",
+  "recall": {
+   "match": 0,
+   "pct": null,
+   "rows": 0
+  },
+  "state": {
+   "match": 0,
+   "pct": null,
+   "rows": 0
+  }
+ }
+]
