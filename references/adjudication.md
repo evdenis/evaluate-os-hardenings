@@ -10,8 +10,8 @@ three kinds of packet:
 - a **mechanism**: does something in the evaluated target meet the catalogue's
   definition of it;
 - a **default state** (`D-…`), for a mechanism that may be present: which of
-  the switches the program found controls it, is the mechanism on given the
-  state shown, and does it still need an opt-in.
+  the build options and run-time settings the program found controls it, and
+  is the mechanism on given the state shown.
 
 Nobody assigns a score. D is computed from the default-state answers by a
 fixed table; the state of every option in the evaluated baseline is looked up
@@ -64,12 +64,11 @@ in `evalos/rules.py` together, and measure stability again afterwards.
 
 - **Fact** — the surface is absent only if every vote says `no`.
 - **Presence** — the majority. An even split falls back on the rule's proposal.
-- **D** — per vote: 1 if the mechanism protects only what opts in; 3 if no
-  switch controls it; otherwise 2 if it is active in the baseline and 1 if
-  not. Then the median over the votes (the lower one of two). Two ceilings
-  from the rubric are catalogue fields (`default_cap` in `probes/generic.yaml`):
-  a hardware-gated mechanism and a per-process facility score at most 2, and
-  for the latter the opt-in answer is ignored.
+- **D** — per vote: 3 if no switch controls it; otherwise 2 if it is active
+  in the baseline and 1 if not. Then the median over the votes (the lower one
+  of two). Two ceilings from the rubric are catalogue fields (`default_cap` in
+  `probes/generic.yaml`): a hardware-gated mechanism and a per-process
+  facility score at most 2.
 - **S** — the catalogue's nominal value. **A** — from D. **T** — from history.
 - **N/A** — a mechanism is not applicable when its surface fact is `no`,
   whatever was voted on it.
