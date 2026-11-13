@@ -100,8 +100,10 @@ itself prompted (below). Six votes each; runs of three compared as before.
 - **Single-vote runs are worse on large kernels** than on small ones: worst
   pair 85.6% on OpenBSD and 87.4% on NetBSD, with `H_total` differing by up to
   0.14.
-- **D is the weak dimension here.** It agrees on 26–42% of rows, below a
-  constant 2 (which would give 51% pooled over all kernels). The references
+- **D is the weak dimension here.** It agrees on 26–42% of rows. Pooled over
+  the eight kernels measured before the toolchain fix, the votes agreed on 46%
+  of rows and a constant 2 on 51%; on the small kernels alone the votes are
+  far better than the constant. The references
   score D under a named baseline — a distribution configuration for Linux,
   `GENERIC` for the BSDs — and the run sees only what the source declares.
   With no default shown the answer is "off" (D=1), and with no switch in the
