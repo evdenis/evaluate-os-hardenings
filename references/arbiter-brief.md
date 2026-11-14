@@ -16,6 +16,8 @@ A packet may also hold hits with ids such as `f01`: lines that a reader of
 the tree pointed at as a place where the mechanism might be. They are evidence
 like any other hit and nothing more. Nobody has decided that they are the
 mechanism; that is your question, and you answer it against the definition.
+Such a hit may say which part of the definition it was pointed at for ("for
+part 2"). That is where the reader thought it belongs, not a finding.
 
 Do not open the source tree or any other file, do not use the web, and do not
 use what you remember about this system or any other. If a packet does not

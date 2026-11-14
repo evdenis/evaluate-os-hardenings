@@ -366,8 +366,8 @@ class PipelineTests(unittest.TestCase):
 
         cites = {
             "C1a.1": [
-                {"path": "Makefile", "line": 1, "text": "-fstack-protector-strong"},
-                {"path": "kernel/main.c", "line": 1},
+                {"path": "Makefile", "line": 1, "text": "-fstack-protector-strong", "part": 1},
+                {"path": "kernel/main.c", "line": 1, "part": 3},
             ],
             # Settled by rule: nothing matches. A found line does not reopen it.
             "C1a.2": [{"path": "kernel/main.c", "line": 1}],
@@ -402,6 +402,8 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual([hit["hid"] for hit in shown], ["f01", "f02"])
         self.assertEqual(pkt["hits"][0]["hid"], "f01")  # found lines come first
         self.assertEqual(shown[0]["lines"], [[1, "CFLAGS += -fstack-protector-strong"]])
+        self.assertEqual([hit["parts"] for hit in shown], [[1], [3]])
+        self.assertIn("pointed at by a reader of the tree, for part 1", brief.render(pkt))
         self.assertEqual(pkt["excerpts"][0]["hid"], "f01")
         # What the rules propose does not change: a found line is evidence, not a verdict.
         before = pipeline.load_packet(self.space, "f0", "toy", "C1a.1")
@@ -409,6 +411,17 @@ class PipelineTests(unittest.TestCase):
         self.assertIn("pointed at by a reader of the tree", brief.render(pkt))
         default = pipeline.load_packet(self.space, "f1", "toy", "D-C1a.1")
         self.assertIn("f01", [hit["hid"] for hit in default["hits"]])
+        self.assertIn("[found, for part 1]", brief.render(default))
+        # Files are taken part by part: the best file of each part before a second of any.
+        many = [{"path": "Makefile", "line": 1, "part": 1}] + [
+            {"path": path, "line": 1, "part": part}
+            for part, path in ((1, "Kconfig"), (2, "kernel/main.c"), (2, "kernel/guard.c"))
+        ]
+        many.append({"path": "Makefile", "line": 1, "part": 2})  # the same line, for a later part
+        profile = probes.load_profile(ws.PROBES_DIR, "x86_64", [])
+        order = [hit["path"] for hit in packet.found_hits(self.repo, profile, many)]
+        self.assertEqual(order, ["Kconfig", "kernel/guard.c", "Makefile", "kernel/main.c"])
+        self.assertEqual(packet.found_hits(self.repo, profile, many[::-1])[0]["path"], "Kconfig")
         # A cite the tree does not bear out is refused.
         for bad in (
             {"path": "kernel/main.c", "line": 1, "text": "not on that line"},

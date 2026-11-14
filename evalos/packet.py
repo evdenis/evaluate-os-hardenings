@@ -66,7 +66,7 @@ EXCERPT_FILES = {"presence": 3, "enable": 2, "anti": 1}
 # Lines a finder pointed at (see ``found_hits``): the role of the hits made
 # from them, and how many files and lines of them a packet shows.
 FOUND = "found"
-FOUND_FILES = 5
+FOUND_FILES = 6
 FOUND_LINES = 6
 EXCERPT_CONTEXT = 12
 EXCERPT_MAX_LINES = 45
@@ -166,12 +166,19 @@ def found_hits(repo: Path, profile: probes.Profile, cites: Sequence[dict]) -> li
     """Hits for the lines a reader of the tree pointed at.
 
     A cite is ``{"path", "line"}``, optionally with ``"text"``, a piece of that
-    line. It is evidence only if the tree says the same: the file must be
-    there, the line must exist, and the text, when given, must be on it. The
-    hits are ordered by how many lines of a file were pointed at, then by
-    path, so the same cites give the same hits whatever order they come in.
+    line, and ``"part"``, the number of the part of the definition it was
+    pointed at for. It is evidence only if the tree says the same: the file
+    must be there, the line must exist, and the text, when given, must be on
+    it.
+
+    A packet shows a limited number of files. They are taken part by part: the
+    best file of every part comes before the second-best file of any, so a
+    part somebody found is never crowded out by another. Within a part a file
+    with more lines pointed at comes first, then the path decides; the same
+    cites give the same hits whatever order they come in.
     """
     lines_of: dict[str, set[int]] = {}
+    parts_of: dict[str, set[int]] = {}
     for cite in cites:
         path, number = cite["path"], cite["line"]
         try:
@@ -184,9 +191,17 @@ def found_hits(repo: Path, profile: probes.Profile, cites: Sequence[dict]) -> li
         if wanted and wanted not in " ".join(text[number - 1].split()):
             raise ValueError(f"found line {path}:{number} does not contain {wanted!r}")
         lines_of.setdefault(path, set()).add(number)
+        parts_of.setdefault(path, set()).add(int(cite.get("part") or 0))
+    # A file belongs to the first part it was pointed at for.
+    by_part: dict[int, list[str]] = {}
+    for path in lines_of:
+        by_part.setdefault(min(parts_of[path]), []).append(path)
+    order: list[tuple[int, int, str]] = []
+    for part, paths in by_part.items():
+        paths.sort(key=lambda path: (-len(lines_of[path]), path))
+        order += [(rank, part, path) for rank, path in enumerate(paths)]
     hits = []
-    ranked = sorted(lines_of, key=lambda path: (-len(lines_of[path]), path))[:FOUND_FILES]
-    for index, path in enumerate(ranked, start=1):
+    for index, (_, _, path) in enumerate(sorted(order)[:FOUND_FILES], start=1):
         text = (repo / path).read_bytes().decode("utf-8", "replace").splitlines()
         hits.append(
             {
@@ -197,6 +212,7 @@ def found_hits(repo: Path, profile: probes.Profile, cites: Sequence[dict]) -> li
                 "tier": profile.tier(path),
                 "score": 0,
                 "probes": [],
+                "parts": sorted(parts_of[path] - {0}),
                 "lines": [
                     [number, text[number - 1].strip()[: probes.MAX_LINE_CHARS]]
                     for number in sorted(lines_of[path])[:FOUND_LINES]
@@ -331,7 +347,7 @@ def build(
         hits = [*extra, *hits]
         by_role = {FOUND: [hit["hid"] for hit in extra], **by_role}
         # Pinned as lines, whatever order or quoted text they came with.
-        lines = sorted({(cite["path"], cite["line"]) for cite in found})
+        lines = sorted({(cite["path"], cite["line"], int(cite.get("part") or 0)) for cite in found})
         pins = {**pins, "found_sha256": digest(lines)}
     proposals: dict = {"presence": proposal}
     history_block: dict | None = None
@@ -497,6 +513,7 @@ def build_default(
                     :DEFAULT_LINES
                 ],
                 "compiled": compiled.get(hit["hid"], []),
+                **({"parts": hit["parts"]} if hit.get("parts") else {}),
             }
         )
     body = {

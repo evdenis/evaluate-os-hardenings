@@ -38,6 +38,16 @@ def answers_path(run_root: Path, os_id: str, slot: str, batch: int) -> Path:
     return run_root / "answers" / os_id / f"{slot}-b{batch:02d}.json"
 
 
+def _for_parts(hit: dict) -> str:
+    """Which parts of the definition a found line was pointed at for, if said."""
+    parts = hit.get("parts") or []
+    if not parts:
+        return ""
+    return (
+        f", for part {parts[0]}" if len(parts) == 1 else f", for parts {', '.join(map(str, parts))}"
+    )
+
+
 def _evidence(pkt: dict) -> list[str]:
     lines = [
         "## Probes run",
@@ -57,7 +67,7 @@ def _evidence(pkt: dict) -> list[str]:
     for hit in pkt["hits"]:
         where = "in target" if hit["in_target"] else "NOT in target"
         origin = (
-            "pointed at by a reader of the tree"
+            "pointed at by a reader of the tree" + _for_parts(hit)
             if hit["role"] == "found"
             else f"score {hit['score']}; probes: {', '.join(hit['probes'])}"
         )
@@ -104,7 +114,7 @@ def _render_default(pkt: dict) -> str:
         "",
     ]
     for hit in pkt["hits"]:
-        lines.append(f"- **{hit['hid']}** [{hit['role']}] `{hit['path']}`")
+        lines.append(f"- **{hit['hid']}** [{hit['role']}{_for_parts(hit)}] `{hit['path']}`")
         for number, text in hit["lines"]:
             lines.append(f"    - L{number}: `{text}`")
         for item in hit["compiled"]:

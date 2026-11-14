@@ -20,7 +20,8 @@ A packet has four parts:
   each hit what it is compiled under, if anything. `h01`, … are search
   matches; `k01`, … are places where options are declared; `f01`, … are lines
   that a reader of the tree pointed at, which are evidence like the others
-  and not a verdict;
+  and not a verdict. One may say which part of the definition it was pointed
+  at for; check that against its lines before you rely on it;
 - **build options** the program found (`s1`, …) — options a user can set that
   gate those hits or are named on them. For each: where it is declared and
   its state in the evaluated baseline (`on`, `off` or `unknown`), with the
