@@ -16,16 +16,17 @@ from __future__ import annotations
 from .config.resolve import ConfigFacts, Option
 
 MAX_SWITCHES = 8
-ROLES = ("presence", "enable", "anti")
+# "found": lines a finder pointed at (packet.FOUND); they come first in a packet.
+ROLES = ("found", "presence", "enable", "anti")
 DECLARATION = "declaration"
 # Guards are read off the best-ranked hits of each role: further down the
 # ranking a file is less likely to be the mechanism and its build conditions
 # belong to whatever subsystem it happens to sit in.
-GUARD_HITS = {"presence": 5, "enable": 6, "anti": 2}
+GUARD_HITS = {"found": 5, "presence": 5, "enable": 6, "anti": 2}
 
 
 MAX_SETTINGS = 8
-SETTING_FILES = {"presence": 5, "enable": 3}
+SETTING_FILES = {"found": 5, "presence": 5, "enable": 3}
 # A setting declared this many lines from a matched line is listed first.
 NEAR_LINES = 40
 

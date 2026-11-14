@@ -63,6 +63,11 @@ def files_digest(paths: Sequence[Path]) -> str:
 # Source shown to the adjudicators, so that they need not (and may not) open
 # the tree: for the best files of these roles, a window around each hit line.
 EXCERPT_FILES = {"presence": 3, "enable": 2, "anti": 1}
+# Lines a finder pointed at (see ``found_hits``): the role of the hits made
+# from them, and how many files and lines of them a packet shows.
+FOUND = "found"
+FOUND_FILES = 5
+FOUND_LINES = 6
 EXCERPT_CONTEXT = 12
 EXCERPT_MAX_LINES = 45
 EXCERPT_LINE_CHARS = 200
@@ -155,6 +160,50 @@ def _hits(
             ids.append(hid)
         by_role[role] = ids
     return hits, by_role
+
+
+def found_hits(repo: Path, profile: probes.Profile, cites: Sequence[dict]) -> list[dict]:
+    """Hits for the lines a reader of the tree pointed at.
+
+    A cite is ``{"path", "line"}``, optionally with ``"text"``, a piece of that
+    line. It is evidence only if the tree says the same: the file must be
+    there, the line must exist, and the text, when given, must be on it. The
+    hits are ordered by how many lines of a file were pointed at, then by
+    path, so the same cites give the same hits whatever order they come in.
+    """
+    lines_of: dict[str, set[int]] = {}
+    for cite in cites:
+        path, number = cite["path"], cite["line"]
+        try:
+            text = (repo / path).read_bytes().decode("utf-8", "replace").splitlines()
+        except OSError as error:
+            raise ValueError(f"found line {path}:{number}: no such file in the tree") from error
+        if not 1 <= number <= len(text):
+            raise ValueError(f"found line {path}:{number}: the file has {len(text)} lines")
+        wanted = " ".join(str(cite.get("text") or "").split())
+        if wanted and wanted not in " ".join(text[number - 1].split()):
+            raise ValueError(f"found line {path}:{number} does not contain {wanted!r}")
+        lines_of.setdefault(path, set()).add(number)
+    hits = []
+    ranked = sorted(lines_of, key=lambda path: (-len(lines_of[path]), path))[:FOUND_FILES]
+    for index, path in enumerate(ranked, start=1):
+        text = (repo / path).read_bytes().decode("utf-8", "replace").splitlines()
+        hits.append(
+            {
+                "hid": f"f{index:02d}",
+                "role": FOUND,
+                "path": path,
+                "in_target": profile.in_target(path),
+                "tier": profile.tier(path),
+                "score": 0,
+                "probes": [],
+                "lines": [
+                    [number, text[number - 1].strip()[: probes.MAX_LINE_CHARS]]
+                    for number in sorted(lines_of[path])[:FOUND_LINES]
+                ],
+            }
+        )
+    return hits
 
 
 def _probe_summary(results: Sequence[probes.ProbeResult]) -> list[dict]:
@@ -265,12 +314,25 @@ def build(
     memory_safe: bool = False,
     tree_history: dict | None = None,
     with_history: bool = True,
+    found: Sequence[dict] = (),
 ) -> dict:
-    """Assemble the packet of one (tree, mechanism) pair."""
+    """Assemble the packet of one (tree, mechanism) pair.
+
+    ``found`` are lines a finder pointed at for this mechanism. They are shown
+    to the arbiters next to the probe hits, first; they change neither what the
+    rules propose nor whether the mechanism goes to the vote.
+    """
     proposal = rules.propose_presence(
         tax, entry, profile, results, surface=surface, memory_safe=memory_safe
     )
     hits, by_role = _hits(results, TOP_FILES)
+    if found and rules.needs_adjudication(proposal):
+        extra = found_hits(repo, profile, found)
+        hits = [*extra, *hits]
+        by_role = {FOUND: [hit["hid"] for hit in extra], **by_role}
+        # Pinned as lines, whatever order or quoted text they came with.
+        lines = sorted({(cite["path"], cite["line"]) for cite in found})
+        pins = {**pins, "found_sha256": digest(lines)}
     proposals: dict = {"presence": proposal}
     history_block: dict | None = None
     to_vote = rules.needs_adjudication(proposal)
@@ -298,7 +360,9 @@ def build(
         "probes": _probe_summary(results),
         "hits": hits,
         "hits_by_role": by_role,
-        "excerpts": _excerpts(repo, hits, by_role, EXCERPT_FILES) if to_vote else [],
+        "excerpts": (
+            _excerpts(repo, hits, by_role, {FOUND: FOUND_FILES, **EXCERPT_FILES}) if to_vote else []
+        ),
         "history": history_block,
         "proposals": proposals,
     }
@@ -422,7 +486,7 @@ def build_default(
             continue
         is_context = hit["role"] == "presence" and context < DEFAULT_CONTEXT_HITS
         context += hit["role"] == "presence"
-        if hit["hid"] not in wanted and not is_context:
+        if hit["hid"] not in wanted and not is_context and hit["role"] != FOUND:
             continue
         shown.append(
             {

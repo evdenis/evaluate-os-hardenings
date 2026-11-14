@@ -140,7 +140,9 @@ def row_for(pkt: dict, cells: dict | None, review_date: str, tree: dict) -> dict
         }
 
     if presence == rules.ABSENT:
-        sources = _citations(pkt, [], ("presence", "enable"), 3) if rule == "R-P0-VOTE" else []
+        sources = (
+            _citations(pkt, [], ("found", "presence", "enable"), 3) if rule == "R-P0-VOTE" else []
+        )
         return {
             **_zero("scored", 0, 0),
             "implementation": {
@@ -179,7 +181,7 @@ def row_for(pkt: dict, cells: dict | None, review_date: str, tree: dict) -> dict
         )
     else:
         t_text += " (from the history of the tree as a whole)"
-    sources = _citations(pkt, [], ("presence", "enable"), 8)
+    sources = _citations(pkt, [], ("found", "presence", "enable"), 8)
     options: list[str] = []
     switch = cells.get("switch")
     d_text = D_TEXT[d]

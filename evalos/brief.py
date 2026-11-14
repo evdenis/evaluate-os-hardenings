@@ -56,9 +56,13 @@ def _evidence(pkt: dict) -> list[str]:
         lines.append("None.")
     for hit in pkt["hits"]:
         where = "in target" if hit["in_target"] else "NOT in target"
+        origin = (
+            "pointed at by a reader of the tree"
+            if hit["role"] == "found"
+            else f"score {hit['score']}; probes: {', '.join(hit['probes'])}"
+        )
         lines.append(
-            f"- **{hit['hid']}** [{hit['role']}; {hit['tier']}, {where}] `{hit['path']}` "
-            f"(score {hit['score']}; probes: {', '.join(hit['probes'])})"
+            f"- **{hit['hid']}** [{hit['role']}; {hit['tier']}, {where}] `{hit['path']}` ({origin})"
         )
         for number, text in hit["lines"]:
             lines.append(f"    - L{number}: `{text}`")

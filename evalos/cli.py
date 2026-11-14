@@ -440,6 +440,7 @@ def cmd_collect(args: argparse.Namespace, space: ws.Workspace) -> int:
         review_date=review_date,
         mechanisms=args.mechanism or None,
         with_history=not args.no_history,
+        found=args.found,
     )
     print(pipeline.summary(manifest))
     return 0
@@ -722,6 +723,12 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--review-date", help="date T is bucketed against (default: commit date)")
     p.add_argument("--mechanism", action="append", help="limit to these mechanism ids")
     p.add_argument("--no-history", action="store_true")
+    p.add_argument(
+        "--found",
+        type=Path,
+        help="JSON file of lines a finder pointed at, per mechanism; checked against the tree "
+        "and shown to the arbiters as extra hits",
+    )
     p.set_defaults(func=cmd_collect)
 
     p = sub.add_parser("decide", help="arbiter prompts, submissions and vote aggregation")

@@ -10,6 +10,7 @@ from pathlib import Path
 
 import yaml
 from evalos import (
+    brief,
     check,
     decide,
     fill,
@@ -352,6 +353,77 @@ class PipelineTests(unittest.TestCase):
         self.assertNotEqual(
             bare["defaults"]["D-C1a.1"]["sha256"], manifest["defaults"]["D-C1a.1"]["sha256"]
         )
+
+    def test_found_lines_become_fixed_evidence(self) -> None:
+        plain = self._collect("f0")
+
+        def found(name: str, cites: dict) -> Path:
+            path = self.tmp / name
+            path.write_text(
+                json.dumps({"schema": pipeline.FOUND_SCHEMA, "os": "toy", "mechanisms": cites})
+            )
+            return path
+
+        cites = {
+            "C1a.1": [
+                {"path": "Makefile", "line": 1, "text": "-fstack-protector-strong"},
+                {"path": "kernel/main.c", "line": 1},
+            ],
+            # Settled by rule: nothing matches. A found line does not reopen it.
+            "C1a.2": [{"path": "kernel/main.c", "line": 1}],
+        }
+        runs = []
+        for run, order in (
+            ("f1", cites),
+            ("f2", {key: value[::-1] for key, value in cites.items()}),
+        ):
+            runs.append(
+                pipeline.collect(
+                    self.space,
+                    self.taxonomy,
+                    "toy",
+                    run,
+                    arch="x86_64",
+                    baseline_config=["configs/toy.config"],
+                    found=found(f"found-{run}.json", order),
+                )
+            )
+        first, second = runs
+        # The order of the cites does not matter; the file is an input like any other.
+        self.assertEqual(first["packets"]["C1a.1"]["sha256"], second["packets"]["C1a.1"]["sha256"])
+        self.assertNotEqual(
+            first["packets"]["C1a.1"]["sha256"], plain["packets"]["C1a.1"]["sha256"]
+        )
+        self.assertEqual(first["packets"]["C1a.2"]["sha256"], plain["packets"]["C1a.2"]["sha256"])
+        self.assertEqual(first["pins"]["found"]["path"], "found-f1.json")
+        pkt = pipeline.load_packet(self.space, "f1", "toy", "C1a.1")
+        self.assertTrue(packet.verify(pkt))
+        shown = [hit for hit in pkt["hits"] if hit["role"] == packet.FOUND]
+        self.assertEqual([hit["hid"] for hit in shown], ["f01", "f02"])
+        self.assertEqual(pkt["hits"][0]["hid"], "f01")  # found lines come first
+        self.assertEqual(shown[0]["lines"], [[1, "CFLAGS += -fstack-protector-strong"]])
+        self.assertEqual(pkt["excerpts"][0]["hid"], "f01")
+        # What the rules propose does not change: a found line is evidence, not a verdict.
+        before = pipeline.load_packet(self.space, "f0", "toy", "C1a.1")
+        self.assertEqual(pkt["proposals"], before["proposals"])
+        self.assertIn("pointed at by a reader of the tree", brief.render(pkt))
+        default = pipeline.load_packet(self.space, "f1", "toy", "D-C1a.1")
+        self.assertIn("f01", [hit["hid"] for hit in default["hits"]])
+        # A cite the tree does not bear out is refused.
+        for bad in (
+            {"path": "kernel/main.c", "line": 1, "text": "not on that line"},
+            {"path": "kernel/main.c", "line": 99},
+            {"path": "kernel/absent.c", "line": 1},
+        ):
+            with self.assertRaises(SystemExit):
+                pipeline.collect(
+                    self.space,
+                    self.taxonomy,
+                    "toy",
+                    "bad",
+                    arch="x86_64",
+                    found=found("found-bad.json", {"C1a.1": [bad]}),
+                )
 
     def test_collect_settles_what_needs_no_judgement(self) -> None:
         manifest = self._collect("r5")

@@ -18,6 +18,8 @@ from .config.resolve import ConfigFacts
 from .evidence import is_git_repo
 from .workspace import PROBES_DIR, SKILL_ROOT, Workspace
 
+FOUND_SCHEMA = "evalos.found/1"
+
 
 def run_dir(space: Workspace, run_id: str) -> Path:
     return space.runs / run_id
@@ -47,6 +49,7 @@ def collect(
     review_date: str | None = None,
     mechanisms: list[str] | None = None,
     with_history: bool = True,
+    found: Path | None = None,
 ) -> dict:
     """Build and write the packets of one source tree; return the run manifest.
 
@@ -87,6 +90,24 @@ def collect(
             raise SystemExit(f"baseline configuration not found: {item}")
         config_files.append((item, path))
         config_pins.append({"path": item, "sha256": hashlib.sha256(path.read_bytes()).hexdigest()})
+
+    # Lines a finder pointed at, per mechanism. Like the baseline configuration
+    # this is an input of the run: it is pinned, and the same file gives the
+    # same packets.
+    found_cites: dict[str, list[dict]] = {}
+    found_pin: dict | None = None
+    if found is not None:
+        if not found.is_file():
+            raise SystemExit(f"found-lines file not found: {found}")
+        raw = found.read_bytes()
+        data = json.loads(raw)
+        if data.get("schema") != FOUND_SCHEMA or data.get("os") != name:
+            raise SystemExit(f"{found}: expected schema {FOUND_SCHEMA!r} for {name}")
+        unknown = sorted(set(data["mechanisms"]) - set(taxonomy["mechanisms"]))
+        if unknown:
+            raise SystemExit(f"{found}: unknown mechanisms {', '.join(unknown)}")
+        found_cites = {key: list(value) for key, value in data["mechanisms"].items() if value}
+        found_pin = {"path": found.name, "sha256": hashlib.sha256(raw).hexdigest()}
 
     profile = probes.load_profile(PROBES_DIR, arch, baseline)
     catalogue = probes.load_probes(PROBES_DIR)
@@ -193,32 +214,38 @@ def collect(
         if mechanism in fact_of:
             surface = {"fact": fact_of[mechanism], "answer": answers[fact_of[mechanism]]}
         results = run_all(entry["probes"])
-        data = packet.build(
-            os_id=name,
-            mechanism=mechanism,
-            tax=tax,
-            entry=entry,
-            profile=profile,
-            results=results,
-            repo=repo,
-            ref=ref,
-            review_date=review_date,
-            pins={
-                **shared_pins,
-                "mechanism_sha256": packet.digest(packet.mechanism_view(tax, entry)),
-                "probes_sha256": probe_pins(entry["probes"], entry),
-            },
-            surface=surface,
-            memory_safe=memory_safe,
-            tree_history=tree_history,
-            with_history=with_history,
-        )
+        cites = found_cites.get(mechanism, [])
+        try:
+            data = packet.build(
+                os_id=name,
+                mechanism=mechanism,
+                tax=tax,
+                entry=entry,
+                profile=profile,
+                results=results,
+                repo=repo,
+                ref=ref,
+                review_date=review_date,
+                pins={
+                    **shared_pins,
+                    "mechanism_sha256": packet.digest(packet.mechanism_view(tax, entry)),
+                    "probes_sha256": probe_pins(entry["probes"], entry),
+                },
+                surface=surface,
+                memory_safe=memory_safe,
+                tree_history=tree_history,
+                with_history=with_history,
+                found=cites,
+            )
+        except ValueError as error:
+            raise SystemExit(f"{mechanism}: {error}") from error
         index[mechanism] = {
             "sha256": data["sha256"],
             "presence": data["proposals"]["presence"]["value"],
             "rule": data["proposals"]["presence"]["rule"],
             "confidence": data["proposals"]["presence"]["confidence"],
             "adjudicate": data["proposals"]["adjudicate"],
+            "found": len(data["hits_by_role"].get(packet.FOUND, [])),
             "bytes": store(data),
         }
         if data["proposals"]["adjudicate"]:
@@ -251,7 +278,12 @@ def collect(
     manifest = {
         "schema": "evalos.run/3",
         "os": name,
-        "pins": {**shared_pins, **run_inputs, "baseline_config": config_pins},
+        "pins": {
+            **shared_pins,
+            **run_inputs,
+            "baseline_config": config_pins,
+            **({"found": found_pin} if found_pin else {}),
+        },
         "tools": {key: tools[key] for key in ("git", "rg")},
         "skill": skill_version(),
         "tree": {**tree_info, "history": tree_history},
@@ -331,6 +363,11 @@ def summary(manifest: dict) -> str:
         f"  default-state packets: {len(defaults)}, "
         f"{sum(1 for item in defaults.values() if item['switches'])} with a switch found",
     ]
+    if manifest["pins"].get("found"):
+        shown = sum(1 for item in packets.values() if item.get("found"))
+        lines.append(
+            f"  found lines: {manifest['pins']['found']['path']}, shown in {shown} packets"
+        )
     lines += [
         f"  fact {key.removeprefix('F-'):<22} {item['answer'] or 'to vote'} ({item['rule']})"
         for key, item in facts_index.items()
