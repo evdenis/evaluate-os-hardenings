@@ -12,6 +12,11 @@ subject, the evaluated target, the search probes that were run over the tree,
 the files and lines they hit (each hit has an id such as `h03`) and source
 excerpts around the best hits.
 
+A packet may also hold hits with ids such as `f01`: lines that a reader of
+the tree pointed at as a place where the mechanism might be. They are evidence
+like any other hit and nothing more. Nobody has decided that they are the
+mechanism; that is your question, and you answer it against the definition.
+
 Do not open the source tree or any other file, do not use the web, and do not
 use what you remember about this system or any other. If a packet does not
 show something, it is not shown. A hit marked `NOT in target` is code for
@@ -45,6 +50,15 @@ definition for the evaluated target. Apply these rules as written:
 - A supported build option, configuration option or compiler flag that turns
   the mechanism on is enough, even if the code behind it is not in the
   excerpts and even if it is off by default. Off by default is still present.
+  The option or flag must be one the kernel's own build provides: a compiler
+  that could be given such a flag, when no build file of the kernel passes it
+  or offers it, is not the mechanism.
+- One real instance in the evaluated target is enough. A mechanism applied to
+  only part of the kernel (one subsystem, a few call sites, one table) is
+  present; how much it covers is not your question.
+- When the definition lists parts, any one part is enough.
+- Ordinary behaviour that the definition sets aside ("beyond the ordinary
+  rule that …") is not the mechanism, even though it restricts something.
 - A mechanism that exists only for a debugging or test build of the evaluated
   target is present.
 - Something the definition lists under "Not this" is not the mechanism,

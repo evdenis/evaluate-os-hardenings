@@ -16,9 +16,11 @@ this system or any other. Read all your packets first, then answer.
 A packet has four parts:
 
 - the mechanism's **definition** — what counts as it and what does not;
-- **where it was found** — the hits (`h01`, …; `k01`, … are places where
-  options are declared) with the lines that matched, and under each hit what
-  it is compiled under, if anything;
+- **where it was found** — the hits with the lines that matched, and under
+  each hit what it is compiled under, if anything. `h01`, … are search
+  matches; `k01`, … are places where options are declared; `f01`, … are lines
+  that a reader of the tree pointed at, which are evidence like the others
+  and not a verdict;
 - **build options** the program found (`s1`, …) — options a user can set that
   gate those hits or are named on them. For each: where it is declared and
   its state in the evaluated baseline (`on`, `off` or `unknown`), with the
@@ -28,6 +30,15 @@ A packet has four parts:
   the file shows it, the initial value.
 
 The states and initial values are looked up, not guessed. Take them as given.
+
+## Which part you answer for
+
+Some definitions list **parts, in order**. A kernel can have more than one of
+them, each switched in its own way. Answer for one part only: the first part
+in the definition's order that the hits show in the evaluated target. Both
+answers below are about that part. A switch that belongs to a later part is
+not the answer while an earlier part is shown, however prominent it is.
+Something the definition sets aside under "Not this" is never a part.
 
 ## The two answers
 

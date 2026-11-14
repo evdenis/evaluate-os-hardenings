@@ -44,7 +44,7 @@
 #                 the row is then present with D=3, A=3 and the S given here
 
 C1a.1:
-  definition: "Kernel code detects a stack buffer overflow before the corrupted frame is used: compiler stack canaries checked on function return, a hardware stack-limit register, or a stack sentinel checked by the kernel. Not this: stack size configuration, stack usage statistics."
+  definition: "Kernel code detects a stack buffer overflow. Parts, in order: (1) compiler stack canaries checked on function return; (2) a hardware stack-limit register that the kernel loads for each thread; (3) a stack sentinel or fill pattern that the kernel itself checks, at a context switch or periodically, and reports or halts on. Not this: stack size configuration, a stack usage statistic that nothing checks."
   language_safe: {S: 2}
   equivalents: [language-enforced bounds checks, hardware stack-limit register, MPU stack guard region]
   probes:
@@ -57,7 +57,7 @@ C1a.1:
     - {id: stack-placement, kind: regex, role: presence, spec: low, pattern: '(?i)stack.{0,40}(bottom|below|start) of.{0,20}(s?ram|memory)|\.stack\s*\(NOLOAD\)|_sstack|_estack'}
 
 C1a.2:
-  definition: "Running past the end of a kernel or thread stack (or a heap allocation) faults instead of silently overwriting other data: an inaccessible guard page or protected region next to it, or a stack deliberately placed so that overflowing it leaves accessible memory. Not this: a size check in software, or stack size configuration."
+  definition: "Running past the end of a kernel or thread stack, or of a heap allocation, faults instead of silently overwriting other data. Parts, in order: (1) an inaccessible guard page or protected region next to each kernel or thread stack, or a stack deliberately placed so that overflowing it leaves accessible memory; (2) guard pages around heap or other kernel allocations. Not this: a size check in software, or stack size configuration."
   probes:
     - {id: guard-page, kind: regex, role: presence, spec: high, pattern: '(?i)\b(guard[_ -]?page|stack[_ ]guard(_gap|_page)?|VMAP_STACK|redzone[_ ]?page|GUARD_PAGE|kstack_guard|unmapped guard|guard region)\b'}
     - {id: guard-cfg, kind: regex, role: enable, spec: medium, pattern: '\b(CONFIG_VMAP_STACK|MPU_STACK_GUARD|HW_STACK_PROTECTION|KSTACK_GUARD|UVM_?GUARD|kmemguard|MALLOC_GUARD|STACK_GUARD_SIZE|GuardPage)\b'}
@@ -107,7 +107,7 @@ C1a.7:
     - {id: lang-bounds, kind: regex, role: presence, spec: low, pattern: '\bpanic_bounds_check\b|index out of bounds|^#!\[no_std\]|\bget_unchecked(_mut)?\b'}
 
 C1b.1:
-  definition: "The kernel's allocator makes use-after-free hard to exploit: delayed reuse or quarantine, type- or size-segregated caches, randomised reuse, poisoning with checks on reallocation. Not this: ordinary free lists."
+  definition: "The kernel's allocator makes use-after-free hard to exploit. Parts, in order: (1) delayed reuse or quarantine of freed memory; (2) freed memory is poisoned and the poison is checked when the memory is handed out again; (3) the order of reuse is randomised; (4) a cache whose memory is guaranteed to be reused only for objects of the same type. Not this: ordinary free lists, and the ordinary per-type or per-size caches of a slab allocator."
   equivalents: [ownership/lifetime rules of a memory-safe language, no dynamic free surface]
   probes:
     - {id: uaf-quarantine, kind: regex, role: presence, spec: high, pattern: '(?i)\b(quarantine|delayed[_ ]free|free[_ ]?list[_ ](random|harden)|SLAB_TYPESAFE_BY_RCU|typed[_ ]?alloc|kmalloc_buckets|RANDOM_KMALLOC_CACHES|SLAB_VIRTUAL|type[- ]?isolation|kalloc_type|use[- ]after[- ]free)\b'}
@@ -116,7 +116,7 @@ C1b.1:
     - {id: lang-heap, kind: regex, role: surface, spec: low, pattern: '#\[global_allocator\]|\bGlobalAlloc\b|extern crate alloc\b|\balloc::(boxed|vec|rc|sync)::'}
 
 C1b.2:
-  definition: "The kernel's allocator protects its own metadata: encoded or checksummed free-list pointers, double-free and corruption checks, canaries or red zones around objects, metadata kept apart from data."
+  definition: "The kernel's allocator protects its own metadata and state. Parts, in order: (1) encoded or checksummed free-list pointers; (2) double-free and corruption checks in the allocation and free paths; (3) canaries or red zones around objects; (4) metadata kept out of line from object data; (5) separate caches that isolate otherwise-mixed general-purpose allocations from each other. Not this: the ordinary per-object-type caches of a slab allocator."
   probes:
     - {id: freelist-hard, kind: regex, role: presence, spec: high, pattern: '\b(SLAB_FREELIST_(HARDENED|RANDOM)|freelist_ptr_(encode|decode)|freelist_(dereference|ptr)|random_kmalloc_seed|heap[_ ]?canar(y|ies)|chunk[_ ]canary|malloc_canary|pool_redzone|KMEM_REDZONE|uma_(dbg|redzone)|redzone_(check|setup)|safe[_ ]?unlink)\b'}
     - {id: alloc-check, kind: regex, role: presence, spec: medium, pattern: '(?i)\b(heap[_ ]?(corruption|integrity|validate|check)|double[- ]free|invalid free|chunk[_ ]?(header|magic)[_ ]?(check|valid)|SYS_HEAP_VALIDATE|configHEAP_.*PROTECTOR|heapVALIDATE_BLOCK_POINTER|HEAP_HARDENING|bad free)\b'}
@@ -157,7 +157,7 @@ C1c.1:
     - {id: lang-uninit, kind: regex, role: anti, spec: low, pattern: '\bMaybeUninit\b|mem::uninitialized|\bassume_init\b'}
 
 C1c.2:
-  definition: "Memory handed out by the kernel's allocator is zeroed on allocation by default or by a global option. Not this: a caller asking for zeroed memory in one place (a single calloc call)."
+  definition: "Memory handed out by the kernel's general-purpose allocators is zeroed on allocation by default or by a global option. Not this: a caller asking for zeroed memory in one place (a single calloc call), or a boot-time or special-purpose allocator that happens to zero."
   probes:
     - {id: zero-alloc, kind: regex, role: presence, spec: high, pattern: '\b(INIT_ON_ALLOC(_DEFAULT_ON)?|init_on_alloc|want_init_on_alloc|__GFP_ZERO|M_ZERO|KM_ZERO|PR_ZERO|UVM_KMF_ZERO|kmem_zalloc|pool_cache_.*zero|k_calloc|zero_on_alloc|-fzero-call-used|alloc_zeroed|ZX_VMO_.*ZERO|malloc_zero)\b'}
     - {id: zero-alloc-knob, kind: regex, role: enable, spec: medium, pattern: '\b(init_on_alloc|INIT_ON_ALLOC_DEFAULT_ON|vm\.malloc_zero|kern\.malloc\.zero|always[_ ]zero)\b'}
@@ -213,7 +213,7 @@ C1e.4:
     - {id: smep-path, kind: path, role: presence, spec: low, pattern: '(?i)(cpu/common|cpufeature|cpu_feature|identcpu|feature\.cc|locore|pgtable)'}
 
 C1e.5:
-  definition: "Security-critical control data (page tables, credentials, return addresses, per-thread kernel metadata) is kept in memory that ordinary kernel writes or user code cannot reach."
+  definition: "Per-thread and other control metadata is protected from corruption by a nearby memory error. Parts, in order: (1) per-thread control data (thread or task state and flags, saved context) is kept out of the kernel stack and away from its ends; (2) control tables and structures (descriptor, vector or handle tables, page tables, credentials) are kept in dedicated regions or objects, apart from general-purpose allocations; (3) such data is mapped read-only or otherwise protected against ordinary kernel writes. Not this: separation of user and kernel address spaces, and read-only kernel code or constants."
   probes:
     - {id: meta-isolation, kind: regex, role: presence, spec: high, pattern: '(?i)\b(shadow[_ ]?call[_ ]?stack|SCS_|safe[_ ]?stack|page[_ ]?table[_ ]?(isolation|protect|harden)|PGTABLE_HARDEN|XPFO|__ro_after_init|protected[_ ](memory|pkvm)|PKS\b|pkey_kernel|kernel[_ ]guard|credential[_ ]?(integrity|protect)|RKP|KDP\b|ptrauth|PAC_?KEYS|metadata[_ ](isolation|protection)|out[- ]of[- ]band metadata|retguard)\b'}
     - {id: meta-path, kind: path, role: presence, spec: low, pattern: '(?i)(scs\.|shadow_call|ptrauth|pks|pkeys|xpfo)'}
@@ -234,7 +234,7 @@ C1e.7:
     - {id: mprotect-surface, kind: regex, role: surface, spec: low, pattern: '\b(sys_mprotect|do_mprotect|SYSCALL_DEFINE\d\(mprotect|uvm_map_protect|vm_map_protect|zx_vmar_protect|mprotect\()'}
 
 C1e.8:
-  definition: "Padding between functions in executable sections is filled with trap instructions."
+  definition: "Padding in the kernel's executable sections is filled with trap instructions instead of no-ops: between functions, or around hand-written entry code."
   probes:
     - {id: trapsled, kind: regex, role: presence, spec: high, pattern: '(?i)(trap[- ]?sled|--trap-func|-mtrap-function|TRAPSLED|trapsleds?|int3[_ ]?(pad|fill|sled)|FILL\(0x(cc|CC)|=\s*0x(cccccccc|cc)\b.*(fill|pad)|\.fill\s+.*0xcc|padding.*(int3|0xcc|trap)|ALIGN_FUNCTION.*0xcc|\.p2align\s+\d+\s*,\s*0x(cc|90)|-falign-functions.*trap|nop[_ ]?sled|udf.*pad(ding)?)'}
     - {id: trapsled-ld, kind: flag, role: enable, spec: medium, pattern: '(?i)(FILL\(0x|=\s*0x(cc|CC)|--trap|-z\s*separate-code|trap-func|ALIGN\(.*\)\s*=\s*0x)'}
@@ -356,20 +356,20 @@ C3c.2:
     - {id: stackleak-path, kind: path, role: presence, spec: high, pattern: '(?i)(stackleak|kstack_erase)'}
 
 C3c.3:
-  definition: "Caller-clobbered registers are cleared before a function returns (compiler zero-call-used-regs or the same done on kernel exit)."
+  definition: "Caller-clobbered registers are cleared before kernel functions return, by a compiler option that the kernel's own build provides (zero-call-used-regs or the same idea). Not this: clearing registers on return to user mode or on kernel entry, and a compiler that supports such a flag when the kernel build has no option that passes it."
   probes:
     - {id: zero-regs, kind: regex, role: presence, spec: high, pattern: '(-fzero-call-used-regs(=[a-z-]+)?|\b(ZERO_CALL_USED_REGS|zero[_-]call[_-]used[_-]regs|CC_HAS_ZERO_CALL_USED_REGS|__zero_call_used_regs|CLEAR_REGS|clear[_ ]?(gp[_ ])?regs|scrub[_ ]?regist|zero[_ ]?caller[_ ]?saved|CLEAR_CPU_BUFFERS|register[_ ]?(scrub|clear|zero)\w*)\b)'}
     - {id: zero-regs-flag, kind: flag, role: enable, spec: high, pattern: '-fzero-call-used-regs|ZERO_CALL_USED_REGS'}
 
 C3d.1:
-  definition: "Kernel addresses and kernel log contents are kept from unprivileged code: pointers hashed or hidden when printed, reading the kernel log requires privilege, or logging and debug output are compiled out of the evaluated build by a supported option."
+  definition: "Kernel addresses and kernel log contents are kept from unprivileged code. Parts, in order: (1) kernel pointers are hashed, zeroed or hidden when shown to unprivileged callers; (2) reading the kernel log requires a privilege or capability; (3) logging and debug output are compiled out of the evaluated build by a supported option."
   probes:
     - {id: kptr-restrict, kind: regex, role: presence, spec: high, pattern: '\b(kptr_restrict|dmesg_restrict|SECURITY_DMESG_RESTRICT|restricted_pointer|ptr_to_id|hash_pointers|no_hash_pointers|%pK|%px|KALLSYMS|kallsyms_show_value|security\.bsd\.unprivileged_read_msgbuf|hw\.allowpowerdown|kern\.(msgbuf|hashptr)|machdep\.kptr|pointer[_ ]?(hash|obfusc|mask)\w*|print[_ ]?pointer[_ ]?restrict|redact[_ ]?(ptr|pointer)|curtain)\b'}
     - {id: kptr-knob, kind: regex, role: enable, spec: medium, pattern: '\b(kptr_restrict|dmesg_restrict|unprivileged_read_msgbuf|SECURITY_DMESG_RESTRICT|security\.curtain|kernel\.enable-serial-syscalls|hash_pointers)\b'}
     - {id: log-surface, kind: regex, role: surface, spec: low, pattern: '\b(printk|dmesg|msgbuf|log_buf|klog|syslog\(|kernel_log|LOG_(ERR|INF)|printk_ratelimit|debuglog)\b'}
 
 C3d.2:
-  definition: "Kernel debugging, tracing and introspection interfaces are restricted: they require a privilege or capability, can be locked down, or are left out of the evaluated build by a supported option."
+  definition: "Interfaces that expose kernel state for debugging, tracing or introspection (process and kernel status file systems, system-control variables, kernel debuggers and tracers) are restricted. Parts, in order: (1) a setting or policy that hides other users' processes or kernel state from unprivileged callers; (2) kernel debugging and tracing interfaces require a privilege or capability, or can be locked down; (3) such interfaces are left out of the evaluated build by a supported option. Not this: limits on tracing or debugging another process, and hiding of kernel pointers or of the kernel log."
   probes:
     - {id: diag-restrict, kind: regex, role: presence, spec: high, pattern: '\b(perf_event_paranoid|SECURITY_PERF_EVENTS_RESTRICT|hidepid|proc_mem_force|PROC_MEM_|ptrace_scope|yama|SECURITY_YAMA|kexec_load_disabled|sysrq|lockdown|LOCK_DOWN_KERNEL|security_locked_down|bsd\.see_other_(uids|gids)|unprivileged_proc_debug|securelevel|kern\.securelevel|curtain|DEVMEM|STRICT_DEVMEM|IO_STRICT_DEVMEM|kmem.*restrict|allowkmem|debugfs.*(restrict|off|ALLOW_NONE)|tracefs.*restrict|ZX_RSRC_KIND_DEBUG|debug[_ ]resource|kernel\.enable-debugging-syscalls)\b'}
     - {id: diag-surface, kind: path, role: surface, spec: low, pattern: '(?i)(procfs|sysfs|debugfs|/proc/|kernfs|devmem|/dev/mem|kern_sysctl|sys_debug|debuglog|tracing)'}
@@ -390,7 +390,7 @@ C4.3:
     - {id: filter-path, kind: path, role: presence, spec: high, pattern: '(?i)(seccomp|pledge|unveil|landlock|capsicum|sys_capability|syscall_filter|job_policy|policy_manager)'}
 
 C4.5:
-  definition: "Loading code into the kernel can be restricted or disabled at run time: a lockdown switch, privilege or policy checks on loading, or refusal after boot."
+  definition: "Loading code into the running kernel can be restricted beyond the ordinary rule that only the superuser may do it. Parts, in order: (1) a lockdown level or switch that disables loading after boot; (2) only signed or otherwise verified code is loaded, and this is enforced; (3) a mandatory-access-control or capability policy on loading. Not this: the ordinary requirement that the caller be the superuser."
   probes:
     - {id: mod-restrict, kind: regex, role: presence, spec: high, pattern: '\b(modules_disabled|MODULE_SIG(_FORCE|_ALL)?|module_sig_check|sig_enforce|SECURITY_LOADPIN|loadpin|LOCKDOWN_MODULE_SIGNATURE|kern\.securelevel|securelevel|kldload.*priv|PRIV_KLD_LOAD|KAUTH_SYSTEM_MODULE|kern\.module\.(autoload|verbose)|module_autoload|modules?[_ ]?(load[_ ])?(restrict|disable|lock)\w*|CONFIG_MODULES\b|MODULE_FORCE_LOAD|veriexec|llext.*(restrict|verify|sign)|no loadable modules|static(ally)?[- ]linked kernel)\b'}
     - {id: mod-surface, kind: regex, role: surface, spec: medium, pattern: '\b(init_module|finit_module|load_module|kldload|linker_load_file|module_load|modload|sys_modctl|kobj_load|llext_load|dlopen|insmod|loadable[_ ](kernel[_ ])?module)\b'}
@@ -403,7 +403,7 @@ C4.6:
     - {id: domains-path, kind: path, role: presence, spec: medium, pattern: '(?i)(namespace|nsproxy|cgroup|kern_jail|/jail|mem_domain|job_dispatcher|process_standard|vspace|/process\.(c|rs)|kern_proc|userspace)'}
 
 C4.7:
-  definition: "Acting on another process is restricted beyond plain ownership: limits on tracing or debugging, on inheriting or changing credentials, on which processes can see or signal which. Not this: verifying the signature or identity of an application image."
+  definition: "Acting on another process is restricted beyond the ordinary rule that a user may trace or signal only processes of the same user. Parts, in order: (1) a setting or policy that limits tracing or debugging further (only descendants, only with a capability, not at all); (2) limits on tracing or inspecting set-id, privileged or system processes, or across a jail or root-directory boundary; (3) limits on which processes can see or signal which. Not this: the plain same-user check, and verifying the signature or identity of an application image."
   probes:
     - {id: cred-hard, kind: regex, role: presence, spec: high, pattern: '\b(no_new_privs|PR_SET_NO_NEW_PRIVS|ptrace_scope|yama|ptrace_may_access|__ptrace_may_access|PTRACE_MODE_|cred_guard_mutex|prepare_creds|commit_creds|validate_creds|override_creds|kauth_cred|crhold|crfree|p_candebug|cr_cansee|unprivileged_proc_debug|setuid.*(coredump|dumpable)|dumpable|SUID_DUMP_|issetugid|P_SUGID|nosuid|protected_(hardlinks|symlinks|fifos|regular)|mayfollow|ZX_RIGHT_(MANAGE_PROCESS|INSPECT)|process_vm_(readv|writev)|sticky[_ ]bit|credential[_ ]?(harden|check|valid)\w*)\b'}
     - {id: cred-path, kind: path, role: presence, spec: medium, pattern: '(?i)(kernel/cred|kern_prot|kern_auth|kauth|ptrace|yama|sys_process|kern_cred|credentials)'}
@@ -474,13 +474,13 @@ C5d.1:
     - {id: lang-forbid-unsafe, kind: regex, role: presence, spec: low, pattern: '#!\[forbid\(unsafe_code\)\]'}
 
 C5d.2:
-  definition: "Components are limited in what they can reach by an enforced mechanism: language-level or capability-level restrictions on which kernel interfaces a component may use, per-thread permissions on kernel objects, or separate privilege levels."
+  definition: "The kernel's own components are limited in what they can reach by an enforced mechanism, so that a compromised component cannot freely reach the rest. Parts, in order: (1) components run in separate address spaces or privilege levels and talk through checked interfaces; (2) language-level or capability-level restrictions on which kernel interfaces a component may use; (3) per-thread or per-component permissions on kernel objects. Not this: confinement of user processes (access-control frameworks, namespaces), and the checks applied to programs loaded into an in-kernel virtual machine."
   probes:
     - {id: compartment, kind: regex, role: presence, spec: high, pattern: '(?i)\b(compartment(alization|alisation|s)?|least[- ]privilege|privilege[_ ]?separation|sandbox(ed|ing)?|lateral[_ ]movement|trust[_ ]?(boundary|domain)|domain[_ ]?(switch|crossing)|capability[_ ]?(restrict|attenuat|deriv)\w*|unsafe[_ ]?(boundary|code[_ ]audit)|forbid\(unsafe_code\)|#!\[forbid|capsule|component[_ ]?isolation|k_mem_domain|mem_domain|protection[_ ]domain|lockdown|LSM|security_hook|mac_(policy|framework)|kauth_listener|secmodel|verified[_ ]?(kernel|isolation)|integrity[_ ]?(proof|theorem)|noninterference)\b'}
     - {id: compartment-path, kind: path, role: presence, spec: low, pattern: '(?i)(security/|/lsm|/mac/|secmodel|kauth|sandbox|compartment|capsules?/|mem_domain|lockdown)'}
 
 C5e.1:
-  definition: "The kernel detects faults in itself or in components and contains or recovers from them: fault handlers that isolate or restart the failing component, watchdog supervision used by the kernel, panic or restart policies. Not this: a device-tree entry or driver for a watchdog peripheral with no use shown."
+  definition: "The kernel detects faults in itself or in components and contains or recovers from them. Parts, in order: (1) the kernel supervises itself: lockup, stall or heartbeat detectors, or a watchdog that the kernel itself starts and feeds; (2) a failed component is isolated, stopped or restarted by a kernel policy; (3) a watchdog facility that works once an administrator or a user program arms it; (4) a panic policy that restarts or dumps the system. Not this: the ordinary path that ends a faulting user process, a panic that only halts, and a device-tree entry or driver for a watchdog peripheral with no use shown."
   probes:
     - {id: fault-recover, kind: regex, role: presence, spec: high, pattern: '(?i)\b(watchdog|wdt_|wdog|softlockup|hardlockup|lockup[_ ]detector|hung[_ ]task|NMI[_ ]watchdog|panic[_ ]on[_ ]oops|oops_limit|warn_limit|panic_timeout|k_fatal_halt|z_fatal_error|k_sys_fatal_error_handler|vApplicationStackOverflowHook|configASSERT|fault[_ ]?(handler|policy|recovery|containment|isolation)|FaultPolicy|ProcessFaultPolicy|RestartFaultPolicy|PanicFaultPolicy|StopFaultPolicy|process[_ ]?restart|restart[_ ]?(policy|process|server)|crash[_ ]?(recovery|handler|svc)|exception[_ ]?(channel|handler)|ZX_EXCP_|kernel\.oom\.behavior|machine[_ ]check|mce_|ras_|EDAC|recoverable[_ ]?fault|fault[_ ]tolerance|task_watchdog)\b'}
     - {id: fault-path, kind: path, role: presence, spec: medium, pattern: '(?i)(watchdog|/wdt|wdog|fatal\.c|fault|lockup|hung_task|panic|exception|crashlog|/oom|mce)'}
@@ -516,7 +516,7 @@ C6.3:
     - {id: signing-path, kind: path, role: presence, spec: medium, pattern: '(?i)(module_signing|module/signing|sign-file|/certs/|pkcs7|kexec.*sig|veriexec|verified_exec|/ima/|/evm/|verity|merkle|signify)'}
 
 C6.4:
-  definition: "The running kernel is protected against modification of its own code and critical data: lockdown of interfaces that write kernel memory, integrity monitoring, or write protection that kernel code cannot lift."
+  definition: "The running kernel is protected against modification of its own code and critical data by a mechanism of its own. Parts, in order: (1) a lockdown level or switch that closes the interfaces through which privileged code can write kernel memory (memory devices, raw kernel memory access, loading of code); (2) integrity monitoring or plausibility checks of kernel state at run time; (3) the kernel has, by design, no interface through which code outside it can write kernel memory. Not this: read-only mapping of kernel code and constant data, and protection enforced by a hypervisor or another external monitor."
   probes:
     - {id: runtime-integrity, kind: regex, role: presence, spec: high, pattern: '(?i)\b(lockdown|LOCK_DOWN_KERNEL(_FORCE_(INTEGRITY|CONFIDENTIALITY))?|security_locked_down|SECURITY_LOCKDOWN_LSM|kernel_is_locked_down|securelevel|kern\.securelevel|secmodel_securelevel|STRICT_DEVMEM|IO_STRICT_DEVMEM|devmem.*restrict|kmem.*(disable|restrict|securelevel)|allowkmem|kexec_load_disabled|LKRG|runtime[_ ]?(integrity|guard|attest)\w*|integrity[_ ]?(monitor|check|verif)\w*|kernel[_ ]?(text|code)[_ ]?(integrity|hash|verify|read[- ]only)|text_poke.*lock|mark_rodata_ro|STRICT_KERNEL_RWX|XIP|execute[- ]in[- ]place|code[_ ]in[_ ]flash|MPU.*(flash|text|code).*(RO|read[- ]only)|self[- ]protect\w*|write[- ]protect(ed)? (kernel|text|flash)|flash[_ ]?(lock|write[_ ]protect)\w*|verified (binary|kernel)|binary[_ ]verification)\b'}
     - {id: integrity-path, kind: path, role: presence, spec: medium, pattern: '(?i)(lockdown|securelevel|/lkrg|integrity|devmem|/mem\.c|kern_securelevel|flash.*(lock|protect))'}
