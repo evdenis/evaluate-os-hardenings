@@ -66,7 +66,9 @@ in `evalos/rules.py` together, and measure stability again afterwards.
 - **Presence** — the majority. An even split falls back on the rule's proposal.
 - **D** — per vote: 3 if no switch controls it; otherwise 2 if it is active
   in the baseline and 1 if not. Then the median over the votes (the lower one
-  of two). Two ceilings from the rubric are catalogue fields (`default_cap` in
+  of two). The line that includes a whole subsystem in the kernel (a
+  pseudo-device, a file system) is listed like any other option and is the
+  switch of a mechanism that exists only inside that subsystem. Two ceilings from the rubric are catalogue fields (`default_cap` in
   `probes/generic.yaml`): a hardware-gated mechanism and a per-process
   facility score at most 2.
 - **S** — the catalogue's nominal value. **A** — from D. **T** — from history.

@@ -25,7 +25,9 @@ A packet has four parts:
 - **build options** the program found (`s1`, …) — options a user can set that
   gate those hits or are named on them. For each: where it is declared and
   its state in the evaluated baseline (`on`, `off` or `unknown`), with the
-  line that state comes from;
+  line that state comes from. An option can be the line that includes a whole
+  subsystem in the kernel; it is then shown as that line (`pseudo-device …`,
+  `file-system …`);
 - **run-time settings** declared in the same files (`r1`, …) — sysctls,
   tunables, boot or command-line parameters — with the declaration and, where
   the file shows it, the initial value.
@@ -55,17 +57,33 @@ kernel:
 - `null` when none exists.
 
 A listed option or setting is not automatically the answer. Many options gate
-a file for reasons that have nothing to do with the mechanism: the subsystem
-the file belongs to, a driver, a debugging aid, an unrelated feature the same
-file also implements; and a file declares many settings. Choose one only if
-it controls the mechanism in the definition. If several do:
+a file for reasons that have nothing to do with the mechanism: a subsystem or
+a driver that only uses the mechanism or that the search happened to match, a
+debugging aid, an unrelated feature the same file also implements; and a file
+declares many settings. Choose one only if it controls the mechanism in the
+definition.
 
-1. prefer the one whose name or description names the mechanism most
-   directly;
-2. between a build option and a run-time setting for the same mechanism,
+**The option of a whole subsystem** — the line or option that includes a
+pseudo-device, a file system, a driver or a module in the kernel — is the
+mechanism's switch in one case: the mechanism, in the part you answer for,
+exists only inside that subsystem, so a kernel built without the subsystem
+does not have it. Calls into the subsystem from other code do not change
+that. When the mechanism also exists outside the subsystem, the subsystem's
+option is not its switch.
+
+If several listed options or settings control the mechanism:
+
+1. when they switch separate instances of the mechanism — it is implemented
+   in two subsystems, each with an option of its own — the mechanism is on if
+   any instance is: set aside those that leave it inactive while another
+   leaves it active;
+2. prefer the one whose name or description names the mechanism most
+   directly: an option of the mechanism's own before the option of the
+   subsystem it lives in;
+3. between a build option and a run-time setting for the same mechanism,
    prefer the build option if it is `off` (the mechanism is not built), and
    the run-time setting otherwise (it decides whether what is built runs);
-3. among equals, the lowest id.
+4. among equals, the lowest id.
 
 An option that only selects between variants of the mechanism, all of which
 meet the definition, is not a switch for it. A setting that only tunes a

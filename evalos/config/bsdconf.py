@@ -16,6 +16,15 @@ file list      which source files are built, each under a condition over
 Attribute names in file lists are lower-case; the options that provide them
 are written upper-case in machine files. Matching is case-insensitive, as in
 config(8).
+
+A machine file also includes whole subsystems by name: ``pseudo-device bpf``,
+``file-system NFS``. Such a line is something a person configuring the kernel
+can remove, so the name on it is an option like any other, with its state
+looked up the same way. A hardware attachment (``wd0 at ata?``) is not: it
+describes the machine, and is used only to tell which files are built. Nor is
+a ``device`` line of the dialect that writes drivers and subsystems alike
+with that keyword: nearly all of them are drivers, and the format does not
+tell the two apart.
 """
 
 from __future__ import annotations
@@ -30,6 +39,17 @@ _MACHINE_RE = re.compile(
     r"^\s*(options?|device|pseudo-device|machine|ident|maxusers|cpu|makeoptions?)\s+\S", re.M
 )
 _NAME_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+# Lines of a machine file that include a subsystem by name.
+SUBSYSTEM_KEYWORDS = ("pseudo-device", "file-system")
+# How a file list declares what such a line may name.
+_SUBSYSTEM_DECLARATIONS = {
+    "defpseudo": "pseudo-device",
+    "defpseudodev": "pseudo-device",
+    "pseudo-device": "pseudo-device",
+    "deffs": "file-system",
+}
+_SUBSYSTEM_LINE_RE = re.compile(r"^\s*(#+)?\s*(pseudo-device|file-system)\s+(\S.*)$")
+_SUBSYSTEM_OFF_RE = re.compile(r"^\s*#+(pseudo-device|file-system)\s")
 # Words that end the condition of a file-list entry.
 _FILE_TAIL = (
     "needs-flag",
@@ -61,6 +81,9 @@ class Machine:
     commented: dict[str, tuple[str, int]] = field(default_factory=dict)
     removed: dict[str, tuple[str, int]] = field(default_factory=dict)
     names: dict[str, str] = field(default_factory=dict)  # lower -> as written
+    # Subsystems named on their own line, included or commented out:
+    # lower name -> (keyword, name as written).
+    subsystems: dict[str, tuple[str, str]] = field(default_factory=dict)
     files: list[str] = field(default_factory=list)
 
     def state(self, name: str) -> tuple[bool, str]:
@@ -110,6 +133,11 @@ def read_machine(root: Path, path: Path, label: str, machine: Machine | None = N
                 for name in _option_names(fields[1:]):
                     _remove(machine, name, label, number)
             continue
+        if keyword == "no" and len(fields) > 2 and fields[1] in SUBSYSTEM_KEYWORDS:
+            if not commented and "at" not in fields[2:]:
+                for name in _subsystem_names(fields[1], fields[2:]):
+                    _remove(machine, name, label, number)
+            continue
         if keyword == "include" and len(fields) > 1 and not commented:
             target = _resolve_include(root, path, fields[1])
             if target is not None:
@@ -125,6 +153,17 @@ def read_machine(root: Path, path: Path, label: str, machine: Machine | None = N
                     machine.enabled[key] = (label, number)
                     machine.removed.pop(key, None)
             continue
+        if keyword in SUBSYSTEM_KEYWORDS:
+            # "#pseudo-device foo" is a subsystem left out; "# file-system
+            # options follow" is prose.
+            if commented and not _SUBSYSTEM_OFF_RE.match(raw):
+                continue
+            for name in _subsystem_names(keyword, fields[1:]):
+                machine.subsystems.setdefault(name.lower(), (keyword, name))
+                if commented:
+                    machine.commented.setdefault(name.lower(), (label, number))
+                else:  # under its full name too: a unit number is not always one
+                    machine.enabled.setdefault(name.lower(), (label, number))
         if commented:
             continue
         if keyword in ("device", "pseudo-device") and len(fields) > 1:
@@ -158,6 +197,41 @@ def _option_names(fields: list[str]) -> list[str]:
         elif match and not out:
             return []
     return out
+
+
+def _subsystem_names(keyword: str, fields: list[str]) -> list[str]:
+    """Names on a line that includes subsystems: one pseudo-device, optionally
+    with a count; one or more file systems, separated by commas."""
+    if not fields or "disable" in fields[1:]:
+        return []
+    if keyword == "file-system":
+        names = [item.strip() for item in " ".join(fields).split(",")]
+        return names if all(_NAME_RE.fullmatch(name) for name in names) else []
+    name = fields[0]
+    rest = fields[1:]
+    if not _NAME_RE.fullmatch(name) or len(rest) > 1 or any(not item.isdigit() for item in rest):
+        return []
+    return [name]
+
+
+def subsystems_on_line(text: str) -> list[str]:
+    """Subsystems a line of a machine file includes or leaves commented out."""
+    match = _SUBSYSTEM_LINE_RE.match(text)
+    if not match or (match.group(1) and not _SUBSYSTEM_OFF_RE.match(text)):
+        return []
+    fields = match.group(3).split("#", 1)[0].replace('"', " ").split()
+    return _subsystem_names(match.group(2), fields)
+
+
+def subsystems_declared_on_line(text: str) -> list[str]:
+    """Subsystems a line of a file list declares (``defpseudo bpf: ifnet``)."""
+    fields = text.split("#", 1)[0].split()
+    if len(fields) < 2 or fields[0] not in _SUBSYSTEM_DECLARATIONS:
+        return []
+    if fields[0] == "deffs":
+        return [item for item in fields[1:] if _NAME_RE.fullmatch(item)]
+    name = fields[1].rstrip(":")
+    return [name] if _NAME_RE.fullmatch(name) else []
 
 
 def _remove(machine: Machine, name: str, label: str, number: int) -> None:
@@ -239,6 +313,9 @@ class FileList:
     conditions: dict[str, tuple[Cond, str, int]] = field(default_factory=dict)  # path -> cond
     # ``define kern: machdep, uvm``: what an attribute brings with it.
     depends: dict[str, set[str]] = field(default_factory=dict)
+    # ``defpseudo bpf`` / ``deffs NFS``: subsystems a machine file may include,
+    # lower name -> (keyword of the machine-file line, name as written, file, line).
+    subsystems: dict[str, tuple[str, str, str, int]] = field(default_factory=dict)
 
     def closure(self, names: set[str]) -> set[str]:
         out = set(names)
@@ -268,14 +345,23 @@ def read_file_list(path: str, text: str, prefix: str, into: FileList) -> None:
                 if _NAME_RE.fullmatch(name):
                     into.declared.setdefault(name, (path, number))
             continue
-        if keyword in ("define", "device", "pseudo-device") and len(fields) >= 2:
+        if keyword == "deffs":
+            for item in fields[1:]:
+                if _NAME_RE.fullmatch(item):
+                    into.subsystems.setdefault(item.lower(), ("file-system", item, path, number))
+            continue
+        if keyword in ("define", "device", *_SUBSYSTEM_DECLARATIONS) and len(fields) >= 2:
             body = re.sub(r"\{[^}]*\}", "", line[len(keyword) :])
             name, _, deps = body.partition(":")
-            name = name.strip().split()[0].lower() if name.strip() else ""
-            if name:
-                into.depends.setdefault(name, set()).update(
+            written = name.strip().split()[0] if name.strip() else ""
+            if written:
+                into.depends.setdefault(written.lower(), set()).update(
                     item.strip().lower() for item in deps.split(",") if item.strip()
                 )
+                if keyword in _SUBSYSTEM_DECLARATIONS and _NAME_RE.fullmatch(written):
+                    into.subsystems.setdefault(
+                        written.lower(), (_SUBSYSTEM_DECLARATIONS[keyword], written, path, number)
+                    )
             continue
         if keyword == "file" and len(fields) >= 2:
             target, rest = fields[1], fields[2:]

@@ -169,6 +169,51 @@ class BsdTests(unittest.TestCase):
             machine.files[1:], ["sys/arch/toy/conf/DEFAULTS", "sys/arch/toy/conf/std.toy"]
         )
 
+    def test_lines_that_include_a_subsystem(self) -> None:
+        path = self.root / "sys/arch/toy/conf/GENERIC"
+        path.write_text(
+            "pseudo-device bpf            # packet filter\n"
+            "pseudo-device pty 16\n"
+            "#pseudo-device nvmm          # left out\n"
+            "file-system FFS, NFS\n"
+            "#file-system UDF\n"
+            "# file-system options follow\n"
+            "device crypto\n"
+            "pseudo-device l2tp3\n"
+            "pseudo-device loop\n"
+            "no pseudo-device loop\n"
+            "sd0 at scsi?\n"
+        )
+        machine = bsdconf.read_machine(self.root, path, "GENERIC")
+        self.assertEqual(
+            machine.subsystems,
+            {
+                "bpf": ("pseudo-device", "bpf"),
+                "pty": ("pseudo-device", "pty"),
+                "nvmm": ("pseudo-device", "nvmm"),
+                "ffs": ("file-system", "FFS"),
+                "nfs": ("file-system", "NFS"),
+                "udf": ("file-system", "UDF"),
+                "l2tp3": ("pseudo-device", "l2tp3"),
+                "loop": ("pseudo-device", "loop"),
+            },
+        )
+        self.assertEqual(machine.state("bpf"), (True, "set in GENERIC:1"))
+        self.assertEqual(machine.state("NFS"), (True, "set in GENERIC:4"))
+        self.assertEqual(machine.state("nvmm"), (False, "commented out in GENERIC:3"))
+        self.assertEqual(machine.state("UDF"), (False, "commented out in GENERIC:5"))
+        self.assertEqual(machine.state("l2tp3")[0], True)  # the digit is part of the name
+        self.assertEqual(machine.state("loop"), (False, "removed in GENERIC:10"))
+        self.assertNotIn("options", machine.subsystems)  # prose
+        self.assertNotIn("sd", machine.subsystems)  # an attachment describes the machine
+        self.assertNotIn("crypto", machine.subsystems)  # drivers and subsystems alike
+        self.assertIn("crypto", machine.enabled)
+        self.assertEqual(bsdconf.subsystems_on_line("file-system\tFFS, NFS  # x"), ["FFS", "NFS"])
+        self.assertEqual(bsdconf.subsystems_on_line("#pseudo-device nvmm # for bpf"), ["nvmm"])
+        self.assertEqual(bsdconf.subsystems_on_line("# file-system options follow"), [])
+        self.assertEqual(bsdconf.subsystems_on_line("device crypto"), [])
+        self.assertEqual(bsdconf.subsystems_on_line("options BPF"), [])
+
     def test_declarations_and_file_lists(self) -> None:
         files = bsdconf.FileList()
         bsdconf.read_file_list(
@@ -202,6 +247,34 @@ class BsdTests(unittest.TestCase):
             list(bsdconf.read_options_manual("share/man/man4/options.4", ".It Cd option DDB\n")),
             ["DDB"],
         )
+
+    def test_file_lists_declare_subsystems(self) -> None:
+        files = bsdconf.FileList()
+        bsdconf.read_file_list(
+            "sys/conf/files",
+            "define bpf_filter\n"
+            "defpseudo bpf: ifnet, bpf_filter\n"
+            "defpseudodev crypto\n"
+            "pseudo-device pf: ifnet\n"
+            "deffs NFS\n"
+            "device sd: disk\n"
+            "file net/bpf.c bpf\n",
+            "sys",
+            files,
+        )
+        self.assertEqual(
+            files.subsystems,
+            {
+                "bpf": ("pseudo-device", "bpf", "sys/conf/files", 2),
+                "crypto": ("pseudo-device", "crypto", "sys/conf/files", 3),
+                "pf": ("pseudo-device", "pf", "sys/conf/files", 4),
+                "nfs": ("file-system", "NFS", "sys/conf/files", 5),
+            },
+        )
+        self.assertEqual(files.closure({"bpf"}), {"bpf", "ifnet", "bpf_filter"})
+        self.assertEqual(bsdconf.subsystems_declared_on_line("defpseudo bpf: ifnet"), ["bpf"])
+        self.assertEqual(bsdconf.subsystems_declared_on_line("deffs NFS"), ["NFS"])
+        self.assertEqual(bsdconf.subsystems_declared_on_line("file net/bpf.c bpf"), [])
 
 
 class BuildFileTests(unittest.TestCase):
@@ -414,6 +487,79 @@ class FactsTests(unittest.TestCase):
         self.assertEqual(facts.guards("sys/kern/main.c", [5]), [])  # INSECURE is not declared
         named = facts.named("sys/kern/main.c", [(1, "#ifdef DIAGNOSTIC"), (2, "DIAGNOSTIC check")])
         self.assertEqual([option.key for option in named], ["DIAGNOSTIC"])
+
+    def test_a_subsystem_line_is_a_switch(self) -> None:
+        files = {
+            "sys/conf/files": (
+                "defpseudo veriexec\ndefpseudo nvmm\ndeffs PUFFS\ndefine puffs: vfs\n"
+                "file kern/kern_veriexec.c veriexec\n"
+                "file dev/nvmm/nvmm.c nvmm\n"
+                "file fs/puffs/puffs_msgif.c puffs\n"
+                "file kern/main.c\n"
+            ),
+            "sys/conf/veriexec.config": "pseudo-device veriexec\n",
+            "sys/arch/toy/conf/GENERIC": (
+                "machine toy\nident GENERIC\nmaxusers 8\n"
+                'include "conf/veriexec.config"\n'
+                "file-system PUFFS   # with veriexec\n"
+                "#pseudo-device nvmm\n"
+            ),
+            "sys/kern/kern_veriexec.c": "int veriexec_verify(void);\n",
+            "sys/dev/nvmm/nvmm.c": "int nvmm_init(void);\n",
+            "sys/fs/puffs/puffs_msgif.c": "int puffs_msgif(void);\n",
+            "sys/kern/main.c": "int veriexec, nvmm; /* PUFFS */\n",
+        }
+        facts = self._facts(files, ["sys/arch/toy/conf/GENERIC"])
+
+        veriexec = _option(facts, "veriexec")
+        self.assertEqual(
+            (veriexec.key, veriexec.settable, veriexec.declared, veriexec.text),
+            ("veriexec", True, "sys/conf/files:1", "pseudo-device veriexec"),
+        )
+        self.assertEqual(facts.state(veriexec), State("on", "set in sys/conf/veriexec.config:1"))
+        self.assertEqual(
+            _state(facts, "nvmm"), State("off", "commented out in sys/arch/toy/conf/GENERIC:6")
+        )
+        # A file system is written in capitals on its line, in lower case in conditions.
+        self.assertEqual(_option(facts, "puffs").key, "PUFFS")
+        self.assertEqual(_option(facts, "PUFFS").text, "file-system PUFFS")
+        self.assertEqual(_state(facts, "PUFFS").state, "on")
+
+        def guards(path: str) -> list[tuple[str, int]]:
+            return [(g.option, g.polarity) for g in facts.guards(path, [1])]
+
+        self.assertEqual(guards("sys/kern/kern_veriexec.c"), [("veriexec", 1)])
+        self.assertEqual(guards("sys/dev/nvmm/nvmm.c"), [("nvmm", 1)])
+        self.assertEqual(guards("sys/fs/puffs/puffs_msgif.c"), [("PUFFS", 1)])
+
+        def named(path: str, text: str) -> list[str]:
+            return [option.key for option in facts.named(path, [(1, text)])]
+
+        # Named by the line that includes it and by the line that declares it …
+        self.assertEqual(named("sys/conf/veriexec.config", "pseudo-device veriexec"), ["veriexec"])
+        self.assertEqual(
+            named("sys/arch/toy/conf/GENERIC", "file-system PUFFS   # with veriexec"), ["PUFFS"]
+        )
+        self.assertEqual(named("sys/arch/toy/conf/GENERIC", "#pseudo-device nvmm"), ["nvmm"])
+        self.assertEqual(named("sys/conf/files", "defpseudo nvmm"), ["nvmm"])
+        # … and by nothing else: the name is an ordinary word in code and in paths.
+        self.assertEqual(named("sys/kern/main.c", "int veriexec, nvmm; /* PUFFS */"), [])
+        self.assertEqual(named("sys/conf/files", "file dev/nvmm/nvmm.c nvmm"), [])
+
+        hits = [
+            _hit("f01", "found", "sys/kern/kern_veriexec.c", [[1, "int veriexec_verify(void);"]]),
+            _hit("f02", "found", "sys/conf/veriexec.config", [[1, "pseudo-device veriexec"]]),
+            _hit("h01", "presence", "sys/dev/nvmm/nvmm.c", [[1, "int nvmm_init(void);"]]),
+        ]
+        found, compiled = switches.analyse(facts, hits)
+        self.assertEqual(
+            [(s["name"], s["text"], s["state"], s["named_in"]) for s in found],
+            [
+                ("veriexec", "pseudo-device veriexec", "on", ["f02"]),
+                ("nvmm", "pseudo-device nvmm", "off", []),
+            ],
+        )
+        self.assertEqual(compiled["h01"][0]["state"], "off")
 
     def test_cargo_cmake_and_default_macro_trees(self) -> None:
         cargo = self._facts(

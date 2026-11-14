@@ -104,6 +104,7 @@ class ConfigFacts:
                 bsdconf.read_file_list(path, self.text(path), prefix, self.file_list)
         self.bsd_declared.update(self.file_list.declared)
         self._bsd_names = {name.lower(): name for name in self.bsd_declared}
+        self._subsystem_keys: set[str] = set()
 
         # Cargo
         self._manifests: dict[str, tuple[dict[str, list[str]], set[str], dict[str, int]]] = {}
@@ -276,9 +277,32 @@ class ConfigFacts:
             written = self.machine.names.get(name.lower())
             if written == name:
                 return Option(name, "bsd", True, None, f"option {name}", None)
+        subsystem = self._subsystem(name)
+        if subsystem is not None:
+            # A subsystem a machine file includes by name is switched by that
+            # line. The name is written as on the line or, in a file list's
+            # conditions, in lower case.
+            keyword, written, declared = subsystem
+            if name in (written, written.lower()):
+                standard = self.machine is not None and written.lower() in self.machine.standard
+                self._subsystem_keys.add(written)
+                return Option(written, "bsd", not standard, declared, f"{keyword} {written}", None)
         if name in self._macros:
             value, path, line = self._macros[name]
             return Option(name, "cmacro", True, f"{path}:{line}", f"#define {name} {value}", value)
+        return None
+
+    def _subsystem(self, name: str) -> tuple[str, str, str | None] | None:
+        """``(keyword, name as written, where declared)`` of a subsystem that a
+        machine file includes with a line of its own, by any spelling of its name."""
+        key = name.lower()
+        listed = self.file_list.subsystems.get(key)
+        in_machine = self.machine.subsystems.get(key) if self.machine is not None else None
+        declared = f"{listed[2]}:{listed[3]}" if listed is not None else None
+        if in_machine is not None:
+            return (*in_machine, declared)
+        if listed is not None:
+            return listed[0], listed[1], declared
         return None
 
     def _cargo_option(self, feature: str, near: str | None) -> Option | None:
@@ -369,7 +393,8 @@ class ConfigFacts:
         if self.machine is not None and name in self.machine.enabled:
             return True
         declared = self._bsd_names.get(name)
-        if declared is not None or (self.machine is not None and name in self.machine.names):
+        known = declared is not None or self._subsystem(name) is not None
+        if known or (self.machine is not None and name in self.machine.names):
             return False if self.machine is not None else None
         return None
 
@@ -462,6 +487,8 @@ class ConfigFacts:
             return self.option(declared)
         if self.machine is not None and name in self.machine.names:
             return self.option(self.machine.names[name])
+        if self._subsystem(name) is not None:
+            return self.option(name)
         return None
 
     # -- run-time settings ------------------------------------------------------
@@ -504,13 +531,23 @@ class ConfigFacts:
             or bsdconf.is_file_list(path)
             or path.rsplit("/", 1)[-1].isupper()
         )
+        # A subsystem is named only by the line that includes it or the line
+        # that declares it: its name is an ordinary word everywhere else.
+        if self.machine is not None and path in self.machine.files:
+            on_line = bsdconf.subsystems_on_line
+        elif bsdconf.is_file_list(path):
+            on_line = bsdconf.subsystems_declared_on_line
+        else:
+            on_line = None
         for _, text in lines:
             directive = bool(cpp.DIRECTIVE_RE.match(text))
             for feature in _FEATURE_RE.findall(text):
                 add(self.option(rustcfg.FEATURE + feature, path))
+            for name in on_line(text) if on_line else ():
+                add(self.option(name))
             for name in _IDENT_RE.findall(text):
                 option = self.option(name, path)
-                if option is None:
+                if option is None or option.key in self._subsystem_keys:
                     continue
                 if option.system == "bsd" and not (directive or config_like):
                     continue  # an upper-case word in ordinary code is not an option
