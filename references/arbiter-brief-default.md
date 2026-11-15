@@ -87,7 +87,23 @@ If several listed options or settings control the mechanism:
 
 An option that only selects between variants of the mechanism, all of which
 meet the definition, is not a switch for it. A setting that only tunes a
-size, a count or a rate is not a switch either.
+size, a count or a rate of the mechanism is not a switch either.
+
+**When the mechanism is itself a limit** — the part you answer for is a cap,
+a quota or a budget on processor time, memory or objects, applied per thread,
+process, user or group — its code may have no switch at all, yet it binds
+only once the limit has a value. The default value is then its state:
+
+- answer with what shows that default: a listed setting, or else the id of
+  the hit whose lines give the value a thread or process starts with;
+- under `active`, say whether that default is a real bound: `true` for a
+  finite default, `false` when it is unlimited, infinite, or left for an
+  administrator or the program to set;
+- if nothing shows the default, give the hit where the limit is enforced and
+  answer `false`, with gap `state-not-shown`.
+
+A listed build option that leaves the limit's code out and is `off` still
+comes first.
 
 **2. `active`** — only when you gave a switch: is the mechanism on in the
 evaluated baseline?
