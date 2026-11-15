@@ -726,8 +726,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument(
         "--found",
         type=Path,
-        help="JSON file of lines a finder pointed at, per mechanism; checked against the tree "
-        "and shown to the arbiters as extra hits",
+        help="JSON file of lines a finder pointed at, per mechanism (path, line, and optionally "
+        "text, part, control); checked against the tree and shown to the arbiters as extra hits",
     )
     p.set_defaults(func=cmd_collect)
 

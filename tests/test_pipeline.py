@@ -7,6 +7,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import yaml
 from evalos import (
@@ -422,6 +423,62 @@ class PipelineTests(unittest.TestCase):
         order = [hit["path"] for hit in packet.found_hits(self.repo, profile, many)]
         self.assertEqual(order, ["Kconfig", "kernel/guard.c", "Makefile", "kernel/main.c"])
         self.assertEqual(packet.found_hits(self.repo, profile, many[::-1])[0]["path"], "Kconfig")
+        # A default-state packet also shows the files that say what controls the
+        # mechanism when its own packet had no room for them.
+        paths = ["Kconfig", "Makefile", "arch/other/guard.c", "configs/toy.config"]
+        paths += ["kernel/guard.c", "kernel/main.c", "tests/guard_test.c"]
+        crowd = [{"path": path, "line": 1, "part": 1} for path in paths]
+        for index in (0, 4, 6):  # the first is shown anyway, the seventh does not fit
+            crowd[index]["control"] = True
+        crowd.append({"path": "configs/toy.config", "line": 1, "part": 3, "control": True})
+        self.assertEqual(len(packet.found_hits(self.repo, profile, crowd)), packet.FOUND_FILES)
+        extra = packet.control_hits(self.repo, profile, crowd)
+        self.assertEqual(
+            [(hit["hid"], hit["path"], hit["parts"]) for hit in extra],
+            [("f07", "tests/guard_test.c", [1])],
+        )
+        self.assertEqual(packet.control_hits(self.repo, profile, crowd[::-1]), extra)
+        with mock.patch.object(packet, "FOUND_FILES", 3):  # by the part they control
+            self.assertEqual(
+                [
+                    (hit["hid"], hit["path"])
+                    for hit in packet.control_hits(self.repo, profile, crowd)
+                ],
+                [
+                    ("f04", "kernel/guard.c"),
+                    ("f05", "tests/guard_test.c"),
+                    ("f06", "configs/toy.config"),
+                ],
+            )
+        unmarked = [{k: v for k, v in cite.items() if k != "control"} for cite in crowd]
+        self.assertEqual(packet.control_hits(self.repo, profile, unmarked), [])
+        manifests = {
+            run: pipeline.collect(
+                self.space,
+                self.taxonomy,
+                "toy",
+                run,
+                arch="x86_64",
+                baseline_config=["configs/toy.config"],
+                found=found(f"found-{run}.json", {"C1a.1": cites}),
+            )
+            for run, cites in (("f3", crowd), ("f4", unmarked))
+        }
+        # The mechanism's own packet shows the same either way; only the
+        # default-state packet gains the file.
+        own = [pipeline.load_packet(self.space, run, "toy", "C1a.1") for run in ("f3", "f4")]
+        self.assertEqual(packet.evidence_digest(own[0]), packet.evidence_digest(own[1]))
+        shown = {
+            run: [
+                hit["hid"]
+                for hit in pipeline.load_packet(self.space, run, "toy", "D-C1a.1")["hits"]
+                if hit["role"] == packet.FOUND
+            ]
+            for run in manifests
+        }
+        # (The third found file is code for another architecture: not restated.)
+        self.assertEqual(shown["f4"], ["f01", "f02", "f04", "f05", "f06"])
+        self.assertEqual(shown["f3"], [*shown["f4"], "f07"])
         # A cite the tree does not bear out is refused.
         for bad in (
             {"path": "kernel/main.c", "line": 1, "text": "not on that line"},

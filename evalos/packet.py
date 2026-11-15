@@ -68,6 +68,9 @@ EXCERPT_FILES = {"presence": 3, "enable": 2, "anti": 1}
 FOUND = "found"
 FOUND_FILES = 6
 FOUND_LINES = 6
+# Files with lines that show what controls the mechanism, added to a
+# default-state packet when the mechanism's own packet had no room for them.
+CONTROL_FILES = 4
 EXCERPT_CONTEXT = 12
 EXCERPT_MAX_LINES = 45
 EXCERPT_LINE_CHARS = 200
@@ -162,23 +165,16 @@ def _hits(
     return hits, by_role
 
 
-def found_hits(repo: Path, profile: probes.Profile, cites: Sequence[dict]) -> list[dict]:
-    """Hits for the lines a reader of the tree pointed at.
+def _found_files(repo: Path, cites: Sequence[dict]) -> tuple[list[str], dict, dict, dict]:
+    """Check the cites against the tree and order the files they name.
 
-    A cite is ``{"path", "line"}``, optionally with ``"text"``, a piece of that
-    line, and ``"part"``, the number of the part of the definition it was
-    pointed at for. It is evidence only if the tree says the same: the file
-    must be there, the line must exist, and the text, when given, must be on
-    it.
-
-    A packet shows a limited number of files. They are taken part by part: the
-    best file of every part comes before the second-best file of any, so a
-    part somebody found is never crowded out by another. Within a part a file
-    with more lines pointed at comes first, then the path decides; the same
-    cites give the same hits whatever order they come in.
+    Returns the files in the order packets take them, and for each file the
+    lines pointed at, the parts they were pointed at for, and the parts for
+    which a line was reported as showing what controls the mechanism.
     """
     lines_of: dict[str, set[int]] = {}
     parts_of: dict[str, set[int]] = {}
+    control_of: dict[str, set[int]] = {}
     for cite in cites:
         path, number = cite["path"], cite["line"]
         try:
@@ -192,6 +188,8 @@ def found_hits(repo: Path, profile: probes.Profile, cites: Sequence[dict]) -> li
             raise ValueError(f"found line {path}:{number} does not contain {wanted!r}")
         lines_of.setdefault(path, set()).add(number)
         parts_of.setdefault(path, set()).add(int(cite.get("part") or 0))
+        if cite.get("control"):
+            control_of.setdefault(path, set()).add(int(cite.get("part") or 0))
     # A file belongs to the first part it was pointed at for.
     by_part: dict[int, list[str]] = {}
     for path in lines_of:
@@ -200,26 +198,68 @@ def found_hits(repo: Path, profile: probes.Profile, cites: Sequence[dict]) -> li
     for part, paths in by_part.items():
         paths.sort(key=lambda path: (-len(lines_of[path]), path))
         order += [(rank, part, path) for rank, path in enumerate(paths)]
-    hits = []
-    for index, (_, _, path) in enumerate(sorted(order)[:FOUND_FILES], start=1):
-        text = (repo / path).read_bytes().decode("utf-8", "replace").splitlines()
-        hits.append(
-            {
-                "hid": f"f{index:02d}",
-                "role": FOUND,
-                "path": path,
-                "in_target": profile.in_target(path),
-                "tier": profile.tier(path),
-                "score": 0,
-                "probes": [],
-                "parts": sorted(parts_of[path] - {0}),
-                "lines": [
-                    [number, text[number - 1].strip()[: probes.MAX_LINE_CHARS]]
-                    for number in sorted(lines_of[path])[:FOUND_LINES]
-                ],
-            }
-        )
-    return hits
+    return [path for _, _, path in sorted(order)], lines_of, parts_of, control_of
+
+
+def _found_hit(
+    repo: Path, profile: probes.Profile, index: int, path: str, lines: set[int], parts: set[int]
+) -> dict:
+    text = (repo / path).read_bytes().decode("utf-8", "replace").splitlines()
+    return {
+        "hid": f"f{index:02d}",
+        "role": FOUND,
+        "path": path,
+        "in_target": profile.in_target(path),
+        "tier": profile.tier(path),
+        "score": 0,
+        "probes": [],
+        "parts": sorted(parts - {0}),
+        "lines": [
+            [number, text[number - 1].strip()[: probes.MAX_LINE_CHARS]]
+            for number in sorted(lines)[:FOUND_LINES]
+        ],
+    }
+
+
+def found_hits(repo: Path, profile: probes.Profile, cites: Sequence[dict]) -> list[dict]:
+    """Hits for the lines a reader of the tree pointed at.
+
+    A cite is ``{"path", "line"}``, optionally with ``"text"``, a piece of that
+    line, ``"part"``, the number of the part of the definition it was pointed
+    at for, and ``"control": true`` when it was reported as showing what
+    switches that part. It is evidence only if the tree says the same: the
+    file must be there, the line must exist, and the text, when given, must be
+    on it.
+
+    A packet shows a limited number of files. They are taken part by part: the
+    best file of every part comes before the second-best file of any, so a
+    part somebody found is never crowded out by another. Within a part a file
+    with more lines pointed at comes first, then the path decides; the same
+    cites give the same hits whatever order they come in.
+    """
+    order, lines_of, parts_of, _ = _found_files(repo, cites)
+    return [
+        _found_hit(repo, profile, index, path, lines_of[path], parts_of[path])
+        for index, path in enumerate(order[:FOUND_FILES], start=1)
+    ]
+
+
+def control_hits(repo: Path, profile: probes.Profile, cites: Sequence[dict]) -> list[dict]:
+    """Found files that show what controls the mechanism and that the
+    mechanism's own packet had no room for.
+
+    A default-state packet is about exactly those lines: the option's entry,
+    its line in the baseline, the default a setting or a limit starts with.
+    They are numbered on from the mechanism's own found hits and taken by the
+    part they control, earliest first.
+    """
+    order, lines_of, parts_of, control_of = _found_files(repo, cites)
+    left = [path for path in order[FOUND_FILES:] if path in control_of]
+    left.sort(key=lambda path: (min(control_of[path]), order.index(path)))
+    return [
+        _found_hit(repo, profile, index, path, lines_of[path], parts_of[path])
+        for index, path in enumerate(left[:CONTROL_FILES], start=FOUND_FILES + 1)
+    ]
 
 
 def _probe_summary(results: Sequence[probes.ProbeResult]) -> list[dict]:
@@ -480,14 +520,29 @@ def build_default(
     facts: ConfigFacts,
     pins: dict,
     baseline: list[dict],
+    repo: Path | None = None,
+    found: Sequence[dict] = (),
 ) -> dict:
     """Assemble the default-state packet of one mechanism.
 
     It restates the mechanism's in-target hits, each with what it is compiled
     under, and lists the switches found on them with their state in the
-    evaluated baseline. The hit ids are those of the mechanism's own packet.
+    evaluated baseline. The hit ids are those of the mechanism's own packet;
+    found files that show what controls the mechanism and did not fit there
+    follow its found hits (``control_hits``).
     """
-    hits = [*presence["hits"], *_declaration_hits(facts, presence["hits"], results)]
+    own = presence["hits"]
+    shown_found = [hit for hit in own if hit["role"] == FOUND]
+    extra = control_hits(repo, profile, found) if repo is not None and shown_found else []
+    rest = [hit for hit in own if hit["role"] != FOUND]
+    hits = [*shown_found, *extra, *rest, *_declaration_hits(facts, [*own, *extra], results)]
+    if extra:
+        lines = sorted(
+            (cite["path"], cite["line"], int(cite.get("part") or 0))
+            for cite in found
+            if cite.get("control")
+        )
+        pins = {**pins, "found_control_sha256": digest(lines)}
     found, compiled = switches.analyse(facts, hits)
     settings = switches.settings_near(facts, presence["hits"])
     wanted = set(compiled)

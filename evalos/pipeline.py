@@ -271,6 +271,8 @@ def collect(
                     "presence_evidence": packet.evidence_digest(data),
                 },
                 baseline=[{"path": pin["path"], "kind": pin["kind"]} for pin in config_pins],
+                repo=repo,
+                found=cites,
             )
             default_index[default["key"]["id"]] = {
                 "sha256": default["sha256"],
