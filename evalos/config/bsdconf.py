@@ -307,6 +307,17 @@ def read_options_list(path: str, text: str) -> dict[str, tuple[str, int]]:
     return out
 
 
+def included_lists(text: str) -> list[str]:
+    """Paths a file list includes (``include "external/bsd/drm2/files.drm"``),
+    as written: relative to the kernel source root."""
+    out = []
+    for _, line in _joined(text):
+        fields = line.replace('"', " ").split()
+        if len(fields) >= 2 and fields[0] == "include" and "$" not in fields[1]:
+            out.append(fields[1])
+    return out
+
+
 @dataclass
 class FileList:
     declared: dict[str, tuple[str, int]] = field(default_factory=dict)

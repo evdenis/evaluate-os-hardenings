@@ -5,12 +5,17 @@
 # "default"); this file says what that architecture provides and how to tell,
 # from a path alone, whether a file belongs to the evaluated target.
 #
-#   ignore        path regexes never searched (tests, samples, vendored code)
+#   ignore        path regexes never searched (tests, samples, bundled toolchains)
+#   vendored      names of directories that hold third-party code. A file in
+#                 one is not searched, unless the kernel's own build lists
+#                 compile it: then it is part of the kernel (tier `vendored`).
 #   scopes        named file sets a probe can be restricted to
 #   tiers         how a path is classified:
 #                   core        the kernel proper, for the evaluated target
 #                   periphery   drivers, tools and userland shipped in the tree:
 #                               in target, ranked lower
+#                   vendored    third-party code the kernel's build compiles:
+#                               in target, ranked after everything of its own
 #                   platform    code for one board or SoC that is not the
 #                               evaluated baseline: not in target
 #                   other-arch  code for another architecture: not in target
@@ -22,17 +27,19 @@
 #                 whose `requires_hw` is not covered is not applicable.
 #
 # Every expression is a Python regex matched against one whole path component,
-# case-insensitively, except `ignore`, which is searched in the whole path.
+# case-insensitively, except `ignore`, which is searched in the whole path, and
+# `vendored`, which matches a component as written.
 
 ignore:
   - '(^|/)\.git/'
   - '(^|/)(tests?|testing|testsuite|unittests?|unit_tests|selftests|kunit|regress|fuzz|benchmarks?)/'
   - '(^|/)(samples?|examples?|demos?|snippets)/'
-  - '(^|/)(third_party|thirdparty|vendor|external|contrib|prebuilt|gnu)/'
   # Sources of a compiler or debugger bundled with the system: a toolchain that
   # implements a hardening feature is not a kernel that uses it.
   - '(^|/)(llvm|llvm-project|compiler-rt|libcxx|libcxxabi|lld|lldb|binutils[^/]*|gdb)/'
   - '(^|/)(translations|LICENSES)/'
+
+vendored: 'third_party|thirdparty|vendor|external|contrib|prebuilt|gnu'
 
 scopes:
   build:

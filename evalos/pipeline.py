@@ -8,12 +8,14 @@ Running it twice over the same inputs writes the same bytes.
 
 from __future__ import annotations
 
+import dataclasses
 import hashlib
 import json
 from collections.abc import Sequence
 from pathlib import Path
 
 from . import catalog, doctor, facts, history, packet, probes, scoring_core
+from .config.built import vendored_built
 from .config.resolve import ConfigFacts
 from .evidence import is_git_repo
 from .workspace import PROBES_DIR, SKILL_ROOT, Workspace
@@ -114,6 +116,9 @@ def collect(
     fact_catalogue = facts.load(PROBES_DIR)
     fact_of = facts.by_mechanism(fact_catalogue)
     files = probes.tracked_files(repo)
+    # Third-party code the kernel's build compiles is searched with the rest
+    # of the tree; which files those are follows from the tree alone.
+    profile = dataclasses.replace(profile, built=vendored_built(repo, files, profile))
     config_facts = ConfigFacts(repo, files, profile, config_files)
     for pin in config_pins:
         pin["kind"] = config_facts.baseline_kinds.get(pin["path"], "unrecognised")
@@ -286,7 +291,7 @@ def collect(
         },
         "tools": {key: tools[key] for key in ("git", "rg")},
         "skill": skill_version(),
-        "tree": {**tree_info, "history": tree_history},
+        "tree": {**tree_info, "history": tree_history, "vendored_built": len(profile.built)},
         "facts": fact_index,
         "packets": index,
         "defaults": default_index,
@@ -363,6 +368,11 @@ def summary(manifest: dict) -> str:
         f"  default-state packets: {len(defaults)}, "
         f"{sum(1 for item in defaults.values() if item['switches'])} with a switch found",
     ]
+    if manifest["tree"].get("vendored_built"):
+        lines.append(
+            "  third-party code compiled into the kernel, searched: "
+            f"{manifest['tree']['vendored_built']} files"
+        )
     if manifest["pins"].get("found"):
         shown = sum(1 for item in packets.values() if item.get("found"))
         lines.append(

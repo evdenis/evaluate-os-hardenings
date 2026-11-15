@@ -3,6 +3,7 @@
 Nothing here names a real kernel: every case is the file format itself.
 """
 
+import dataclasses
 import tempfile
 import typing
 import unittest
@@ -11,6 +12,7 @@ from pathlib import Path
 from evalos import probes, switches
 from evalos import workspace as ws
 from evalos.config import bsdconf, buildcond, cpp, features, kconfig, rustcfg
+from evalos.config.built import vendored_built
 from evalos.config.cond import all_of, dependence, needs, negate, sym
 from evalos.config.resolve import ConfigFacts, Option, State
 
@@ -275,6 +277,95 @@ class BsdTests(unittest.TestCase):
         self.assertEqual(bsdconf.subsystems_declared_on_line("defpseudo bpf: ifnet"), ["bpf"])
         self.assertEqual(bsdconf.subsystems_declared_on_line("deffs NFS"), ["NFS"])
         self.assertEqual(bsdconf.subsystems_declared_on_line("file net/bpf.c bpf"), [])
+
+
+class VendoredCodeTests(unittest.TestCase):
+    """Third-party code is searched only where the kernel's own build lists
+    compile it, and ranks after the kernel's own code."""
+
+    FILES: typing.ClassVar[dict[str, str]] = {
+        "sys/conf/files": (
+            'include "external/bsd/drm/files.drm"\n'
+            "file kern/main.c\n"
+            "file kern/spectre.c\n"
+            "file contrib/zlib/inflate.c zlib\n"
+        ),
+        "sys/external/bsd/drm/files.drm": (
+            "file external/bsd/drm/dist/drm_ioctl.c drm\n"
+            "file external/bsd/drm/tests/drm_test.c drm\n"
+        ),
+        "sys/external/bsd/drm/dist/drm_ioctl.c": (
+            "i = array_index_nospec(i, n);\nj = array_index_nospec(j, n);\n"
+        ),
+        "sys/external/bsd/drm/dist/drm_unbuilt.c": "i = array_index_nospec(i, n);\n",
+        "sys/external/bsd/drm/include/nospec.h": "static inline array_index_nospec();\n",
+        "sys/external/bsd/drm/tests/drm_test.c": "i = array_index_nospec(i, n);\n",
+        "sys/external/orphan/files.orphan": "file gnu/tool/tool.c tool\n",
+        "sys/contrib/zlib/inflate.c": "int inflate(void);\n",
+        "sys/gnu/tool/tool.c": "i = array_index_nospec(i, n);\n",
+        "sys/kern/main.c": "int main(void);\n",
+        "sys/kern/spectre.c": "/* spectre v1 */\n",
+        "external/userland/prog.c": "i = array_index_nospec(i, n);\n",
+    }
+
+    def setUp(self) -> None:
+        self.root = Path(tempfile.mkdtemp(prefix="evalos-vendored-"))
+        for path, text in self.FILES.items():
+            (self.root / path).parent.mkdir(parents=True, exist_ok=True)
+            (self.root / path).write_text(text)
+        self.files = sorted(self.FILES)
+        self.profile = probes.load_profile(ws.PROBES_DIR, "x86_64")
+
+    def test_nothing_is_searched_until_a_build_list_compiles_it(self) -> None:
+        profile = self.profile
+        self.assertTrue(profile.is_vendored("sys/external/bsd/x/y.c"))
+        self.assertFalse(profile.is_vendored("sys/kern/vendor.c"))
+        self.assertFalse(profile.is_vendored("lib/External/x.c"))  # the name as written
+        searched = [path for path in self.files if not profile.ignored(path)]
+        self.assertEqual(searched, ["sys/conf/files", "sys/kern/main.c", "sys/kern/spectre.c"])
+
+    def test_files_the_build_lists_compile(self) -> None:
+        built = vendored_built(self.root, self.files, self.profile)
+        # Reached by an include and by a file entry. A list that nothing
+        # includes proves nothing, a test stays a test, a header is not compiled.
+        self.assertEqual(
+            built,
+            frozenset(
+                {
+                    "sys/external/bsd/drm/files.drm",
+                    "sys/external/bsd/drm/dist/drm_ioctl.c",
+                    "sys/contrib/zlib/inflate.c",
+                }
+            ),
+        )
+        profile = dataclasses.replace(self.profile, built=built)
+        for path in (
+            "sys/external/bsd/drm/dist/drm_unbuilt.c",
+            "sys/external/bsd/drm/include/nospec.h",
+            "sys/external/bsd/drm/tests/drm_test.c",
+            "sys/gnu/tool/tool.c",
+            "external/userland/prog.c",
+        ):
+            self.assertTrue(profile.ignored(path), path)
+        self.assertEqual(profile.tier("sys/external/bsd/drm/dist/drm_ioctl.c"), "vendored")
+        self.assertTrue(profile.in_target("sys/external/bsd/drm/dist/drm_ioctl.c"))
+        self.assertEqual(profile.tier("sys/kern/main.c"), "core")
+
+        entry = probes.load_probes(ws.PROBES_DIR)["C7a.1"]
+
+        def ranked(with_profile: probes.Profile) -> list[tuple[str, str]]:
+            results = probes.run_mechanism(self.root, self.files, with_profile, entry["probes"])
+            return [(hit.path, hit.tier) for hit in probes.rank_files(results)]
+
+        self.assertEqual(ranked(self.profile), [("sys/kern/spectre.c", "core")])
+        # The kernel's own file first, although the third-party one scores higher.
+        self.assertEqual(
+            ranked(profile),
+            [
+                ("sys/kern/spectre.c", "core"),
+                ("sys/external/bsd/drm/dist/drm_ioctl.c", "vendored"),
+            ],
+        )
 
 
 class BuildFileTests(unittest.TestCase):

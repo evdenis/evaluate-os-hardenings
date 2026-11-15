@@ -55,11 +55,13 @@ class Probe:
         return SPECIFICITY[self.spec]
 
 
-CORE, PERIPHERY, PLATFORM, OTHER_ARCH = "core", "periphery", "platform", "other-arch"
-TIERS = (CORE, PERIPHERY, PLATFORM, OTHER_ARCH)
+CORE, PERIPHERY, VENDORED = "core", "periphery", "vendored"
+PLATFORM, OTHER_ARCH = "platform", "other-arch"
+TIERS = (CORE, PERIPHERY, VENDORED, PLATFORM, OTHER_ARCH)
 # Tiers that count as the evaluated target. A periphery file is in target but
-# ranks lower unless a highly specific probe hit it (see rank_files).
-IN_TARGET_TIERS = (CORE, PERIPHERY)
+# ranks lower unless a highly specific probe hit it; third-party code compiled
+# into the kernel ranks after all of the kernel's own (see rank_files).
+IN_TARGET_TIERS = (CORE, PERIPHERY, VENDORED)
 PERIPHERY_PENALTY = 2
 
 
@@ -94,9 +96,22 @@ class Profile:
     other_strong: re.Pattern[str] = _NEVER
     other_any: re.Pattern[str] = _NEVER
     missing_capability_dirs: frozenset[str] = frozenset()
+    # Third-party code: the expression that finds such a directory anywhere in
+    # a path, and the files inside one that the kernel's own build lists
+    # compile or include (see ``config.built``).
+    vendored: re.Pattern[str] = _NEVER
+    built: frozenset[str] = frozenset()
+
+    def is_vendored(self, path: str) -> bool:
+        """Whether a path lies in a directory of third-party code."""
+        return bool(self.vendored.search(path))
 
     def ignored(self, path: str) -> bool:
-        return any(pattern.search(path) for pattern in self.ignore)
+        """Never searched: tests, samples, bundled toolchains, and third-party
+        code that the kernel's build does not compile."""
+        if any(pattern.search(path) for pattern in self.ignore):
+            return True
+        return self.is_vendored(path) and path not in self.built
 
     def tier(self, path: str) -> str:
         """Classify a repository-relative path; see ``probes/profiles.yaml``."""
@@ -130,6 +145,8 @@ class Profile:
                 child = dirs[index + 1] if index + 1 < len(dirs) else None
                 if child is not None and not self.neutral.match(child):
                     return PLATFORM
+        if self.is_vendored(path):
+            return VENDORED
         if any(self.periphery.match(name) for name in dirs):
             return PERIPHERY
         return CORE
@@ -240,6 +257,7 @@ def load_profile(probes_dir: Path, arch: str, baseline: Iterable[str] = ()) -> P
         missing_capability_dirs=frozenset(
             name for name in tiers.get("capability_dirs") or [] if name not in hw
         ),
+        vendored=re.compile(f"(?:^|/)(?:{data['vendored']})/"),
     )
 
 
@@ -458,8 +476,10 @@ def rank_files(
     hit count, plus a bonus when the probe's pattern matches the path itself.
     Files outside the evaluated target sort after every file inside it, and a
     periphery file's gain from a probe that is not highly specific is divided
-    by PERIPHERY_PENALTY. All arithmetic is on integers and ties end on the
-    path, so the order is fixed.
+    by PERIPHERY_PENALTY. Third-party code compiled into the kernel is in
+    target but sorts after all of the kernel's own code whatever it scores: it
+    fills a packet only where the kernel itself shows little. All arithmetic
+    is on integers and ties end on the path, so the order is fixed.
     """
     scores: dict[str, int] = {}
     seen: dict[str, list[str]] = {}
@@ -474,7 +494,7 @@ def rank_files(
             # A high-specificity hit is the mechanism by name wherever it
             # lives; anything weaker is discounted in drivers and tools, where
             # suggestive words are common and usually mean something else.
-            if hit.tier == PERIPHERY and result.probe.spec != "high":
+            if hit.tier in (PERIPHERY, VENDORED) and result.probe.spec != "high":
                 gain //= PERIPHERY_PENALTY
             scores[hit.path] = scores.get(hit.path, 0) + gain
             seen.setdefault(hit.path, []).append(result.probe.key)
@@ -486,7 +506,7 @@ def rank_files(
         ranked,
         key=lambda item: (
             not item.in_target,
-            TIERS.index(item.tier) if not item.in_target else 0,
+            TIERS.index(item.tier) if not item.in_target else item.tier == VENDORED,
             -item.score,
             item.path,
         ),
