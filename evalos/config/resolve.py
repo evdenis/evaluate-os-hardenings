@@ -533,7 +533,8 @@ class ConfigFacts:
         )
         # A subsystem is named only by the line that includes it or the line
         # that declares it: its name is an ordinary word everywhere else.
-        if self.machine is not None and path in self.machine.files:
+        in_machine = self.machine is not None and path in self.machine.files
+        if in_machine:
             on_line = bsdconf.subsystems_on_line
         elif bsdconf.is_file_list(path):
             on_line = bsdconf.subsystems_declared_on_line
@@ -545,6 +546,10 @@ class ConfigFacts:
                 add(self.option(rustcfg.FEATURE + feature, path))
             for name in on_line(text) if on_line else ():
                 add(self.option(name))
+            if in_machine:  # "device foo" sets DEV_FOO where that option is declared
+                for name in bsdconf.device_options_on_line(text):
+                    if name in self.bsd_declared:
+                        add(self.option(name))
             for name in _IDENT_RE.findall(text):
                 option = self.option(name, path)
                 if option is None or option.key in self._subsystem_keys:

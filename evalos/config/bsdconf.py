@@ -25,6 +25,11 @@ describes the machine, and is used only to tell which files are built. Nor is
 a ``device`` line of the dialect that writes drivers and subsystems alike
 with that keyword: nearly all of them are drivers, and the format does not
 tell the two apart.
+
+That dialect's config(8) does give every ``device foo`` line an option of its
+own, ``DEV_FOO``, which code tests where an options list declares it
+(``DEV_BPF  opt_bpf.h``). So a ``device`` line sets that option, and
+``nodevice`` takes it away, exactly as an ``options`` line would.
 """
 
 from __future__ import annotations
@@ -49,6 +54,9 @@ _SUBSYSTEM_DECLARATIONS = {
     "deffs": "file-system",
 }
 _SUBSYSTEM_LINE_RE = re.compile(r"^\s*(#+)?\s*(pseudo-device|file-system)\s+(\S.*)$")
+# The option a ``device foo`` line defines, and the lines that set or drop it.
+DEVICE_OPTION_PREFIX = "DEV_"
+_DEVICE_LINE_RE = re.compile(r"^\s*(?:device|devices|nodevice|nodevices)\s+([^#]+)")
 _SUBSYSTEM_OFF_RE = re.compile(r"^\s*#+(pseudo-device|file-system)\s")
 # Words that end the condition of a file-list entry.
 _FILE_TAIL = (
@@ -133,6 +141,12 @@ def read_machine(root: Path, path: Path, label: str, machine: Machine | None = N
                 for name in _option_names(fields[1:]):
                     _remove(machine, name, label, number)
             continue
+        if keyword in ("nodevice", "nodevices"):
+            if not commented:
+                for name in _device_names(fields[1:]):
+                    _remove(machine, name, label, number)
+                    _remove(machine, device_option(name), label, number)
+            continue
         if keyword == "no" and len(fields) > 2 and fields[1] in SUBSYSTEM_KEYWORDS:
             if not commented and "at" not in fields[2:]:
                 for name in _subsystem_names(fields[1], fields[2:]):
@@ -166,6 +180,13 @@ def read_machine(root: Path, path: Path, label: str, machine: Machine | None = N
                     machine.enabled.setdefault(name.lower(), (label, number))
         if commented:
             continue
+        if keyword in ("device", "devices") and (names := _device_names(fields[1:])):
+            # The dialect without unit numbers: the name is the attribute as
+            # written, and the line defines the option DEV_<NAME>.
+            for name in names:
+                machine.enabled.setdefault(name.lower(), (label, number))
+                machine.enabled[device_option(name).lower()] = (label, number)
+                machine.removed.pop(device_option(name).lower(), None)
         if keyword in ("device", "pseudo-device") and len(fields) > 1:
             if "disable" in fields[2:]:
                 continue
@@ -212,6 +233,26 @@ def _subsystem_names(keyword: str, fields: list[str]) -> list[str]:
     if not _NAME_RE.fullmatch(name) or len(rest) > 1 or any(not item.isdigit() for item in rest):
         return []
     return [name]
+
+
+def device_option(name: str) -> str:
+    """The option config(8) defines for ``device <name>``."""
+    return DEVICE_OPTION_PREFIX + name.upper()
+
+
+def _device_names(fields: list[str]) -> list[str]:
+    """Names on a ``device`` line of the dialect that has no unit numbers and
+    no attachments: one name, or several separated by commas."""
+    names = [item.strip() for item in " ".join(fields).split(",")]
+    return names if names and all(_NAME_RE.fullmatch(name) for name in names) else []
+
+
+def device_options_on_line(text: str) -> list[str]:
+    """Options that a ``device`` or ``nodevice`` line of a machine file sets or drops."""
+    match = _DEVICE_LINE_RE.match(text)
+    if not match:
+        return []
+    return [device_option(name) for name in _device_names(match.group(1).replace('"', " ").split())]
 
 
 def subsystems_on_line(text: str) -> list[str]:

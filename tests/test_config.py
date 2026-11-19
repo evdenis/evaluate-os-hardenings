@@ -171,6 +171,33 @@ class BsdTests(unittest.TestCase):
             machine.files[1:], ["sys/arch/toy/conf/DEFAULTS", "sys/arch/toy/conf/std.toy"]
         )
 
+    def test_a_device_line_defines_an_option(self) -> None:
+        conf = self.root / "sys/arch/toy/conf"
+        (conf / "DEVICES").write_text(
+            "machine toy\nident DEVICES\ncpu TOY\n"
+            "device  bpf      # packet filter\n"
+            "device  mlx5, crypto\n"
+            "device  pf\n"
+            "#device netmap\n"
+            "nodevice pf\n"
+            "sio0 at isa? port 0x3f8\n"
+        )
+        machine = bsdconf.read_machine(self.root, conf / "DEVICES", "sys/arch/toy/conf/DEVICES")
+        self.assertEqual(machine.state("DEV_BPF"), (True, "set in sys/arch/toy/conf/DEVICES:4"))
+        self.assertEqual(machine.state("DEV_MLX5")[0], True)
+        self.assertEqual(machine.state("DEV_CRYPTO")[0], True)
+        # Taken away again, never there, and not this dialect's kind of line.
+        self.assertEqual(machine.state("DEV_PF"), (False, "removed in sys/arch/toy/conf/DEVICES:8"))
+        self.assertEqual(machine.state("DEV_NETMAP")[0], False)
+        self.assertEqual(machine.state("DEV_SIO")[0], False)
+        # The attribute is the name as written, with its digits.
+        self.assertIn("mlx5", machine.enabled)
+        self.assertNotIn("pf", machine.enabled)
+        self.assertEqual(bsdconf.device_options_on_line("device\t\tbpf\t# why"), ["DEV_BPF"])
+        self.assertEqual(bsdconf.device_options_on_line("nodevice a, b"), ["DEV_A", "DEV_B"])
+        self.assertEqual(bsdconf.device_options_on_line("options DEVICE_POLLING"), [])
+        self.assertEqual(bsdconf.device_options_on_line("sio0 at isa?"), [])
+
     def test_lines_that_include_a_subsystem(self) -> None:
         path = self.root / "sys/arch/toy/conf/GENERIC"
         path.write_text(
@@ -651,6 +678,28 @@ class FactsTests(unittest.TestCase):
             ],
         )
         self.assertEqual(compiled["h01"][0]["state"], "off")
+
+    def test_a_device_line_sets_a_declared_option(self) -> None:
+        files = {
+            "sys/conf/files": "net/bpf.c optional bpf\nnet/if_gif.c optional gif\n",
+            "sys/conf/options": "DEV_BPF  opt_bpf.h\nDEV_PF  opt_pf.h\n",
+            "sys/toy/conf/GENERIC": (
+                "cpu TOY\nident GENERIC\nmachine toy\ndevice bpf\ndevice gif\n#device pf\n"
+            ),
+            "sys/net/bpf.c": "int bpf_attach(void);\n",
+            "sys/net/if.c": "#ifdef DEV_BPF\nint tap;\n#endif\n#ifdef DEV_PF\nint pf;\n#endif\n",
+        }
+        facts = self._facts(files, ["sys/toy/conf/GENERIC"])
+        self.assertEqual(_state(facts, "DEV_BPF"), State("on", "set in sys/toy/conf/GENERIC:4"))
+        self.assertEqual(_state(facts, "DEV_PF").state, "off")
+        self.assertEqual([g.option for g in facts.guards("sys/net/if.c", [2])], ["DEV_BPF"])
+
+        def named(text: str) -> list[str]:
+            return [option.key for option in facts.named("sys/toy/conf/GENERIC", [(1, text)])]
+
+        # The line names the option only where an options list declares one.
+        self.assertEqual(named("device bpf"), ["DEV_BPF"])
+        self.assertEqual(named("device gif"), [])
 
     def test_cargo_cmake_and_default_macro_trees(self) -> None:
         cargo = self._facts(
