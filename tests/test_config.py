@@ -12,7 +12,7 @@ from pathlib import Path
 from evalos import probes, switches
 from evalos import workspace as ws
 from evalos.config import bsdconf, buildcond, cpp, features, kconfig, rustcfg
-from evalos.config.built import vendored_built
+from evalos.config.built import kernel_roots, vendored_built
 from evalos.config.cond import all_of, dependence, needs, negate, sym
 from evalos.config.resolve import ConfigFacts, Option, State
 
@@ -374,6 +374,9 @@ class VendoredCodeTests(unittest.TestCase):
             "external/userland/prog.c",
         ):
             self.assertTrue(profile.ignored(path), path)
+            # Somebody may still point at a line there: it is not the target.
+            self.assertEqual(profile.tier(path), "excluded", path)
+            self.assertFalse(profile.in_target(path), path)
         self.assertEqual(profile.tier("sys/external/bsd/drm/dist/drm_ioctl.c"), "vendored")
         self.assertTrue(profile.in_target("sys/external/bsd/drm/dist/drm_ioctl.c"))
         self.assertEqual(profile.tier("sys/kern/main.c"), "core")
@@ -392,6 +395,96 @@ class VendoredCodeTests(unittest.TestCase):
                 ("sys/kern/spectre.c", "core"),
                 ("sys/external/bsd/drm/dist/drm_ioctl.c", "vendored"),
             ],
+        )
+
+
+class WholeSystemTreeTests(unittest.TestCase):
+    """In a tree that holds a whole system the build lists say where the
+    kernel is; user programs and libraries beside it are not the target."""
+
+    LIST: typing.ClassVar[str] = "".join(f"file kern/file{n}.c\n" for n in range(25))
+    FILES: typing.ClassVar[dict[str, str]] = {
+        "sys/conf/files": LIST,
+        "sys/kern/file0.c": "int kernel;\n",
+        "sys/lib/libkern/memcpy.c": "int kernel_library;\n",
+        "sys/sys/cdefs.h": "#define __bounded__(x)\n",
+        "lib/libc/stdlib/malloc.c": "int guard_pages;\n",
+        "include/string.h": "void *memcpy(void *, const void *, size_t) __bounded__;\n",
+        "usr.sbin/watchdogd/watchdogd.c": "int pat;\n",
+        "sbin/init/init.c": "int securelevel;\n",
+        "libexec/rc/rc.conf": 'kern_securelevel="-1"\n',
+        "etc/rc": "sysctl kern.securelevel=1\n",
+        "stand/efi/loader/main.c": "int verify;\n",
+        "crypto/heimdal/appl/ftp/ftpd/ftpcmd.c": "int guard_pages;\n",
+        "tests/sys/conf/files": LIST,
+        "lib/conf/files": "file a.c\n",
+    }
+
+    def setUp(self) -> None:
+        self.root = Path(tempfile.mkdtemp(prefix="evalos-system-"))
+        for path, text in self.FILES.items():
+            (self.root / path).parent.mkdir(parents=True, exist_ok=True)
+            (self.root / path).write_text(text)
+        self.files = sorted(self.FILES)
+        self.profile = probes.load_profile(ws.PROBES_DIR, "x86_64")
+
+    def test_the_master_file_list_marks_the_kernel(self) -> None:
+        # Not a list under tests, and not a short file that happens to be called so.
+        self.assertEqual(kernel_roots(self.root, self.files, self.profile), ("sys",))
+        at_root = {"conf/files": self.LIST, "kern/file0.c": "int kernel;\n", "lib/a.c": "int a;\n"}
+        root = Path(tempfile.mkdtemp(prefix="evalos-kernel-only-"))
+        for path, text in at_root.items():
+            (root / path).parent.mkdir(parents=True, exist_ok=True)
+            (root / path).write_text(text)
+        self.assertEqual(kernel_roots(root, sorted(at_root), self.profile), ())
+        self.assertEqual(kernel_roots(self.root, ["sys/kern/file0.c"], self.profile), ())
+
+    def test_user_programs_and_libraries_are_not_the_target(self) -> None:
+        # Without a kernel directory nothing changes: lib/ and include/ are the kernel's.
+        self.assertEqual(self.profile.tier("lib/libc/stdlib/malloc.c"), "core")
+        self.assertEqual(self.profile.tier("include/string.h"), "core")
+        profile = dataclasses.replace(self.profile, kernel=("sys",))
+        for path in (
+            "lib/libc/stdlib/malloc.c",
+            "include/string.h",
+            "usr.sbin/watchdogd/watchdogd.c",
+            "sbin/init/init.c",
+        ):
+            self.assertEqual(profile.tier(path), "userland", path)
+            self.assertFalse(profile.in_target(path), path)
+        # The kernel's own directories of the same names, and what the system
+        # runs to boot or configure the kernel, stay in target.
+        for path, tier in (
+            ("sys/kern/file0.c", "core"),
+            ("sys/lib/libkern/memcpy.c", "core"),
+            ("sys/sys/cdefs.h", "core"),
+            ("stand/efi/loader/main.c", "core"),
+            ("libexec/rc/rc.conf", "periphery"),
+            ("etc/rc", "periphery"),
+        ):
+            self.assertEqual(profile.tier(path), tier, path)
+        # Any other directory beside the kernel is user space too …
+        self.assertEqual(profile.tier("crypto/heimdal/appl/ftp/ftpd/ftpcmd.c"), "userland")
+        # … but a top-level file is nobody's directory, and a file the
+        # kernel's build compiles is the kernel's wherever it lies.
+        self.assertEqual(profile.tier("lib"), "core")
+        built = dataclasses.replace(profile, built=frozenset({"lib/libc/stdlib/malloc.c"}))
+        self.assertEqual(built.tier("lib/libc/stdlib/malloc.c"), "core")
+
+    def test_the_kernel_may_sit_deeper(self) -> None:
+        profile = dataclasses.replace(self.profile, kernel=("usr/src/uts",))
+        self.assertEqual(profile.tier("usr/src/lib/libc/port/gen/malloc.c"), "userland")
+        self.assertEqual(profile.tier("usr/src/uts/common/os/kmem.c"), "core")
+        self.assertEqual(profile.tier("usr/src/stand/boot.c"), "core")
+        self.assertEqual(profile.tier("lib/other/thing.c"), "core")  # not beside the kernel
+
+    def test_userland_hits_rank_after_the_kernel(self) -> None:
+        profile = dataclasses.replace(self.profile, kernel=("sys",))
+        probe = probes.Probe("C0.0", "p1", "regex", "presence", "high", "__bounded__")
+        results = probes.run_mechanism(self.root, self.files, profile, [probe])
+        self.assertEqual(
+            [(hit.path, hit.tier, hit.in_target) for hit in probes.rank_files(results)],
+            [("sys/sys/cdefs.h", "core", True), ("include/string.h", "userland", False)],
         )
 
 

@@ -35,6 +35,7 @@ FILES = {
         "#endif\n"
     ),
     "kernel/main.c": "int main(void) { return 0; }\n",
+    "kernel/zone.c": "int zone_init(void) { return 0; }\n",
     "Makefile": "CFLAGS += -fstack-protector-strong\n",
     "Kconfig": 'config STACKPROTECTOR\n\tbool "Stack protector"\n\tdefault n\n',
     "configs/toy.config": "CONFIG_STACKPROTECTOR=y\n",
@@ -370,7 +371,7 @@ class PipelineTests(unittest.TestCase):
                 {"path": "Makefile", "line": 1, "text": "-fstack-protector-strong", "part": 1},
                 {"path": "kernel/main.c", "line": 1, "part": 3},
             ],
-            # Settled by rule: nothing matches. A found line does not reopen it.
+            # Nothing matches, so the rules would settle it as absent unseen.
             "C1a.2": [{"path": "kernel/main.c", "line": 1}],
         }
         runs = []
@@ -395,7 +396,30 @@ class PipelineTests(unittest.TestCase):
         self.assertNotEqual(
             first["packets"]["C1a.1"]["sha256"], plain["packets"]["C1a.1"]["sha256"]
         )
-        self.assertEqual(first["packets"]["C1a.2"]["sha256"], plain["packets"]["C1a.2"]["sha256"])
+        # A found line in the evaluated target sends such a mechanism to the vote …
+        self.assertEqual(
+            (plain["packets"]["C1a.2"]["rule"], plain["packets"]["C1a.2"]["confidence"]),
+            ("R-P0-NONE", "certain"),
+        )
+        reopened = first["packets"]["C1a.2"]
+        self.assertEqual(
+            (reopened["rule"], reopened["confidence"], reopened["presence"], reopened["found"]),
+            ("R-P0-FOUND", "vote", "absent", 1),
+        )
+        self.assertIn("D-C1a.2", first["defaults"])
+        # … a found line outside it does not.
+        elsewhere = pipeline.collect(
+            self.space,
+            self.taxonomy,
+            "toy",
+            "f5",
+            arch="x86_64",
+            baseline_config=["configs/toy.config"],
+            found=found("found-f5.json", {"C1a.2": [{"path": "arch/other/guard.c", "line": 1}]}),
+        )
+        self.assertEqual(
+            elsewhere["packets"]["C1a.2"]["sha256"], plain["packets"]["C1a.2"]["sha256"]
+        )
         self.assertEqual(first["pins"]["found"]["path"], "found-f1.json")
         pkt = pipeline.load_packet(self.space, "f1", "toy", "C1a.1")
         self.assertTrue(packet.verify(pkt))
@@ -426,7 +450,7 @@ class PipelineTests(unittest.TestCase):
         # A default-state packet also shows the files that say what controls the
         # mechanism when its own packet had no room for them.
         paths = ["Kconfig", "Makefile", "arch/other/guard.c", "configs/toy.config"]
-        paths += ["kernel/guard.c", "kernel/main.c", "tests/guard_test.c"]
+        paths += ["kernel/guard.c", "kernel/main.c", "kernel/zone.c"]
         crowd = [{"path": path, "line": 1, "part": 1} for path in paths]
         for index in (0, 4, 6):  # the first is shown anyway, the seventh does not fit
             crowd[index]["control"] = True
@@ -435,7 +459,7 @@ class PipelineTests(unittest.TestCase):
         extra = packet.control_hits(self.repo, profile, crowd)
         self.assertEqual(
             [(hit["hid"], hit["path"], hit["parts"]) for hit in extra],
-            [("f07", "tests/guard_test.c", [1])],
+            [("f07", "kernel/zone.c", [1])],
         )
         self.assertEqual(packet.control_hits(self.repo, profile, crowd[::-1]), extra)
         with mock.patch.object(packet, "FOUND_FILES", 3):  # by the part they control
@@ -446,7 +470,7 @@ class PipelineTests(unittest.TestCase):
                 ],
                 [
                     ("f04", "kernel/guard.c"),
-                    ("f05", "tests/guard_test.c"),
+                    ("f05", "kernel/zone.c"),
                     ("f06", "configs/toy.config"),
                 ],
             )
@@ -479,6 +503,25 @@ class PipelineTests(unittest.TestCase):
         # (The third found file is code for another architecture: not restated.)
         self.assertEqual(shown["f4"], ["f01", "f02", "f04", "f05", "f06"])
         self.assertEqual(shown["f3"], [*shown["f4"], "f07"])
+        # Nor is a line in what the search never reads, a test here: it is
+        # shown in the mechanism's packet, marked as outside the target.
+        aside = found("found-f6.json", {"C1a.1": [{"path": "tests/guard_test.c", "line": 1}]})
+        pipeline.collect(
+            self.space,
+            self.taxonomy,
+            "toy",
+            "f6",
+            arch="x86_64",
+            baseline_config=["configs/toy.config"],
+            found=aside,
+        )
+        hit = pipeline.load_packet(self.space, "f6", "toy", "C1a.1")["hits"][0]
+        self.assertEqual(
+            (hit["hid"], hit["path"], hit["tier"], hit["in_target"]),
+            ("f01", "tests/guard_test.c", "excluded", False),
+        )
+        default = pipeline.load_packet(self.space, "f6", "toy", "D-C1a.1")
+        self.assertNotIn("f01", [hit["hid"] for hit in default["hits"]])
         # A cite the tree does not bear out is refused.
         for bad in (
             {"path": "kernel/main.c", "line": 1, "text": "not on that line"},

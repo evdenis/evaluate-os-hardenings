@@ -47,6 +47,7 @@ def propose_presence(
     *,
     surface: dict | None = None,
     memory_safe: bool = False,
+    found_in_target: bool = False,
 ) -> dict:
     """Settle or propose whether a mechanism is present, absent or not applicable.
 
@@ -55,14 +56,18 @@ def propose_presence(
     R-NA-SURFACE  the surface the mechanism hardens does not exist (settled fact)
     R-P1-LANG     the kernel's memory-safe language provides it by construction
     R-P0-NONE     no presence or enablement evidence anywhere in the tree
-    R-P0-OOT      such evidence exists only for other architectures or boards
+    R-P0-OOT      such evidence exists only outside the evaluated target: for
+                  other architectures or boards, or in user programs
+    R-P0-FOUND    no probe hit in target, but a reader of the tree pointed at
+                  lines there (``found_in_target``)
     R-P1-HIGH     a high-specificity presence or enablement probe hit in target
     R-P1-MULTI    two different medium-specificity probes hit in target
     R-P0-WEAK     only low-specificity or a single medium hit in target
 
-    The first six are verdicts (``confidence: certain``). The last three are
+    The first six are verdicts (``confidence: certain``). The others are
     proposals the arbiters confirm or overturn (``confidence: vote``): a hit in
-    the evaluated target is evidence, not proof.
+    the evaluated target is evidence, not proof, and so is a line somebody
+    pointed at.
 
     ``surface`` is the mechanism's surface fact as far as collection could
     settle it: ``{"fact": name, "answer": "yes" | "no" | None}``. A surface
@@ -118,7 +123,9 @@ def propose_presence(
         }
 
     proposal: dict
-    if not any_in_target:
+    if not any_in_target and found_in_target:
+        proposal = {"value": ABSENT, "rule": "R-P0-FOUND", "confidence": VOTE}
+    elif not any_in_target:
         proposal = {
             "value": ABSENT,
             "rule": "R-P0-OOT" if any_out_of_target else "R-P0-NONE",

@@ -88,7 +88,10 @@ S_TEXT_LANG = "guaranteed by the implementation language for all code written in
 A_TEXT = {3: "part of the core design", 2: "an in-tree option or subsystem"}
 ABSENT_TEXT = {
     "R-P0-NONE": "no probe for this mechanism matches anything in the tree",
-    "R-P0-OOT": "matches exist only in code for other architectures or boards",
+    "R-P0-OOT": (
+        "matches exist only outside the evaluated target: in code for other architectures "
+        "or boards, or in user programs shipped beside the kernel"
+    ),
     "R-P0-VOTE": (
         "the matches in the evaluated target were examined and do not implement this mechanism"
     ),

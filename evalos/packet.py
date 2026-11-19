@@ -375,11 +375,19 @@ def build(
     """Assemble the packet of one (tree, mechanism) pair.
 
     ``found`` are lines a finder pointed at for this mechanism. They are shown
-    to the arbiters next to the probe hits, first; they change neither what the
-    rules propose nor whether the mechanism goes to the vote.
+    to the arbiters next to the probe hits, first. They do not change what the
+    rules propose, with one exception: where no probe hit the evaluated target
+    and a found line lies in it, the mechanism goes to the vote on that line
+    and is not settled as absent unseen.
     """
     proposal = rules.propose_presence(
-        tax, entry, profile, results, surface=surface, memory_safe=memory_safe
+        tax,
+        entry,
+        profile,
+        results,
+        surface=surface,
+        memory_safe=memory_safe,
+        found_in_target=any(profile.in_target(cite["path"]) for cite in found),
     )
     hits, by_role = _hits(results, TOP_FILES)
     if found and rules.needs_adjudication(proposal):

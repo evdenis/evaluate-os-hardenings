@@ -15,7 +15,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from . import catalog, doctor, facts, history, packet, probes, scoring_core
-from .config.built import vendored_built
+from .config.built import kernel_roots, vendored_built
 from .config.resolve import ConfigFacts
 from .evidence import is_git_repo
 from .workspace import PROBES_DIR, SKILL_ROOT, Workspace
@@ -119,6 +119,9 @@ def collect(
     # Third-party code the kernel's build compiles is searched with the rest
     # of the tree; which files those are follows from the tree alone.
     profile = dataclasses.replace(profile, built=vendored_built(repo, files, profile))
+    # A tree that holds a whole system: its build lists say where the kernel
+    # is, and user programs and libraries beside it are not the target.
+    profile = dataclasses.replace(profile, kernel=kernel_roots(repo, files, profile))
     config_facts = ConfigFacts(repo, files, profile, config_files)
     for pin in config_pins:
         pin["kind"] = config_facts.baseline_kinds.get(pin["path"], "unrecognised")
@@ -293,7 +296,15 @@ def collect(
         },
         "tools": {key: tools[key] for key in ("git", "rg")},
         "skill": skill_version(),
-        "tree": {**tree_info, "history": tree_history, "vendored_built": len(profile.built)},
+        "tree": {
+            **tree_info,
+            "history": tree_history,
+            "vendored_built": len(profile.built),
+            "kernel": list(profile.kernel),
+            "userland": sum(
+                1 for path in files if not profile.ignored(path) and profile.is_userland(path)
+            ),
+        },
         "facts": fact_index,
         "packets": index,
         "defaults": default_index,
@@ -374,6 +385,13 @@ def summary(manifest: dict) -> str:
         lines.append(
             "  third-party code compiled into the kernel, searched: "
             f"{manifest['tree']['vendored_built']} files"
+        )
+    if manifest["tree"].get("kernel"):
+        lines.append(
+            "  the tree holds a whole system; kernel in "
+            + ", ".join(f"{root}/" for root in manifest["tree"]["kernel"])
+            + "; user programs, libraries and tools beside it, not in target: "
+            f"{manifest['tree']['userland']} files"
         )
     if manifest["pins"].get("found"):
         shown = sum(1 for item in packets.values() if item.get("found"))

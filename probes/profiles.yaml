@@ -16,6 +16,12 @@
 #                               in target, ranked lower
 #                   vendored    third-party code the kernel's build compiles:
 #                               in target, ranked after everything of its own
+#                   userland    user programs, libraries and tools, in a tree
+#                               whose build lists put the kernel in a
+#                               directory of its own: not in target
+#                   excluded    what `ignore` and `vendored` keep out of the
+#                               search: not in target when a reader of the
+#                               tree points at a line there
 #                   platform    code for one board or SoC that is not the
 #                               evaluated baseline: not in target
 #                   other-arch  code for another architecture: not in target
@@ -88,6 +94,12 @@ tiers:
   neutral: 'common|generic|shared|all|default|include|src|core|lib|kernel|scripts|configs?|tools|components|build_scripts'
   platform: 'boards?|socs?|chips?|bsps?|dts|mach(-.*)?|(.*_)?plat(_include)?'
   periphery: 'drivers?|dev|sound|tools|s?bin|usr\.s?bin|libexec|games|etc|distrib|share'
+  # In a tree that holds a whole system, the directories beside the kernel's
+  # own that stay in target: what boots, builds, installs or configures the
+  # kernel (boot code, start-up scripts, shipped settings, build rules). Every
+  # other directory there holds user programs, libraries and tools; a
+  # protection in those is not the kernel's (tier `userland`).
+  beside_kernel: 'stand|boot|etc|share|libexec|distrib'
   # Directories named after a hardware feature, below an architecture
   # container, are off-target when the target lacks the feature.
   capability_dirs: [mmu, mpu]

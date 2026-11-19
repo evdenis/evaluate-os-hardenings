@@ -56,8 +56,9 @@ class Probe:
 
 
 CORE, PERIPHERY, VENDORED = "core", "periphery", "vendored"
+USERLAND, EXCLUDED = "userland", "excluded"
 PLATFORM, OTHER_ARCH = "platform", "other-arch"
-TIERS = (CORE, PERIPHERY, VENDORED, PLATFORM, OTHER_ARCH)
+TIERS = (CORE, PERIPHERY, VENDORED, USERLAND, EXCLUDED, PLATFORM, OTHER_ARCH)
 # Tiers that count as the evaluated target. A periphery file is in target but
 # ranks lower unless a highly specific probe hit it; third-party code compiled
 # into the kernel ranks after all of the kernel's own (see rank_files).
@@ -101,6 +102,13 @@ class Profile:
     # compile or include (see ``config.built``).
     vendored: re.Pattern[str] = _NEVER
     built: frozenset[str] = frozenset()
+    # A tree may hold a whole system. Then the kernel's build lists say which
+    # directories are the kernel's (``config.built.kernel_roots``). Beside
+    # them, the directories whose names match ``beside_kernel`` hold what
+    # boots, builds or configures the kernel; every other one holds user
+    # programs, libraries and tools: not the evaluated kernel.
+    beside_kernel: re.Pattern[str] = _NEVER
+    kernel: tuple[str, ...] = ()
 
     def is_vendored(self, path: str) -> bool:
         """Whether a path lies in a directory of third-party code."""
@@ -113,11 +121,35 @@ class Profile:
             return True
         return self.is_vendored(path) and path not in self.built
 
+    def is_userland(self, path: str) -> bool:
+        """Whether a path is user-space code shipped beside the kernel: a file
+        in a directory next to a kernel directory, other than the few that
+        hold what boots, builds or configures the kernel, and not compiled
+        into the kernel."""
+        if not self.kernel or path in self.built:
+            return False
+        if any(path.startswith(root + "/") for root in self.kernel):
+            return False
+        for root in self.kernel:
+            parent = root.rpartition("/")[0]
+            if parent and not path.startswith(parent + "/"):
+                continue
+            sibling, below, _ = path[len(parent) + 1 if parent else 0 :].partition("/")
+            if below and not self.beside_kernel.match(sibling):
+                return True
+        return False
+
     def tier(self, path: str) -> str:
         """Classify a repository-relative path; see ``probes/profiles.yaml``."""
         for base in self.baseline:
             if path == base or path.startswith(base + "/"):
                 return CORE
+        # What the search never reads is not the target either, when somebody
+        # points at a line in it.
+        if self.ignored(path):
+            return EXCLUDED
+        if self.is_userland(path):
+            return USERLAND
         dirs = path.split("/")[:-1]
         inside = False
         for index, name in enumerate(dirs):
@@ -258,6 +290,7 @@ def load_profile(probes_dir: Path, arch: str, baseline: Iterable[str] = ()) -> P
             name for name in tiers.get("capability_dirs") or [] if name not in hw
         ),
         vendored=re.compile(f"(?:^|/)(?:{data['vendored']})/"),
+        beside_kernel=_whole(tiers["beside_kernel"]),
     )
 
 

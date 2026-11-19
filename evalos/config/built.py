@@ -1,4 +1,15 @@
-"""Which third-party code is part of the evaluated kernel.
+"""Which code in a tree is the evaluated kernel: what its build lists say.
+
+Two questions, both answered from BSD config(8) file lists, the build lists
+that name every file.
+
+*Where is the kernel?* A tree may hold a whole system: the kernel in one
+directory, user programs and libraries beside it. The directory that holds
+the kernel's master file list (``conf/files``) is the kernel's; the list's
+entries are relative to it. A tree whose master list sits at the root is all
+kernel.
+
+*Which third-party code is part of the kernel?*
 
 A tree keeps third-party code apart (``external/``, ``contrib/``, ``vendor/`` …).
 Most of it is userland, tools or firmware, and the search leaves it alone. Some
@@ -20,6 +31,34 @@ from pathlib import Path
 
 from .. import probes
 from . import bsdconf
+
+# A master file list names the kernel's files; a stray file called "files"
+# in a directory called "conf" does not.
+MASTER_LIST_ENTRIES = 20
+
+
+def kernel_roots(repo: Path, files: Sequence[str], profile: probes.Profile) -> tuple[str, ...]:
+    """Directories that hold the kernel when the tree holds more than the
+    kernel: empty when no master file list is found or one is at the root."""
+    roots = []
+    for path in files:
+        if path != "conf/files" and not path.endswith("/conf/files"):
+            continue
+        if profile.ignored(path):
+            continue
+        try:
+            text = (repo / path).read_bytes().decode("utf-8", "replace")
+        except OSError:
+            continue
+        entries = bsdconf.FileList()
+        bsdconf.read_file_list(path, text, "", entries)
+        if len(entries.conditions) < MASTER_LIST_ENTRIES:
+            continue
+        if path == "conf/files":
+            return ()
+        roots.append(path[: -len("/conf/files")])
+    roots.sort()
+    return tuple(root for root in roots if not any(root.startswith(other + "/") for other in roots))
 
 
 def vendored_built(repo: Path, files: Sequence[str], profile: probes.Profile) -> frozenset[str]:
