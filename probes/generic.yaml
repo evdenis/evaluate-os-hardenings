@@ -343,7 +343,7 @@ C3b.2:
     - {id: smap-path, kind: path, role: presence, spec: low, pattern: '(?i)(smap\.h|uaccess|user_copy|copy\.S|cpufeature|identcpu)'}
 
 C3c.1:
-  definition: "Memory is zeroed or poisoned when it is freed, by default or by a global option. Not this: zeroing in one particular free path."
+  definition: "Memory is zeroed or poisoned when it is freed, by default or by a global option. Not this: zeroing in one particular free path; and a sanitizer or other debugging tool that records freed memory as invalid in its own bookkeeping (shadow memory) without overwriting the memory itself."
   probes:
     - {id: zero-free, kind: regex, role: presence, spec: high, pattern: '\b(INIT_ON_FREE(_DEFAULT_ON)?|init_on_free|want_init_on_free|PAGE_POISONING|page_poisoning|kzfree|kfree_sensitive|memzero_explicit|explicit_bzero|explicit_memset|freezero|zero[_ ]on[_ ]free|sanitize[_ ]on[_ ]free|PAX_MEMORY_SANITIZE|secure[_ ]?(erase|zero|wipe)|clear[_ ]on[_ ]free|ZeroOnDrop|zeroize|mbedtls_platform_zeroize)\b'}
     - {id: zero-free-knob, kind: regex, role: enable, spec: medium, pattern: '\b(init_on_free|INIT_ON_FREE_DEFAULT_ON|page_poison=|vm\.(uma|malloc)\.(zero|junk)|MALLOC_OPTIONS)\b'}
@@ -356,7 +356,7 @@ C3c.2:
     - {id: stackleak-path, kind: path, role: presence, spec: high, pattern: '(?i)(stackleak|kstack_erase)'}
 
 C3c.3:
-  definition: "Caller-clobbered registers are cleared before kernel functions return, by a compiler option that the kernel's own build provides (zero-call-used-regs or the same idea). Not this: clearing registers on return to user mode or on kernel entry, and a compiler that supports such a flag when the kernel build has no option that passes it."
+  definition: "Caller-clobbered registers are cleared before kernel functions return, by a compiler option that the kernel's own build provides (zero-call-used-regs or the same idea). Not this: clearing registers on return to user mode or on kernel entry; a compiler that supports such a flag when the kernel build has no option that passes it; and an option that clears return addresses or other stack memory after a return."
   probes:
     - {id: zero-regs, kind: regex, role: presence, spec: high, pattern: '(-fzero-call-used-regs(=[a-z-]+)?|\b(ZERO_CALL_USED_REGS|zero[_-]call[_-]used[_-]regs|CC_HAS_ZERO_CALL_USED_REGS|__zero_call_used_regs|CLEAR_REGS|clear[_ ]?(gp[_ ])?regs|scrub[_ ]?regist|zero[_ ]?caller[_ ]?saved|CLEAR_CPU_BUFFERS|register[_ ]?(scrub|clear|zero)\w*)\b)'}
     - {id: zero-regs-flag, kind: flag, role: enable, spec: high, pattern: '-fzero-call-used-regs|ZERO_CALL_USED_REGS'}
@@ -423,7 +423,7 @@ C5a.1:
     - {id: lang-forbid-unsafe, kind: regex, role: presence, spec: medium, pattern: '#!\[forbid\(unsafe_code\)\]'}
 
 C5a.2:
-  definition: "Code loaded into the kernel after boot runs confined: in a separate protection domain, sandbox or restricted memory region."
+  definition: "Code loaded into the kernel after boot runs confined: in a separate protection domain, sandbox or restricted memory region. Not this: programs for an in-kernel virtual machine (packet filters, tracing bytecode) and the checks applied to them, which have a row of their own."
   probes:
     - {id: ext-iso, kind: regex, role: presence, spec: high, pattern: '(?i)\b(module[_ ]?(isolation|sandbox|domain|memory[_ ]protect)\w*|STRICT_MODULE_RWX|module_(enable|disable)_(ro|nx|x)|module_memory|execmem|llext.*(isolat|domain|user)|loadable.*(sandbox|isolat)|wasm|WebAssembly|extension[_ ]?(isolation|sandbox)|capsule.*(isolat|untrusted)|forbid\(unsafe_code\)|LXFI|SFI\b|software fault isolation|module_alloc)\b'}
     - {id: ext-path, kind: path, role: surface, spec: low, pattern: '(?i)(kernel/module|execmem|llext|/wasm|capsules?/|kern_module|kern_linker)'}
@@ -467,7 +467,7 @@ C5c.3:
     - {id: mte-domain, kind: regex, role: presence, spec: high, pattern: '(?i)\b(mte.*(domain|isolation|compartment|sandbox)|tag[- ]based[_ ]?(isolation|domain|compartment)\w*|memory[_ ]tag.*(isolat|domain)|GCR_EL1|RGSR_EL1|tag[_ ]?(exclude|include)[_ ]mask)\b'}
 
 C5d.1:
-  definition: "Kernel services are structurally separate from each other and from the core: servers or components in their own protection domains, or separately built components (crates, modules) with enforced boundaries, communicating through defined interfaces."
+  definition: "Kernel services are structurally separate from each other and from the core: servers or components in their own protection domains, or separately built components (crates, modules) with enforced boundaries, communicating through defined interfaces. Not this: loadable modules that run in the kernel's address space with its full privileges, and a framework for writing an optional driver or file system as a user program, while the kernel's own services run together in one image."
   probes:
     - {id: microkernel, kind: regex, role: presence, spec: high, pattern: '(?i)\b(microkernel|micro-kernel|user[- ]?(space|mode|level)[_ ]?(server|service|driver|filesystem|component)s?|translators?|component[_ ]?(framework|manager)|IPC[_ ]?(endpoint|port|channel)|zx_channel_|mach_msg|mach_port|endpoint[_ ]cap|seL4_(Call|Send|Recv|ReplyRecv)|scheme|FIDL\b|servers? in user space|out[- ]of[- ]kernel|privilege[_ ]separation|multiserver|capsules?|process[_ ]?(loader|standard)|kernel[- ]bypass)\b'}
     - {id: micro-path, kind: path, role: presence, spec: low, pattern: '(?i)(/ipc/|/ipc\.|mach_msg|/servers?/|/translators?/|component_manager|/schemes?/|endpoint|/capsules?/|/fidl/|vfs_server|/object/channel)'}
