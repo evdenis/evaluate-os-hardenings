@@ -201,6 +201,11 @@ def _found_files(repo: Path, cites: Sequence[dict]) -> tuple[list[str], dict, di
     return [path for _, _, path in sorted(order)], lines_of, parts_of, control_of
 
 
+def found_order(repo: Path, cites: Sequence[dict]) -> list[str]:
+    """The files the cites name, in the order a packet takes them."""
+    return _found_files(repo, cites)[0]
+
+
 def _found_hit(
     repo: Path, profile: probes.Profile, index: int, path: str, lines: set[int], parts: set[int]
 ) -> dict:

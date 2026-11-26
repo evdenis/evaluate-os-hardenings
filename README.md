@@ -14,11 +14,13 @@ checks it.
 ## How a run works
 
 ```
-tree + target ──► collect ──► votes ──► reconcile ──► fill ──► check ──► score / diff
-                  (probes,     (closed    (majority,    (YAML)   (schema,
-                   history,     answers,   median,                contract,
-                   rules)       packets    agreement)             evidence)
-                                only)
+tree + target ──► collect ──► finders ──► votes ──► reconcile ──► fill ──► check ──► score / diff
+                  (probes,     (read the   (closed    (majority,    (YAML)   (schema,
+                   history,     tree,       answers,   median,                contract,
+                   rules)       point at    packets    agreement)             evidence)
+                                lines)      only)          │
+                                   ▲                       │
+                                   └── second look at what was settled absent
 ```
 
 A run is described by a source tree and a target — an architecture and,
@@ -33,7 +35,14 @@ kernel that has never been evaluated is run the same way as any other.
   judgement: cross-references, "not applicable" (from the architecture table
   and from surface facts), "absent" where nothing matches, and the mechanisms a
   memory-safe kernel language provides. Same inputs, same bytes.
-- **votes** are where a model is used, and only there. Independent arbiters
+- **finders** are the first of the two places a model is used. Two independent
+  finders read the tree for every mechanism the search matched anything for
+  and point, part by part of its definition, at the lines that implement it
+  and the lines that show what controls it. They give no verdict. The program
+  checks each line against the tree and collects again with the lines as
+  fixed hits. After the votes one more finder takes a second look at what was
+  settled absent.
+- **votes** are the second. Independent arbiters
   answer closed questions from a packet alone: does something meet the
   catalogue's definition of the mechanism; and, for its default state, which
   of the switches the program found controls it and whether it is on given the
@@ -47,8 +56,9 @@ kernel that has never been evaluated is run the same way as any other.
   a reference evaluation cell by cell; **stability** measures how much two
   independent sets of votes differ.
 
-`SKILL.md` is the procedure the agent follows; `references/` holds the vote
-protocol, the arbiters' instructions and the benchmark notes.
+`SKILL.md` is the procedure the agent follows; `references/` holds the finder
+and vote protocols, the finders' and arbiters' instructions and the benchmark
+notes.
 
 ## Layout
 
@@ -79,9 +89,15 @@ From a directory that holds `sources/` (kernel clones) and, optionally,
 evalos="uv run --project /path/to/evaluate-os python -m evalos"
 $evalos collect mykernel --run demo --tree /path/to/checkout --arch x86_64 \
     --baseline-config /path/to/its.config
+$evalos find prompts mykernel --run demo --tree /path/to/checkout \
+    --out runs/demo/find-prompts.json
+# … one finder per prompt (references/finders.md) …
+$evalos find apply mykernel --run demo
 $evalos decide prompts mykernel --run demo --out runs/demo/prompts.json
 # … one arbiter per prompt (references/adjudication.md) …
 $evalos decide reconcile mykernel --run demo
+$evalos find second mykernel --run demo
+# … finders and votes again on what it names …
 $evalos fill mykernel --run demo
 $evalos score mykernel --dir runs/demo
 ```

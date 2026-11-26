@@ -13,6 +13,10 @@ three kinds of packet:
   the build options and run-time settings the program found controls it, and
   is the mechanism on given the state shown.
 
+A packet carries the search hits and, when the run used finders
+(`references/finders.md`), the lines they pointed at, marked `found`. An
+arbiter judges both alike.
+
 Nobody assigns a score. D is computed from the default-state answers by a
 fixed table; the state of every option in the evaluated baseline is looked up
 by the program, not judged. S is the catalogue's nominal strength of the

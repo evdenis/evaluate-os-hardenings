@@ -1,5 +1,7 @@
 """End-to-end checks of the deterministic stages on a tiny synthetic kernel."""
 
+import contextlib
+import io
 import json
 import os
 import shutil
@@ -7,14 +9,17 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from typing import ClassVar
 from unittest import mock
 
 import yaml
 from evalos import (
     brief,
     check,
+    cli,
     decide,
     fill,
+    find,
     history,
     packet,
     pipeline,
@@ -805,6 +810,229 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(report["pairs_compared"], 3)
         self.assertLess(report["identical_pct_min"], 100.0)
         self.assertEqual(set(report["unstable_cells"]), {"C1a.1.D", "C1a.1.A"})
+
+    # -- finders ---------------------------------------------------------------
+
+    def _cli(self, *args: str) -> str:
+        out = io.StringIO()
+        base = ["--catalog", str(self.space.catalog), "--sources", str(self.space.sources)]
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+            status = cli.main([*base, "--runs", str(self.space.runs), *args])
+        self.assertEqual(status, 0, out.getvalue())
+        return out.getvalue()
+
+    @staticmethod
+    def _part(number: int, lines: tuple = (), control: tuple = ()) -> dict:
+        return {"part": number, "found": bool(lines), "lines": [*lines], "control": [*control]}
+
+    CANARY: ClassVar[dict] = {"path": "kernel/guard.c", "line": 2, "text": "__stack_chk_fail(void)"}
+    FLAG: ClassVar[dict] = {"path": "Makefile", "line": 1, "text": "-fstack-protector-strong"}
+    OPTION: ClassVar[dict] = {"path": "Kconfig", "line": 1, "text": "config STACKPROTECTOR"}
+    STATE: ClassVar[dict] = {
+        "path": "configs/toy.config",
+        "line": 1,
+        "text": "CONFIG_STACKPROTECTOR=y",
+    }
+
+    def test_a_finder_is_given_a_frozen_task_and_its_cites_are_checked(self) -> None:
+        manifest = self._collect("n2")
+        root = self.tmp / "runs" / "n2"
+        _, items = pipeline.load_items(self.space, "n2", "toy")
+        with self.assertRaises(SystemExit):  # no round has started
+            find.task(root, "toy", "n2", "f1", 1, "evalos")
+        # Every mechanism the search matched anything for: what goes to the
+        # vote, and what is absent only because its matches are out of target.
+        elsewhere = json.loads(json.dumps(items))
+        elsewhere["C1a.2"]["proposals"]["presence"]["rule"] = find.OUT_OF_TARGET
+        first = find.start_first(root, "toy", self.repo, manifest, elsewhere)
+        self.assertEqual(first["rows"], ["C1a.1", "C1a.2"])  # not C2a.1: nothing matched
+        self.assertEqual(first["batches"], [["C1a.1", "C1a.2"]])
+        self.assertEqual(first["parts"], {"C1a.1": 3, "C1a.2": 2})
+        self.assertEqual(first["finders"], ["f1", "f2"])
+        # A round starts once; what it gave out does not change afterwards.
+        self.assertEqual(find.start_first(root, "toy", self.repo, manifest, items), first)
+        self.assertEqual([(f, b) for f, b, _ in find.pending(root, "toy")], [("f1", 1), ("f2", 1)])
+        self.assertEqual(find.split(list("abcdefg")), [list("abc"), list("de"), list("fg")])
+        self.assertEqual(find.split([]), [])
+
+        text = find.task(root, "toy", "n2", "f1", 1, "evalos")
+        assert text is not None
+        self.assertIn(str(find.BRIEF), text)
+        self.assertNotIn(str(find.BRIEF_SECOND), text)
+        self.assertIn("- parts to report: 3", text)
+        self.assertIn(f"- source tree (read-only): {self.repo.resolve()}", text)
+        self.assertIn("`configs/toy.config` (configuration fragment)", text)
+        self.assertIn("`arch/other/guard.c` [NOT in target]", text)
+        self.assertIn("`CONFIG_STACKPROTECTOR`", text)
+        self.assertIn("in the baseline: on", text)
+        self.assertIn("evalos find submit toy --run n2 --finder f1 --batch 1 --file", text)
+        # Starting points only: nothing of what the rules propose.
+        self.assertNotIn("R-P1-HIGH", text)
+        self.assertNotIn("rule proposal", text)
+
+        part = self._part
+        good = {
+            "id": "C1a.1",
+            "parts": [part(1, (self.CANARY,), (self.OPTION, self.STATE)), part(2), part(3)],
+            "note": "No stack-limit register, no sentinel under kernel/.",
+        }
+        nothing = {"id": "C1a.2", "parts": [part(1), part(2)], "note": "kernel/: no guard page."}
+        cases = {
+            "does not contain your text": {**self.CANARY, "text": "not on that line"},
+            "that text is on line 2": {**self.CANARY, "line": 3},
+            "has 1 lines, not a line 9": {"path": "kernel/main.c", "line": 9, "text": "int main"},
+            "no file `kernel/absent.c`": {**self.CANARY, "path": "kernel/absent.c"},
+            "is not a path inside the tree": {**self.CANARY, "path": "../toy/kernel/guard.c"},
+            "quote at least 8 characters": {**self.CANARY, "text": "void"},
+            "exactly path, line, text": {"path": "kernel/guard.c", "line": 2},
+        }
+        for expected, cite in cases.items():
+            with self.subTest(expected):
+                bad = {**good, "parts": [part(1, (cite,)), part(2), part(3)]}
+                errors = find.submit(root, "toy", "f1", 1, [bad, nothing])
+                self.assertTrue(any(expected in e for e in errors), errors)
+        shapes = {
+            "needs at least one line": [{**part(1), "found": True}, part(2), part(3)],
+            "has empty lists": [{**part(1, (self.CANARY,)), "found": False}, part(2), part(3)],
+            "at most 3 lines": [part(1, (self.CANARY,) * 4), part(2), part(3)],
+            "parts must list parts 1 to 3": [part(1, (self.CANARY,)), part(2)],
+        }
+        for expected, parts in shapes.items():
+            with self.subTest(expected):
+                errors = find.submit(root, "toy", "f1", 1, [{**good, "parts": parts}, nothing])
+                self.assertTrue(any(expected in e for e in errors), errors)
+        self.assertIn("one JSON array of 2", find.submit(root, "toy", "f1", 1, [good])[0])
+        # A batch is stored whole or not at all.
+        self.assertIsNone(find.load_answer(root, "toy", "f1", "C1a.2"))
+
+        self.assertEqual(find.submit(root, "toy", "f1", 1, [good, nothing]), [])
+        self.assertIsNone(find.task(root, "toy", "n2", "f1", 1, "evalos"))  # answered
+        with self.assertRaises(SystemExit):  # the other finder has not answered
+            find.write_found(root, "toy")
+        both = part(1, (self.FLAG, self.CANARY), (self.OPTION,))
+        other = {**good, "parts": [both, part(2), part(3)]}
+        self.assertEqual(find.submit(root, "toy", "f2", 1, [other, nothing]), [])
+        self.assertEqual(find.pending(root, "toy"), [])
+        stored = find.load_answer(root, "toy", "f2", "C1a.1")
+        assert stored is not None
+        self.assertEqual(
+            (stored["finder"], stored["batch"], stored["task_sha256"], stored["brief_sha256"]),
+            ("f2", 1, first["tasks"]["C1a.1"], find.brief_hashes(find.FIRST)),
+        )
+
+        # The found file: every line once per part, with what anybody said of it.
+        path, said = find.write_found(root, "toy")
+        self.assertEqual(path.name, "found-1.json")
+        self.assertIn("lines for 1 of 2 mechanisms, 4 lines", said)
+        found = json.loads(path.read_text())
+        self.assertEqual((found["schema"], found["os"]), (pipeline.FOUND_SCHEMA, "toy"))
+        self.assertEqual(
+            found["mechanisms"],
+            {
+                "C1a.1": [
+                    {**self.CANARY, "part": 1},
+                    {**self.OPTION, "part": 1, "control": True},
+                    {**self.STATE, "part": 1, "control": True},
+                    {**self.FLAG, "part": 1},
+                ]
+            },
+        )
+        # An answer is tied to the instructions it was given under.
+        with mock.patch.object(find, "brief_hashes", return_value=["changed"]):
+            self.assertEqual(len(find.pending(root, "toy")), 2)
+
+        # Where a packet has no room, an earlier file gives way to a new one.
+        paths = ["Kconfig", "Makefile", "configs/toy.config", "kernel/guard.c", "kernel/main.c"]
+        base = {"C1a.1": [{"path": p, "line": 1, "part": 1} for p in [*paths, "kernel/zone.c"]]}
+        late = {"C1a.1": [{"path": "tests/guard_test.c", "line": 1, "part": 1}]}
+        merged, dropped = find.overlay(base, late, self.repo)
+        self.assertEqual(dropped, 1)
+        self.assertEqual([cite["path"] for cite in merged["C1a.1"]], ["tests/guard_test.c", *paths])
+        early = {"C1a.1": [{"path": "arch/other/guard.c", "line": 1, "part": 1}]}
+        self.assertEqual(find.overlay(base, early, self.repo)[1], 0)  # there is room
+
+    def test_finders_and_a_second_look_within_one_run(self) -> None:
+        self._collect("n1")
+        root = self.tmp / "runs" / "n1"
+        part = self._part
+        said = self._cli("find", "status", "toy", "--run", "n1")
+        self.assertIn("no finder round has started", said)
+        launch = json.loads(self._cli("find", "prompts", "toy", "--run", "n1"))
+        self.assertEqual(
+            [(item["finder"], item["batch"], item["mechanisms"]) for item in launch],
+            [("f1", 1, ["C1a.1"]), ("f2", 1, ["C1a.1"])],
+        )
+        self.assertIn("find task toy --run n1 --finder f1 --batch 1", launch[0]["prompt"])
+        said = self._cli("find", "task", "toy", "--run", "n1", "--finder", "f2", "--batch", "1")
+        self.assertIn("You are an independent finder", said)
+        answer = {
+            "id": "C1a.1",
+            "parts": [part(1, (self.CANARY,), (self.OPTION,)), part(2), part(3)],
+            "note": "",
+        }
+        for finder in ("f1", "f2"):
+            draft = find.draft_path(root, "toy", finder, 1)
+            draft.write_text(json.dumps([answer]))
+            where = ["--finder", finder, "--batch", "1", "--file", str(draft)]
+            said = self._cli("find", "submit", "toy", "--run", "n1", *where)
+            self.assertEqual(said.strip(), "ok")
+        self.assertIn("0 batches pending", self._cli("find", "status", "toy", "--run", "n1"))
+
+        # The lines become evidence: the run is collected again with them.
+        before, _ = pipeline.load_items(self.space, "n1", "toy")
+        said = self._cli("find", "apply", "toy", "--run", "n1")
+        self.assertIn("2 packets changed and take new answers: C1a.1 D-C1a.1", said)
+        manifest, items = pipeline.load_items(self.space, "n1", "toy")
+        self.assertEqual(manifest["pins"]["found"]["path"], "found-1.json")
+        self.assertEqual(manifest["packets"]["C1a.2"], before["packets"]["C1a.2"])  # untouched
+        self.assertEqual(manifest["pins"]["baseline_config"], before["pins"]["baseline_config"])
+        shown = [hit for hit in items["C1a.1"]["hits"] if hit["role"] == packet.FOUND]
+        self.assertEqual(
+            [(hit["path"], hit["parts"]) for hit in shown],
+            [("Kconfig", [1]), ("kernel/guard.c", [1])],
+        )
+        self.assertIn("nothing to collect", self._cli("find", "apply", "toy", "--run", "n1"))
+
+        # A second look follows the votes, for what they settled as absent.
+        with self.assertRaises(SystemExit):
+            self._cli("find", "second", "toy", "--run", "n1")
+        gone = self._answer(items["C1a.1"], "v1", present=False, switch=None, baseline_on=None)
+        for slot in decide.slots_for(3):
+            decide.write(root, {**gone, "arbiter": slot})
+        said = self._cli("find", "second", "toy", "--run", "n1")
+        self.assertIn("second look: 1 mechanisms the run settled as absent, 1 batches: C1a.1", said)
+        second = find.require_round(root, "toy", find.SECOND)
+        self.assertEqual(second["finders"], ["s1"])
+        self.assertEqual(second["reported"], {"C1a.1": [["Kconfig", 1], ["kernel/guard.c", 2]]})
+        self.assertEqual(second["second_look_of"]["present_votes"], {"C1a.1": 0})
+        self.assertEqual([(f, b) for f, b, _ in find.pending(root, "toy")], [("s1", 1)])
+        text = find.task(root, "toy", "n1", "s1", 1, "evalos")
+        assert text is not None
+        self.assertIn(str(find.BRIEF_SECOND), text)
+        self.assertIn("## Already reported, and judged not to show the mechanism", text)
+        self.assertIn("- `kernel/guard.c`:2 — `__stack_chk_fail(void)` (for part 1)", text)
+        self.assertIn("`config STACKPROTECTOR` (for part 1; as what controls it)", text)
+        # The search hits are still the starting points; the found lines are listed once.
+        self.assertEqual(text.count("`kernel/guard.c` [in target]"), 1)
+
+        again = {**answer, "parts": [part(1, (self.CANARY,)), part(2), part(3)]}
+        errors = find.submit(root, "toy", "s1", 1, [again])
+        self.assertTrue(any("was already reported" in e for e in errors), errors)
+        fresh = {"path": "kernel/zone.c", "line": 1, "text": "int zone_init(void)"}
+        new = {**answer, "parts": [part(1), part(2), part(3, (fresh,))]}
+        self.assertEqual(find.submit(root, "toy", "s1", 1, [new]), [])
+        said = self._cli("find", "apply", "toy", "--run", "n1")
+        self.assertIn("the second look added lines to 1 of 1 mechanisms", said)
+        self.assertIn("2 packets changed and take new answers: C1a.1 D-C1a.1", said)
+        manifest, items = pipeline.load_items(self.space, "n1", "toy")
+        self.assertEqual(manifest["pins"]["found"]["path"], "found-2.json")
+        shown = [hit["path"] for hit in items["C1a.1"]["hits"] if hit["role"] == packet.FOUND]
+        self.assertEqual(shown, ["Kconfig", "kernel/zone.c", "kernel/guard.c"])
+        # The votes given on the earlier evidence no longer apply to this packet.
+        slots = decide.slots_for(3)
+        self.assertEqual(decide.pending(root, "toy", items, slots)["v1"], ["C1a.1", "D-C1a.1"])
+        # A run has one second look.
+        self.assertEqual(find.start_second(root, "toy", manifest, items, {}), second)
 
 
 if __name__ == "__main__":

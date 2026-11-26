@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -24,6 +25,7 @@ from . import (
     diff,
     doctor,
     fill,
+    find,
     goldset,
     pipeline,
     probes,
@@ -562,6 +564,126 @@ def cmd_decide(args: argparse.Namespace, space: ws.Workspace) -> int:
     return 0 if not result["unresolved"] else 2
 
 
+def cmd_find(args: argparse.Namespace, space: ws.Workspace) -> int:
+    root = pipeline.run_dir(space, args.run)
+    os_id = args.os_id
+    if args.action == "task":
+        if args.finder is None or args.batch is None:
+            raise SystemExit("find task needs --finder and --batch")
+        text = find.task(root, os_id, args.run, args.finder, args.batch, EVALOS_COMMAND)
+        print(
+            text
+            or f"Nothing is pending in batch {args.batch} for finder {args.finder}. Reply `done`."
+        )
+        return 0
+    if args.action == "submit":
+        if args.finder is None or args.batch is None or args.file is None:
+            raise SystemExit("find submit needs --finder, --batch and --file")
+        try:
+            answers = json.loads(args.file.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            print(f"cannot read {args.file} as JSON: {exc}")
+            return 1
+        problems = find.submit(root, os_id, args.finder, args.batch, answers)
+        for problem in problems:
+            print(f"- {problem}")
+        if problems:
+            print("nothing was stored; fix these and submit the whole file again")
+            return 1
+        print("ok")
+        return 0
+    if args.action == "status":
+        started = [n for n in (find.FIRST, find.SECOND) if find.load_round(root, os_id, n)]
+        if not started:
+            print("no finder round has started; `evalos find prompts` starts the first")
+            return 0
+        todo = find.pending(root, os_id)
+        for number in started:
+            data = find.require_round(root, os_id, number)
+            print(
+                f"round {number}: {len(data['rows'])} mechanisms in {len(data['batches'])} "
+                f"batches for each of {' '.join(data['finders'])}"
+            )
+        print(f"{len(todo)} batches pending")
+        for finder, batch, mechanisms in todo:
+            print(f"  {finder} batch {batch}: {' '.join(mechanisms)}")
+        return 0
+
+    manifest, packets = _items(space, args.run, os_id)
+    if args.action == "prompts":
+        if find.load_round(root, os_id, find.FIRST) is None:
+            data = find.start_first(
+                root, os_id, args.tree or space.sources / os_id, manifest, packets
+            )
+            print(
+                f"started the first round: {len(data['rows'])} mechanisms, "
+                f"{len(data['batches'])} batches for each of {' '.join(data['finders'])}",
+                file=sys.stderr,
+            )
+        items = find.prompts(root, os_id, args.run, EVALOS_COMMAND)
+        text = json.dumps(items, indent=1, ensure_ascii=False)
+        if args.out is None:
+            print(text)
+            return 0
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(text + "\n", encoding="utf-8")
+        print(f"wrote {len(items)} prompts to {args.out}")
+        for item in items:
+            print(f"  {item['finder']} batch {item['batch']}: {' '.join(item['mechanisms'])}")
+        return 0
+    if args.action == "second":
+        result = decide.reconcile(root, os_id, packets, decide.slots_for(args.votes))
+        if result["unresolved"]:
+            raise SystemExit(
+                "a second look follows the votes; still unresolved: "
+                + " ".join(result["unresolved"])
+            )
+        data = find.start_second(root, os_id, manifest, packets, result["cells"])
+        print(
+            f"second look: {len(data['rows'])} mechanisms the run settled as absent, "
+            f"{len(data['batches'])} batches"
+            + (f": {' '.join(data['rows'])}" if data["rows"] else "")
+        )
+        return 0
+    # apply: the lines become evidence. The run is collected again with the
+    # found file; a packet they do not touch keeps its bytes and its answers.
+    path, said = find.write_found(root, os_id)
+    print(said)
+    if (manifest["pins"].get("found") or {}).get("sha256") == hashlib.sha256(
+        path.read_bytes()
+    ).hexdigest():
+        print("the packets already carry these lines; nothing to collect")
+        return 0
+    taxonomy = _taxonomy(space)
+    pins = manifest["pins"]
+    wanted = [m for m in taxonomy["mechanisms"] if m in manifest["packets"]]
+    before = {**manifest["packets"], **manifest.get("defaults", {})}
+    again = pipeline.collect(
+        space,
+        taxonomy,
+        os_id,
+        args.run,
+        arch=pins["target"]["arch"],
+        baseline=pins["target"]["baseline"],
+        baseline_config=[pin["path"] for pin in pins["baseline_config"]],
+        tree=Path(find.require_round(root, os_id, find.FIRST)["tree"]),
+        review_date=pins["review_date"],
+        mechanisms=None if len(wanted) == len(taxonomy["mechanisms"]) else wanted,
+        with_history=manifest["tree"]["history"] is not None,
+        found=path,
+    )
+    after = {**again["packets"], **again.get("defaults", {})}
+    changed = sorted(
+        item for item in after if after[item]["sha256"] != before.get(item, {}).get("sha256")
+    )
+    print(pipeline.summary(again))
+    print(
+        f"{len(changed)} packets changed and take new answers"
+        + (f": {' '.join(changed)}" if changed else "")
+    )
+    return 0
+
+
 def cmd_stability(args: argparse.Namespace, space: ws.Workspace) -> int:
     taxonomy = _taxonomy(space)
     root = pipeline.run_dir(space, args.run)
@@ -746,6 +868,23 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--out", type=Path, help="write the prompts here (prompts)")
     p.add_argument("--json", action="store_true")
     p.set_defaults(func=cmd_decide)
+
+    p = sub.add_parser("find", help="finder tasks, submissions and the found lines they give")
+    p.add_argument("action", choices=["status", "prompts", "task", "submit", "apply", "second"])
+    p.add_argument("os_id")
+    p.add_argument("--run", required=True)
+    p.add_argument(
+        "--tree",
+        type=Path,
+        help="source checkout the finders read (default: <sources>/<label>); taken when the "
+        "first round starts (prompts)",
+    )
+    p.add_argument("--finder", choices=find.SLOTS, help="one finder (task, submit)")
+    p.add_argument("--batch", type=int, help="batch number (task, submit)")
+    p.add_argument("--file", type=Path, help="answers file (submit)")
+    p.add_argument("--out", type=Path, help="write the prompts here (prompts)")
+    p.add_argument("--votes", type=int, default=decide.DEFAULT_VOTES, help="votes per run (second)")
+    p.set_defaults(func=cmd_find)
 
     p = sub.add_parser("stability", help="compare disjoint groups of votes as separate runs")
     p.add_argument("os_id")
