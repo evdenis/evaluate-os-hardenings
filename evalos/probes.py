@@ -102,8 +102,8 @@ class Profile:
     # compile or include (see ``config.built``).
     vendored: re.Pattern[str] = _NEVER
     built: frozenset[str] = frozenset()
-    # Third-party files the compiled ones include: not searched, but part of
-    # the kernel when somebody points at a line in one.
+    # Third-party files the compiled ones include, headers mostly: compiled
+    # with them, so searched and in target like them.
     included: frozenset[str] = frozenset()
     # A tree may hold a whole system. Then the kernel's build lists say which
     # directories are the kernel's (``config.built.kernel_roots``). Beside
@@ -119,10 +119,10 @@ class Profile:
 
     def ignored(self, path: str) -> bool:
         """Never searched: tests, samples, bundled toolchains, and third-party
-        code that the kernel's build does not compile."""
+        code that the kernel's build neither compiles nor includes."""
         if any(pattern.search(path) for pattern in self.ignore):
             return True
-        return self.is_vendored(path) and path not in self.built
+        return self.is_vendored(path) and path not in self.built and path not in self.included
 
     def is_userland(self, path: str) -> bool:
         """Whether a path is user-space code shipped beside the kernel: a file
@@ -148,9 +148,8 @@ class Profile:
             if path == base or path.startswith(base + "/"):
                 return CORE
         # What the search never reads is not the target either, when somebody
-        # points at a line in it; except a header that compiled third-party
-        # code includes, which is compiled with it.
-        if self.ignored(path) and path not in self.included:
+        # points at a line in it.
+        if self.ignored(path):
             return EXCLUDED
         if self.is_userland(path):
             return USERLAND

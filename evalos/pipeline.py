@@ -387,8 +387,8 @@ def summary(manifest: dict) -> str:
     if manifest["tree"].get("vendored_built"):
         lines.append(
             "  third-party code compiled into the kernel, searched: "
-            f"{manifest['tree']['vendored_built']} files; files they include, in target "
-            f"when pointed at: {manifest['tree'].get('vendored_included', 0)}"
+            f"{manifest['tree']['vendored_built']} files, and "
+            f"{manifest['tree'].get('vendored_included', 0)} files they include"
         )
     if manifest["tree"].get("kernel"):
         lines.append(

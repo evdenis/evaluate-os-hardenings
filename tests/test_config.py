@@ -424,8 +424,8 @@ class VendoredCodeTests(unittest.TestCase):
         self.assertEqual(included, frozenset({nospec, mask}))
         profile = dataclasses.replace(profile, included=included)
         for path in (nospec, mask):
-            # The search still leaves it alone; a line pointed at in it is in target.
-            self.assertTrue(profile.ignored(path), path)
+            # Searched and in target, like the file that includes it.
+            self.assertFalse(profile.ignored(path), path)
             self.assertEqual(profile.tier(path), "vendored", path)
             self.assertTrue(profile.in_target(path), path)
         for path in (

@@ -24,10 +24,9 @@ includes it.
 
 A build list never names a header: a header is compiled into whatever
 includes it. So the third-party files that the compiled ones include, directly
-or through one another, are part of the kernel too (``vendored_included``).
-The search does not read them. Their use is for a line a reader of the tree
-points at: an inline function is implemented in its header, and that line is
-in the evaluated target.
+or through one another, are part of the kernel too (``vendored_included``):
+an inline function is implemented in its header. They are searched and are in
+the evaluated target like the files that include them.
 
 Nothing here names an operating system.
 """
