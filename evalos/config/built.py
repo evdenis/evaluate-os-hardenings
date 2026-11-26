@@ -129,9 +129,10 @@ def vendored_included(repo: Path, files: Sequence[str], profile: probes.Profile)
 
     An include is looked up as a compiler would, as far as the tree alone
     says: beside the including file first, then as the tail of a path among
-    the third-party files. Which directories a build searches is not known,
-    so of several files with that tail the ones nearest the including file
-    are taken.
+    the third-party files, nearest the including file. Which directories a
+    build searches is not known. So an include that could mean several files
+    equally near is not followed: a package that carries the same header for
+    several systems compiles one of them, and the tree does not say which.
     """
 
     def never(path: str) -> bool:
@@ -160,7 +161,8 @@ def vendored_included(repo: Path, files: Sequence[str], profile: probes.Profile)
             path for path in by_name.get(name.rsplit("/", 1)[-1], ()) if path.endswith("/" + name)
         ]
         nearest = max((_shared_dirs(includer, path) for path in tails), default=0)
-        return [path for path in tails if _shared_dirs(includer, path) == nearest]
+        found = [path for path in tails if _shared_dirs(includer, path) == nearest]
+        return found if len(found) == 1 else []
 
     included: set[str] = set()
     pending = sorted(path for path in profile.built if not bsdconf.is_file_list(path))

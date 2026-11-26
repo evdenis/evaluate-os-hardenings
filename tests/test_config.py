@@ -322,7 +322,7 @@ class VendoredCodeTests(unittest.TestCase):
             "file external/bsd/drm/tests/drm_test.c drm\n"
         ),
         "sys/external/bsd/drm/dist/drm_ioctl.c": (
-            "#include <linux/nospec.h>\n#include <sys/systm.h>\n"
+            "#include <linux/nospec.h>\n#include <sys/systm.h>\n#include <spl/types.h>\n"
             "i = array_index_nospec(i, n);\nj = array_index_nospec(j, n);\n"
         ),
         "sys/external/bsd/drm/dist/drm_unbuilt.c": (
@@ -335,6 +335,8 @@ class VendoredCodeTests(unittest.TestCase):
         "sys/external/bsd/drm/include/linux/mask.h": "#define MASK(x) (x)\n",
         "sys/external/bsd/drm/include/linux/unused.h": "int unused;\n",
         "sys/external/other/include/linux/nospec.h": "/* another package's */\n",
+        "sys/external/bsd/drm/os/one/spl/types.h": "typedef int one_t;\n",
+        "sys/external/bsd/drm/os/two/spl/types.h": "typedef int two_t;\n",
         "sys/sys/systm.h": "void panic(void);\n",
         "sys/external/bsd/drm/tests/drm_test.c": "i = array_index_nospec(i, n);\n",
         "sys/external/orphan/files.orphan": "file gnu/tool/tool.c tool\n",
@@ -417,7 +419,8 @@ class VendoredCodeTests(unittest.TestCase):
         included = vendored_included(self.root, self.files, profile)
         # What a compiled third-party file includes, and what that includes in
         # turn. Not a header nobody includes, not one only an unbuilt file
-        # includes, not the same name in another package, not the kernel's own.
+        # includes, not the same name in another package, not the kernel's own,
+        # and neither of two the include could equally mean.
         nospec, mask = (
             f"sys/external/bsd/drm/include/linux/{name}.h" for name in ("nospec", "mask")
         )
@@ -432,6 +435,8 @@ class VendoredCodeTests(unittest.TestCase):
             "sys/external/bsd/drm/include/linux/unused.h",
             "sys/external/bsd/drm/dist/drm_private.h",
             "sys/external/other/include/linux/nospec.h",
+            "sys/external/bsd/drm/os/one/spl/types.h",
+            "sys/external/bsd/drm/os/two/spl/types.h",
         ):
             self.assertEqual(profile.tier(path), "excluded", path)
         # Of two files an include could mean, the one nearest the includer.
