@@ -15,7 +15,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from . import catalog, doctor, facts, history, packet, probes, scoring_core
-from .config.built import kernel_roots, vendored_built
+from .config.built import kernel_roots, vendored_built, vendored_included
 from .config.resolve import ConfigFacts
 from .evidence import is_git_repo
 from .workspace import PROBES_DIR, SKILL_ROOT, Workspace
@@ -122,6 +122,8 @@ def collect(
     # A tree that holds a whole system: its build lists say where the kernel
     # is, and user programs and libraries beside it are not the target.
     profile = dataclasses.replace(profile, kernel=kernel_roots(repo, files, profile))
+    # Headers the compiled third-party files include are compiled with them.
+    profile = dataclasses.replace(profile, included=vendored_included(repo, files, profile))
     config_facts = ConfigFacts(repo, files, profile, config_files)
     for pin in config_pins:
         pin["kind"] = config_facts.baseline_kinds.get(pin["path"], "unrecognised")
@@ -300,6 +302,7 @@ def collect(
             **tree_info,
             "history": tree_history,
             "vendored_built": len(profile.built),
+            "vendored_included": len(profile.included),
             "kernel": list(profile.kernel),
             "userland": sum(
                 1 for path in files if not profile.ignored(path) and profile.is_userland(path)
@@ -384,7 +387,8 @@ def summary(manifest: dict) -> str:
     if manifest["tree"].get("vendored_built"):
         lines.append(
             "  third-party code compiled into the kernel, searched: "
-            f"{manifest['tree']['vendored_built']} files"
+            f"{manifest['tree']['vendored_built']} files; files they include, in target "
+            f"when pointed at: {manifest['tree'].get('vendored_included', 0)}"
         )
     if manifest["tree"].get("kernel"):
         lines.append(

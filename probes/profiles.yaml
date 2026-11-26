@@ -9,6 +9,9 @@
 #   vendored      names of directories that hold third-party code. A file in
 #                 one is not searched, unless the kernel's own build lists
 #                 compile it: then it is part of the kernel (tier `vendored`).
+#                 A file such a file includes is compiled with it. The search
+#                 does not read it, but a line a reader of the tree points at
+#                 in it is in target (tier `vendored`).
 #   scopes        named file sets a probe can be restricted to
 #   tiers         how a path is classified:
 #                   core        the kernel proper, for the evaluated target

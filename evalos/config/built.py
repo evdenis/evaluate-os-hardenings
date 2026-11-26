@@ -20,12 +20,22 @@ kernel's own code.
 Only build lists that name every file are read: BSD config(8) file lists
 (``file external/bsd/drm2/dist/drm/drm_ioctl.c drmkms``) and the lists they
 include. A list inside third-party code counts once a list outside it
-includes it. Headers are not compiled on their own and stay out. Nothing here
-names an operating system.
+includes it.
+
+A build list never names a header: a header is compiled into whatever
+includes it. So the third-party files that the compiled ones include, directly
+or through one another, are part of the kernel too (``vendored_included``).
+The search does not read them. Their use is for a line a reader of the tree
+points at: an inline function is implemented in its header, and that line is
+in the evaluated target.
+
+Nothing here names an operating system.
 """
 
 from __future__ import annotations
 
+import posixpath
+import re
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -99,3 +109,71 @@ def vendored_built(repo: Path, files: Sequence[str], profile: probes.Profile) ->
             if target in tracked and not never(target) and profile.is_vendored(target):
                 built.add(target)
     return frozenset(built)
+
+
+_INCLUDE = re.compile(r'^[ \t]*#[ \t]*include[ \t]*[<"]([^>"\n]+)[>"]', re.MULTILINE)
+
+
+def _shared_dirs(first: str, second: str) -> int:
+    """How many leading directories two paths have in common."""
+    count = 0
+    for one, two in zip(first.split("/")[:-1], second.split("/")[:-1], strict=False):
+        if one != two:
+            break
+        count += 1
+    return count
+
+
+def vendored_included(repo: Path, files: Sequence[str], profile: probes.Profile) -> frozenset[str]:
+    """Files in third-party directories that the compiled third-party files
+    include, directly or through one another.
+
+    An include is looked up as a compiler would, as far as the tree alone
+    says: beside the including file first, then as the tail of a path among
+    the third-party files. Which directories a build searches is not known,
+    so of several files with that tail the ones nearest the including file
+    are taken.
+    """
+
+    def never(path: str) -> bool:
+        return any(pattern.search(path) for pattern in profile.ignore)
+
+    tracked = set(files)
+    candidates = {
+        path
+        for path in files
+        if profile.is_vendored(path)
+        and path not in profile.built
+        and not never(path)
+        and not profile.is_userland(path)
+    }
+    by_name: dict[str, list[str]] = {}
+    for path in sorted(candidates):
+        by_name.setdefault(path.rsplit("/", 1)[-1], []).append(path)
+
+    def resolve(name: str, includer: str) -> list[str]:
+        beside = posixpath.normpath(posixpath.join(posixpath.dirname(includer), name))
+        if beside in tracked:
+            return [beside] if beside in candidates else []
+        if name.startswith("."):
+            return []
+        tails = [
+            path for path in by_name.get(name.rsplit("/", 1)[-1], ()) if path.endswith("/" + name)
+        ]
+        nearest = max((_shared_dirs(includer, path) for path in tails), default=0)
+        return [path for path in tails if _shared_dirs(includer, path) == nearest]
+
+    included: set[str] = set()
+    pending = sorted(path for path in profile.built if not bsdconf.is_file_list(path))
+    while pending:
+        path = pending.pop()
+        try:
+            text = (repo / path).read_bytes().decode("utf-8", "replace")
+        except OSError:
+            continue
+        for name in _INCLUDE.findall(text):
+            for target in resolve(name.strip(), path):
+                if target not in included:
+                    included.add(target)
+                    pending.append(target)
+    return frozenset(included)

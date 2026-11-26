@@ -12,7 +12,7 @@ from pathlib import Path
 from evalos import probes, switches
 from evalos import workspace as ws
 from evalos.config import bsdconf, buildcond, cpp, features, kconfig, rustcfg
-from evalos.config.built import kernel_roots, vendored_built
+from evalos.config.built import _shared_dirs, kernel_roots, vendored_built, vendored_included
 from evalos.config.cond import all_of, dependence, needs, negate, sym
 from evalos.config.resolve import ConfigFacts, Option, State
 
@@ -322,10 +322,20 @@ class VendoredCodeTests(unittest.TestCase):
             "file external/bsd/drm/tests/drm_test.c drm\n"
         ),
         "sys/external/bsd/drm/dist/drm_ioctl.c": (
+            "#include <linux/nospec.h>\n#include <sys/systm.h>\n"
             "i = array_index_nospec(i, n);\nj = array_index_nospec(j, n);\n"
         ),
-        "sys/external/bsd/drm/dist/drm_unbuilt.c": "i = array_index_nospec(i, n);\n",
-        "sys/external/bsd/drm/include/nospec.h": "static inline array_index_nospec();\n",
+        "sys/external/bsd/drm/dist/drm_unbuilt.c": (
+            '#include "drm_private.h"\ni = array_index_nospec(i, n);\n'
+        ),
+        "sys/external/bsd/drm/dist/drm_private.h": "int drm_private;\n",
+        "sys/external/bsd/drm/include/linux/nospec.h": (
+            '#include "mask.h"\nstatic inline array_index_nospec();\n'
+        ),
+        "sys/external/bsd/drm/include/linux/mask.h": "#define MASK(x) (x)\n",
+        "sys/external/bsd/drm/include/linux/unused.h": "int unused;\n",
+        "sys/external/other/include/linux/nospec.h": "/* another package's */\n",
+        "sys/sys/systm.h": "void panic(void);\n",
         "sys/external/bsd/drm/tests/drm_test.c": "i = array_index_nospec(i, n);\n",
         "sys/external/orphan/files.orphan": "file gnu/tool/tool.c tool\n",
         "sys/contrib/zlib/inflate.c": "int inflate(void);\n",
@@ -349,7 +359,10 @@ class VendoredCodeTests(unittest.TestCase):
         self.assertFalse(profile.is_vendored("sys/kern/vendor.c"))
         self.assertFalse(profile.is_vendored("lib/External/x.c"))  # the name as written
         searched = [path for path in self.files if not profile.ignored(path)]
-        self.assertEqual(searched, ["sys/conf/files", "sys/kern/main.c", "sys/kern/spectre.c"])
+        self.assertEqual(
+            searched,
+            ["sys/conf/files", "sys/kern/main.c", "sys/kern/spectre.c", "sys/sys/systm.h"],
+        )
 
     def test_files_the_build_lists_compile(self) -> None:
         built = vendored_built(self.root, self.files, self.profile)
@@ -368,7 +381,7 @@ class VendoredCodeTests(unittest.TestCase):
         profile = dataclasses.replace(self.profile, built=built)
         for path in (
             "sys/external/bsd/drm/dist/drm_unbuilt.c",
-            "sys/external/bsd/drm/include/nospec.h",
+            "sys/external/bsd/drm/include/linux/nospec.h",
             "sys/external/bsd/drm/tests/drm_test.c",
             "sys/gnu/tool/tool.c",
             "external/userland/prog.c",
@@ -396,6 +409,34 @@ class VendoredCodeTests(unittest.TestCase):
                 ("sys/external/bsd/drm/dist/drm_ioctl.c", "vendored"),
             ],
         )
+
+    def test_a_header_is_compiled_into_what_includes_it(self) -> None:
+        profile = dataclasses.replace(
+            self.profile, built=vendored_built(self.root, self.files, self.profile)
+        )
+        included = vendored_included(self.root, self.files, profile)
+        # What a compiled third-party file includes, and what that includes in
+        # turn. Not a header nobody includes, not one only an unbuilt file
+        # includes, not the same name in another package, not the kernel's own.
+        nospec, mask = (
+            f"sys/external/bsd/drm/include/linux/{name}.h" for name in ("nospec", "mask")
+        )
+        self.assertEqual(included, frozenset({nospec, mask}))
+        profile = dataclasses.replace(profile, included=included)
+        for path in (nospec, mask):
+            # The search still leaves it alone; a line pointed at in it is in target.
+            self.assertTrue(profile.ignored(path), path)
+            self.assertEqual(profile.tier(path), "vendored", path)
+            self.assertTrue(profile.in_target(path), path)
+        for path in (
+            "sys/external/bsd/drm/include/linux/unused.h",
+            "sys/external/bsd/drm/dist/drm_private.h",
+            "sys/external/other/include/linux/nospec.h",
+        ):
+            self.assertEqual(profile.tier(path), "excluded", path)
+        # Of two files an include could mean, the one nearest the includer.
+        self.assertEqual(_shared_dirs("a/b/c.c", "a/b/d/e.h"), 2)
+        self.assertEqual(_shared_dirs("a/b/c.c", "x/b/c.h"), 0)
 
 
 class WholeSystemTreeTests(unittest.TestCase):

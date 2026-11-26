@@ -102,6 +102,9 @@ class Profile:
     # compile or include (see ``config.built``).
     vendored: re.Pattern[str] = _NEVER
     built: frozenset[str] = frozenset()
+    # Third-party files the compiled ones include: not searched, but part of
+    # the kernel when somebody points at a line in one.
+    included: frozenset[str] = frozenset()
     # A tree may hold a whole system. Then the kernel's build lists say which
     # directories are the kernel's (``config.built.kernel_roots``). Beside
     # them, the directories whose names match ``beside_kernel`` hold what
@@ -145,8 +148,9 @@ class Profile:
             if path == base or path.startswith(base + "/"):
                 return CORE
         # What the search never reads is not the target either, when somebody
-        # points at a line in it.
-        if self.ignored(path):
+        # points at a line in it; except a header that compiled third-party
+        # code includes, which is compiled with it.
+        if self.ignored(path) and path not in self.included:
             return EXCLUDED
         if self.is_userland(path):
             return USERLAND
