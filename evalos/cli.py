@@ -580,7 +580,9 @@ def cmd_find(args: argparse.Namespace, space: ws.Workspace) -> int:
         if args.finder is None or args.batch is None or args.file is None:
             raise SystemExit("find submit needs --finder, --batch and --file")
         try:
-            answers = json.loads(args.file.read_text(encoding="utf-8"))
+            # A quoted source line often holds a tab; strict JSON would have
+            # the finder escape each one, to no purpose.
+            answers = json.loads(args.file.read_text(encoding="utf-8"), strict=False)
         except (OSError, json.JSONDecodeError) as exc:
             print(f"cannot read {args.file} as JSON: {exc}")
             return 1

@@ -970,9 +970,19 @@ class PipelineTests(unittest.TestCase):
             "parts": [part(1, (self.CANARY,), (self.OPTION,)), part(2), part(3)],
             "note": "",
         }
+        # A line may be quoted with the tab it starts with, written as it is.
+        tabbed = {"path": "Kconfig", "line": 3, "text": "\tdefault n"}
+        with_tab = {
+            **answer,
+            "parts": [part(1, (self.CANARY,), (self.OPTION, tabbed)), part(2), part(3)],
+        }
         for finder in ("f1", "f2"):
             draft = find.draft_path(root, "toy", finder, 1)
-            draft.write_text(json.dumps([answer]))
+            if finder == "f1":
+                draft.write_text(json.dumps([with_tab]).replace("\\t", "\t"))
+                self.assertIn("\t", draft.read_text())
+            else:
+                draft.write_text(json.dumps([answer]))
             where = ["--finder", finder, "--batch", "1", "--file", str(draft)]
             said = self._cli("find", "submit", "toy", "--run", "n1", *where)
             self.assertEqual(said.strip(), "ok")
@@ -1003,7 +1013,9 @@ class PipelineTests(unittest.TestCase):
         self.assertIn("second look: 1 mechanisms the run settled as absent, 1 batches: C1a.1", said)
         second = find.require_round(root, "toy", find.SECOND)
         self.assertEqual(second["finders"], ["s1"])
-        self.assertEqual(second["reported"], {"C1a.1": [["Kconfig", 1], ["kernel/guard.c", 2]]})
+        self.assertEqual(
+            second["reported"], {"C1a.1": [["Kconfig", 1], ["Kconfig", 3], ["kernel/guard.c", 2]]}
+        )
         self.assertEqual(second["second_look_of"]["present_votes"], {"C1a.1": 0})
         self.assertEqual([(f, b) for f, b, _ in find.pending(root, "toy")], [("s1", 1)])
         text = find.task(root, "toy", "n1", "s1", 1, "evalos")
