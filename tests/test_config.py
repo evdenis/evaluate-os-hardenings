@@ -613,6 +613,9 @@ class SmallFormatTests(unittest.TestCase):
         )
         self.assertIs(features.macro_truth("0"), False)
         self.assertIs(features.macro_truth("( 2U )"), True)
+        self.assertIs(features.macro_truth("01000"), True)
+        self.assertIs(features.macro_truth("00"), False)
+        self.assertIs(features.macro_truth("0x0"), False)
         self.assertIsNone(features.macro_truth("sizeof(x)"))
 
     def test_rust_cfg(self) -> None:

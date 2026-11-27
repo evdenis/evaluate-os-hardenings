@@ -146,8 +146,10 @@ def macro_truth(value: str) -> bool | None:
     cleaned = value.strip().strip("()").strip()
     cleaned = re.sub(r"^\(\s*\w+\s*\)\s*", "", cleaned)  # a leading cast
     cleaned = re.sub(r"[uUlL]+$", "", cleaned)
-    if re.fullmatch(r"0[xX][0-9a-fA-F]+|\d+", cleaned):
-        return int(cleaned, 0) != 0
+    if re.fullmatch(r"0[xX][0-9a-fA-F]+", cleaned):
+        return int(cleaned, 16) != 0
+    if re.fullmatch(r"\d+", cleaned):  # decimal, or octal as C writes it: 01000
+        return cleaned.strip("0") != ""
     if cleaned in ("pdTRUE", "true", "TRUE"):
         return True
     if cleaned in ("pdFALSE", "false", "FALSE"):
