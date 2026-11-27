@@ -580,7 +580,7 @@ C7c.1:
     - {id: mds-knob, kind: regex, role: enable, spec: medium, pattern: '\b(mds=|tsx_async_abort=|mmio_stale_data=|reg_file_data_sampling=|gather_data_sampling=|srbds=|tsx=|hw\.mds_disable|machdep\.(mds|taa)\.\w+|mitigations=)\b'}
 
 C7c.2:
-  definition: "The kernel isolates sibling hardware threads: STIBP, core scheduling, or a way to turn simultaneous multithreading off."
+  definition: "The kernel isolates sibling hardware threads: STIBP, core scheduling, or a way to turn simultaneous multithreading off. Not this: a boot script or an administrator taking sibling processors offline one by one with the ordinary command that sets a processor on or off."
   requires_hw: [smt, speculation]
   probes:
     - {id: stibp, kind: regex, role: presence, spec: high, pattern: '(?i)\b(STIBP|stibp|SPEC_CTRL_STIBP|X86_FEATURE_(STIBP|AMD_STIBP(_ALWAYS_ON)?)|spectre_v2_user|cpu_smt_(disable|control|possible)|nosmt|sched_smt|SCHED_CORE|core[_ ]sched\w*|PR_SCHED_CORE|sched_core_(share|cookie)|smt[_ ]?(disable|off|control|mitigat)\w*|hw\.smt|machdep\.hyperthreading_allowed|hyperthread\w*[_ ]?(allow|disab)\w*|kernel\.smp\.ht|cross[- ]thread|sibling[_ ]?(thread|core)[_ ]?(isolat|protect)\w*|L1TF.*SMT|mds.*nosmt)\b'}
